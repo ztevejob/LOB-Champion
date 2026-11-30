@@ -254,8 +254,8 @@
     </div>
 
     <!-- MODAL DETAIL TANGGAL BELUM SUBMIT -->
-    <div id="missing-dates-modal" class="fixed inset-0 z-50 bg-sky-950/70 backdrop-blur-sm hidden flex items-center justify-center p-4">
-        <div class="glass-panel p-6 max-w-md w-full space-y-4 border border-rose-500/50 bg-white/95 text-sky-950">
+    <div id="missing-dates-modal" class="fixed inset-0 z-50 bg-sky-950/70 backdrop-blur-sm hidden flex items-center justify-center p-4" onclick="closeMissingDatesModal()">
+        <div class="glass-panel p-6 max-w-md w-full space-y-4 border border-rose-500/50 bg-white/95 text-sky-950" onclick="event.stopPropagation()">
             <div class="flex items-center justify-between pb-3 border-b border-sky-500/20">
                 <div class="flex items-center gap-2 text-rose-700">
                     <i data-lucide="calendar-off" class="w-5 h-5"></i>
@@ -270,6 +270,35 @@
             </div>
             <div class="pt-2 text-right">
                 <button type="button" onclick="closeMissingDatesModal()" class="px-4 py-2 bg-rose-600 hover:bg-rose-500 text-white rounded-lg text-xs font-bold transition">
+                    Tutup
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL DETAIL AKTIVITAS SUBMIT KALENDER CHAMPION (TOMBOL LIHAT) -->
+    <div id="staff-submission-detail-modal" class="fixed inset-0 z-50 bg-sky-950/70 backdrop-blur-sm hidden flex items-center justify-center p-4" onclick="closeStaffSubmissionDetailModal()">
+        <div class="glass-panel p-6 max-w-lg w-full space-y-4 border-2 border-emerald-500/60 bg-white/95 text-sky-950 shadow-2xl" onclick="event.stopPropagation()">
+            <div class="flex items-center justify-between pb-3 border-b border-sky-500/20">
+                <div class="flex items-center gap-2 text-emerald-700">
+                    <i data-lucide="file-check-2" class="w-5 h-5"></i>
+                    <div>
+                        <h3 class="font-extrabold text-sm uppercase" id="staff-detail-modal-title">Detail Laporan Transaksi</h3>
+                        <p class="text-[11px] opacity-80 font-semibold" id="staff-detail-modal-subtitle">-</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeStaffSubmissionDetailModal()" class="text-sky-700 hover:text-sky-950 p-1">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="space-y-3 max-h-[60vh] overflow-y-auto pr-1 text-xs" id="staff-detail-modal-content">
+                <!-- Diisi dinamis -->
+            </div>
+            <div class="pt-3 border-t border-sky-500/20 flex items-center justify-between gap-2">
+                <button type="button" id="btn-prefill-date-from-modal" class="px-3.5 py-2 bg-emerald-600/15 hover:bg-emerald-600/25 text-emerald-800 border border-emerald-500/40 rounded-lg text-xs font-bold transition flex items-center gap-1.5">
+                    <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i> Input LOB Lain di Tanggal Ini
+                </button>
+                <button type="button" onclick="closeStaffSubmissionDetailModal()" class="px-4 py-2 bg-sky-600 hover:bg-sky-500 text-white rounded-lg text-xs font-bold transition">
                     Tutup
                 </button>
             </div>
@@ -636,14 +665,20 @@
                                             <label class="block font-bold mb-1 opacity-95">Store (Toko)</label>
                                             <input type="text" id="storeChampion" readonly placeholder="Otomatis terisi..." class="w-full bg-white/50 border border-sky-200/60 rounded-lg p-2.5 font-semibold text-xs opacity-90 cursor-not-allowed">
                                         </div>
-                                        <div>
-                                            <label class="block font-bold mb-1 opacity-95 text-sky-800">Champion LOB (Master Data)</label>
-                                            <input type="text" id="lobChampion" readonly placeholder="Otomatis terisi..." class="w-full bg-white/50 border border-sky-200/60 rounded-lg p-2.5 font-semibold text-xs text-emerald-700 cursor-not-allowed">
+                                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                            <div>
+                                                <label class="block font-bold mb-1 opacity-95 text-sky-800">Champion LOB (Master)</label>
+                                                <input type="text" id="lobChampion" readonly placeholder="Otomatis terisi..." class="w-full bg-white/50 border border-sky-200/60 rounded-lg p-2.5 font-semibold text-xs text-emerald-700 cursor-not-allowed">
+                                            </div>
+                                            <div>
+                                                <label class="block font-bold mb-1 opacity-95 text-sky-800">Positions (Profil)</label>
+                                                <input type="text" id="positionChampion" readonly placeholder="Otomatis terisi..." class="w-full bg-white/50 border border-sky-200/60 rounded-lg p-2.5 font-semibold text-xs text-sky-800 cursor-not-allowed">
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
                                 <div class="text-[10px] opacity-75 italic pt-3 border-t border-sky-200">
-                                    *Profil otomatis mencocokkan email dan LOB master karyawan.
+                                    *Profil otomatis mencocokkan email, LOB master, dan jabatan (Positions) terakhir Champion.
                                 </div>
                             </div>
 
@@ -688,6 +723,17 @@
                                         <div class="grid grid-cols-7 gap-1.5" id="staff-calendar-grid">
                                             <div class="col-span-7 p-10 text-center text-xs opacity-70">Pilih Nama Champion di samping untuk memuat kalender.</div>
                                         </div>
+                                    </div>
+
+                                    <!-- Bar Rekap Bulanan & Tombol Lihat Semua -->
+                                    <div id="cal-month-summary-bar" class="hidden p-2.5 rounded-lg bg-emerald-500/10 border border-emerald-500/30 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                                        <div class="flex items-center gap-3">
+                                            <span>Submit: <b class="text-emerald-800" id="cal-sum-days">0/30 Hari</b></span>
+                                            <span>Qty Pribadi: <b class="text-sky-900" id="cal-sum-qty">0 Unit</b></span>
+                                        </div>
+                                        <button type="button" onclick="openStaffMonthlySummaryModal()" class="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-500 text-white rounded-md text-[10px] font-bold transition flex items-center gap-1 shadow-sm">
+                                            <i data-lucide="eye" class="w-3 h-3"></i> Lihat Semua
+                                        </button>
                                     </div>
                                 </div>
                             </div>
@@ -1315,6 +1361,14 @@
                                     <option value="12">Desember</option>
                                 </select>
                             </div>
+                            <div class="flex items-center gap-2">
+                                <label class="text-xs font-bold opacity-90">Mode Qty:</label>
+                                <select id="trend-qty-mode" onchange="renderTrendBulananTable()" class="bg-white/90 border border-sky-300/60 rounded-lg px-2.5 py-1.5 text-xs font-semibold focus:outline-none focus:ring-1 focus:ring-sky-500">
+                                    <option value="both" selected>Pribadi &amp; Store</option>
+                                    <option value="personal">Hanya Pribadi</option>
+                                    <option value="store">Hanya Store</option>
+                                </select>
+                            </div>
                             <div class="relative">
                                 <button onclick="toggleDropdown('export-trend-data')" class="px-3 py-1.5 bg-sky-600 hover:bg-sky-500 text-white rounded text-xs font-bold transition flex items-center gap-1 shadow">
                                     <i data-lucide="download" class="w-3.5 h-3.5"></i> Export Excel
@@ -1448,6 +1502,8 @@
         let currentSec = 'overview';
         let liveDataRequest = null;
         let masterDataRequest = null;
+        let currentStaffCalendarMap = {};
+        let currentStaffMonthlyTransactions = [];
         const MASTER_CACHE_KEY = 'lobChampionMasterCache_v1';
 
         function getOverviewQtyMode() {
@@ -1596,13 +1652,13 @@
 
         window.onclick = function(event) {
             if (!event.target.matches('button') && !event.target.closest('button')) {
-                const dropdowns = document.getElementsByClassName("z-50");
-                for (let i = 0; i < dropdowns.length; i++) {
-                    let openDropdown = dropdowns[i];
-                    if (!openDropdown.classList.contains('hidden')) {
-                        openDropdown.classList.add('hidden');
+                const dropdownIds = ['export-compliance-log', 'export-sales-lob', 'export-trend-data'];
+                dropdownIds.forEach(id => {
+                    const el = document.getElementById(id);
+                    if (el && !el.classList.contains('hidden')) {
+                        el.classList.add('hidden');
                     }
-                }
+                });
             }
         }
 
@@ -1757,6 +1813,39 @@
                 return normalizedKey === 'totalqtystore' || normalizedKey === 'qtystore' || normalizedKey === 'storeqty';
             });
             return storeQtyKey !== undefined ? parseQuantity(item[storeQtyKey]) : 0;
+        }
+
+        function extractPosition(item) {
+            if (!item) return '';
+            const keys = Object.keys(item);
+            for (let k of keys) {
+                const cleanKey = k.trim().toLowerCase();
+                if (cleanKey === 'positions' || cleanKey === 'position' || cleanKey.includes('jabatan') || cleanKey === 'role') {
+                    const val = item[k];
+                    if (val && String(val).trim() !== '') return String(val).trim();
+                }
+            }
+            return item.Positions || item.Position || item.position || item.positions || '';
+        }
+
+        function extractDemoTarget(item) {
+            if (!item) return 0;
+            const keys = Object.keys(item);
+            const demoKey = keys.find(k => {
+                const key = k.trim().toLowerCase();
+                return key.includes('demo') && key.includes('target');
+            }) || keys.find(k => k.trim().toLowerCase() === 'total demo');
+            return demoKey !== undefined ? parseQuantity(item[demoKey]) : 0;
+        }
+
+        function normalizePositionValue(rawPos) {
+            if (!rawPos) return '';
+            const clean = String(rawPos).trim().toLowerCase();
+            if (clean === 'cashier' || clean.includes('kasir')) return 'Cashier';
+            if (clean === 'spv' || clean.includes('supervisor')) return 'SPV';
+            if (clean === 'st' || clean.includes('store trainer')) return 'ST';
+            if (clean === 'staff' || clean === 'sa' || clean.includes('sales')) return 'Staff';
+            return String(rawPos).trim();
         }
 
         function getStoreQuantityRecords(data) {
@@ -1925,6 +2014,8 @@
                     populateDropdownFilters(rawCSVData);
                     setDefaultSubmitDate();
                     applyFilters();
+                    const activeName = document.getElementById('submit-name')?.value?.trim();
+                    if (activeName) onChampionSelect(activeName);
                     updateProgress(100, "Data transaksi siap");
                     return data;
                 })
@@ -1988,24 +2079,84 @@
             return masterDataRequest;
         }
 
+        function resolveChampionPosition(matchedMaster, email, nama) {
+            // Prioritas 1: Cek dari Master Karyawan
+            let pos = extractPosition(matchedMaster);
+            if (pos && pos !== '-') return normalizePositionValue(pos);
+
+            // Prioritas 2 (Fallback): Ambil dari riwayat transaksi terakhir Champion di rawCSVData
+            if (Array.isArray(rawCSVData) && rawCSVData.length > 0) {
+                const emailClean = (email || '').trim().toLowerCase();
+                const nameClean = (nama || '').trim().toLowerCase();
+
+                const matchingHistory = rawCSVData
+                    .filter(row => {
+                        const rEmail = extractEmail(row);
+                        const rName = extractName(row).toLowerCase();
+                        return (emailClean && rEmail === emailClean) || (nameClean && rName === nameClean);
+                    })
+                    .sort((a, b) => {
+                        const dA = parseCustomDate(extractDate(a)) || new Date(0);
+                        const dB = parseCustomDate(extractDate(b)) || new Date(0);
+                        return dB - dA;
+                    });
+
+                for (const row of matchingHistory) {
+                    const histPos = extractPosition(row);
+                    if (histPos && histPos !== '-') {
+                        return normalizePositionValue(histPos);
+                    }
+                }
+            }
+            return '';
+        }
+
         function onChampionSelect(namaInput) {
             if (!window.masterKaryawanData) return;
             
-            var matched = window.masterKaryawanData.find(item => item.nama.toLowerCase() === namaInput.toLowerCase());
+            var matched = window.masterKaryawanData.find(item => item.nama.toLowerCase() === namaInput.trim().toLowerCase());
+            const posProfileInput = document.getElementById('positionChampion');
+            const posSelect = document.getElementById('submit-position');
+
             if (matched) {
-                document.getElementById('emailChampion').value = matched.email || '';
+                const emailVal = matched.email || '';
+                document.getElementById('emailChampion').value = emailVal;
                 document.getElementById('storeChampion').value = matched.store || '';
                 
                 const lobInput = document.getElementById('lobChampion');
                 if (lobInput) {
                     lobInput.value = matched.lob || matched.LOB || matched['Champion LOB'] || matched.lob_submit || '-';
                 }
+
+                // Auto-fill Positions ke profil & dropdown form transaksi
+                const resolvedPos = resolveChampionPosition(matched, emailVal, matched.nama);
+                if (posProfileInput) {
+                    posProfileInput.value = resolvedPos || '-';
+                }
+                if (posSelect) {
+                    if (resolvedPos) {
+                        const hasOption = Array.from(posSelect.options).some(opt => opt.value.toLowerCase() === resolvedPos.toLowerCase());
+                        if (!hasOption) {
+                            const newOpt = document.createElement('option');
+                            newOpt.value = resolvedPos;
+                            newOpt.textContent = resolvedPos;
+                            posSelect.appendChild(newOpt);
+                        }
+                        const matchedOpt = Array.from(posSelect.options).find(opt => opt.value.toLowerCase() === resolvedPos.toLowerCase());
+                        if (matchedOpt) posSelect.value = matchedOpt.value;
+                    } else {
+                        posSelect.value = '';
+                    }
+                }
+
                 renderStaffCalendar();
             } else {
                 document.getElementById('emailChampion').value = '';
                 document.getElementById('storeChampion').value = '';
                 const lobInput = document.getElementById('lobChampion');
                 if (lobInput) lobInput.value = '';
+                if (posProfileInput) posProfileInput.value = '';
+                if (posSelect) posSelect.value = '';
                 renderStaffCalendar();
             }
         }
@@ -2021,16 +2172,174 @@
             }
         }
 
+        function selectDateFromCalendar(isoDateStr) {
+            const dateInput = document.getElementById('submit-date');
+            if (dateInput) {
+                dateInput.value = isoDateStr;
+                dateInput.focus();
+                dateInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        }
+
+        function openStaffSubmissionDetailModal(dayNum) {
+            const items = currentStaffCalendarMap[dayNum] || [];
+            if (items.length === 0) return;
+
+            const selectedMonth = document.getElementById('cal-filter-month').value;
+            const activeName = document.getElementById('submit-name').value.trim();
+            const monthNames = {
+                '01': 'Januari', '02': 'Februari', '03': 'Maret', '04': 'April',
+                '05': 'Mei', '06': 'Juni', '07': 'Juli', '08': 'Agustus',
+                '09': 'September', '10': 'Oktober', '11': 'November', '12': 'Desember'
+            };
+
+            const isoDateStr = `2026-${selectedMonth}-${String(dayNum).padStart(2, '0')}`;
+            document.getElementById('staff-detail-modal-title').innerText = `Laporan Tanggal ${dayNum} ${monthNames[selectedMonth] || selectedMonth} 2026`;
+            document.getElementById('staff-detail-modal-subtitle').innerText = `Champion: ${activeName} (${items.length} Laporan)`;
+
+            const prefillBtn = document.getElementById('btn-prefill-date-from-modal');
+            if (prefillBtn) {
+                prefillBtn.classList.remove('hidden');
+                prefillBtn.onclick = () => {
+                    closeStaffSubmissionDetailModal();
+                    selectDateFromCalendar(isoDateStr);
+                };
+            }
+
+            const contentDiv = document.getElementById('staff-detail-modal-content');
+            contentDiv.innerHTML = items.map((item, idx) => {
+                const lob = extractLOB(item);
+                const qty = extractQuantity(item);
+                const storeQty = extractStoreQuantity(item);
+                const pos = extractPosition(item) || '-';
+                const shift = extractShift(item);
+                const demo = extractDemoTarget(item);
+                const ts = extractTimestamp(item) || '-';
+
+                return `
+                    <div class="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/35 space-y-2">
+                        <div class="flex items-center justify-between pb-1.5 border-b border-emerald-500/20">
+                            <span class="font-extrabold text-sky-900 text-xs">#${idx + 1} • LOB: <span class="text-emerald-700">${lob}</span></span>
+                            <span class="px-2 py-0.5 rounded bg-emerald-600 text-white text-[10px] font-bold">Submitted</span>
+                        </div>
+                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-[11px]">
+                            <div class="bg-white/80 p-2 rounded border border-sky-200/70">
+                                <span class="block text-[10px] opacity-75">Qty Pribadi</span>
+                                <b class="text-sm text-sky-900 font-mono">${qty} Unit</b>
+                            </div>
+                            <div class="bg-white/80 p-2 rounded border border-sky-200/70">
+                                <span class="block text-[10px] opacity-75">Qty Store</span>
+                                <b class="text-sm text-emerald-700 font-mono">${storeQty} Unit</b>
+                            </div>
+                            <div class="bg-white/80 p-2 rounded border border-sky-200/70">
+                                <span class="block text-[10px] opacity-75">Target Demo</span>
+                                <b class="text-sm text-amber-700 font-mono">${demo}</b>
+                            </div>
+                            <div class="bg-white/80 p-2 rounded border border-sky-200/70">
+                                <span class="block text-[10px] opacity-75">Position</span>
+                                <b class="text-sky-900">${pos}</b>
+                            </div>
+                            <div class="bg-white/80 p-2 rounded border border-sky-200/70">
+                                <span class="block text-[10px] opacity-75">Shift</span>
+                                <b class="text-sky-900">${shift}</b>
+                            </div>
+                            <div class="bg-white/80 p-2 rounded border border-sky-200/70">
+                                <span class="block text-[10px] opacity-75">Waktu Submit</span>
+                                <b class="text-[10px] font-mono text-sky-800">${ts}</b>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('staff-submission-detail-modal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function openStaffMonthlySummaryModal() {
+            if (!currentStaffMonthlyTransactions || currentStaffMonthlyTransactions.length === 0) {
+                alert("Belum ada data submit pada bulan ini.");
+                return;
+            }
+
+            const selectedMonth = document.getElementById('cal-filter-month').value;
+            const activeName = document.getElementById('submit-name').value.trim();
+            const monthNames = {
+                '01': 'Januari', '02': 'Februari', '03': 'Maret', '04': 'April',
+                '05': 'Mei', '06': 'Juni', '07': 'Juli', '08': 'Agustus',
+                '09': 'September', '10': 'Oktober', '11': 'November', '12': 'Desember'
+            };
+
+            document.getElementById('staff-detail-modal-title').innerText = `Rekap Submit Bulan ${monthNames[selectedMonth] || selectedMonth} 2026`;
+            document.getElementById('staff-detail-modal-subtitle').innerText = `Champion: ${activeName} • Total ${currentStaffMonthlyTransactions.length} Laporan`;
+
+            const prefillBtn = document.getElementById('btn-prefill-date-from-modal');
+            if (prefillBtn) prefillBtn.classList.add('hidden');
+
+            const sortedItems = [...currentStaffMonthlyTransactions].sort((a, b) => {
+                const dA = parseCustomDate(extractDate(a)) || new Date(0);
+                const dB = parseCustomDate(extractDate(b)) || new Date(0);
+                return dA - dB;
+            });
+
+            const contentDiv = document.getElementById('staff-detail-modal-content');
+            contentDiv.innerHTML = `
+                <div class="overflow-x-auto">
+                    <table class="w-full text-[11px] text-left border-collapse">
+                        <thead class="bg-sky-100 text-sky-900 font-bold uppercase border-b border-sky-300">
+                            <tr>
+                                <th class="p-2">Tgl</th>
+                                <th class="p-2">LOB</th>
+                                <th class="p-2 text-center">Pribadi</th>
+                                <th class="p-2 text-center">Store</th>
+                                <th class="p-2 text-center">Demo</th>
+                                <th class="p-2 text-center">Pos / Shift</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-sky-200/70">
+                            ${sortedItems.map(item => {
+                                const parsed = parseCustomDate(extractDate(item));
+                                const dayLabel = parsed ? String(parsed.getDate()).padStart(2, '0') : extractDate(item);
+                                return `
+                                    <tr class="hover:bg-sky-50/70">
+                                        <td class="p-2 font-mono font-bold">${dayLabel}</td>
+                                        <td class="p-2 font-bold text-sky-800">${extractLOB(item)}</td>
+                                        <td class="p-2 text-center font-mono font-bold text-sky-900">${extractQuantity(item)}</td>
+                                        <td class="p-2 text-center font-mono font-bold text-emerald-700">${extractStoreQuantity(item)}</td>
+                                        <td class="p-2 text-center font-mono">${extractDemoTarget(item)}</td>
+                                        <td class="p-2 text-center text-[10px]">${extractPosition(item) || '-'} / ${extractShift(item)}</td>
+                                    </tr>
+                                `;
+                            }).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+
+            document.getElementById('staff-submission-detail-modal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeStaffSubmissionDetailModal() {
+            const modal = document.getElementById('staff-submission-detail-modal');
+            if (modal) modal.classList.add('hidden');
+        }
+
         function renderStaffCalendar() {
             const activeEmailInput = document.getElementById('emailChampion').value.trim().toLowerCase();
             const staffNameDisplay = document.getElementById('cal-active-staff-name');
             const calendarGrid = document.getElementById('staff-calendar-grid');
             const selectedMonth = document.getElementById('cal-filter-month').value;
             const activeName = document.getElementById('submit-name').value.trim();
+            const summaryBar = document.getElementById('cal-month-summary-bar');
+
+            currentStaffCalendarMap = {};
+            currentStaffMonthlyTransactions = [];
 
             if (!activeEmailInput) {
                 staffNameDisplay.innerText = "(Pilih Nama)";
                 calendarGrid.innerHTML = '<div class="col-span-7 p-10 text-center text-xs opacity-70">Pilih Nama Champion di samping untuk memuat kalender.</div>';
+                if (summaryBar) summaryBar.classList.add('hidden');
                 return;
             }
 
@@ -2051,10 +2360,15 @@
                 return matchEmail && matchMonth;
             });
 
+            currentStaffMonthlyTransactions = staffTransactions;
+
             const submittedDatesMap = {};
+            let totalPersonalQtyMonth = 0;
+
             staffTransactions.forEach(item => {
                 const dateStr = extractDate(item);
                 const parsed = parseCustomDate(dateStr);
+                totalPersonalQtyMonth += extractQuantity(item);
                 if (parsed) {
                     const dayNum = parsed.getDate();
                     if (!submittedDatesMap[dayNum]) submittedDatesMap[dayNum] = [];
@@ -2062,10 +2376,21 @@
                 }
             });
 
+            currentStaffCalendarMap = submittedDatesMap;
+
             const year = 2026;
             const monthIdx = parseInt(selectedMonth, 10) - 1;
             const totalDaysInMonth = new Date(year, monthIdx + 1, 0).getDate();
             const firstDayIndex = (new Date(year, monthIdx, 1).getDay() + 6) % 7;
+            const submittedDaysCount = Object.keys(submittedDatesMap).length;
+
+            if (summaryBar) {
+                summaryBar.classList.remove('hidden');
+                const sumDaysEl = document.getElementById('cal-sum-days');
+                const sumQtyEl = document.getElementById('cal-sum-qty');
+                if (sumDaysEl) sumDaysEl.innerText = `${submittedDaysCount}/${totalDaysInMonth} Hari`;
+                if (sumQtyEl) sumQtyEl.innerText = `${totalPersonalQtyMonth} Unit`;
+            }
 
             calendarGrid.innerHTML = '';
             for (let i = 0; i < firstDayIndex; i++) {
@@ -2073,17 +2398,34 @@
             }
 
             for (let day = 1; day <= totalDaysInMonth; day++) {
-                const isSubmitted = submittedDatesMap[day] && submittedDatesMap[day].length > 0;
-                const bgClass = isSubmitted ? 'bg-emerald-500/20 border border-emerald-600/50 text-emerald-900 font-bold shadow-sm' : 'bg-white/50 opacity-70';
-                const badgeHTML = isSubmitted ? `<span class="block text-[9px] px-1 bg-emerald-600 text-white font-extrabold rounded mt-0.5">Submitted</span>` : `<span class="block text-[9px] opacity-65 mt-0.5">Belum</span>`;
+                const dayItems = submittedDatesMap[day] || [];
+                const isSubmitted = dayItems.length > 0;
+                const isoDateStr = `${year}-${selectedMonth}-${String(day).padStart(2, '0')}`;
 
-                calendarGrid.innerHTML += `
-                    <div class="h-16 p-1.5 rounded-lg ${bgClass} flex flex-col justify-between items-center text-xs transition hover:scale-105 cursor-pointer" title="Tanggal ${day}">
-                        <span class="font-mono text-xs font-extrabold">${day}</span>
-                        ${badgeHTML}
-                    </div>
-                `;
+                if (isSubmitted) {
+                    const dayPersonalQty = dayItems.reduce((acc, it) => acc + extractQuantity(it), 0);
+                    const qtyBadge = dayPersonalQty > 0 ? `<span class="text-[8px] font-bold text-emerald-800 leading-none">P:${dayPersonalQty}</span>` : '';
+
+                    calendarGrid.innerHTML += `
+                        <button type="button" onclick="openStaffSubmissionDetailModal(${day})" class="h-16 p-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-600/50 text-emerald-900 font-bold shadow-sm flex flex-col justify-between items-center text-xs transition hover:scale-105 cursor-pointer" title="Klik untuk melihat detail tanggal ${day}">
+                            <div class="w-full flex items-center justify-between px-0.5">
+                                <span class="font-mono text-xs font-extrabold">${day}</span>
+                                <span class="text-[8px] text-emerald-800 font-bold flex items-center gap-0.5">👁️</span>
+                            </div>
+                            ${qtyBadge}
+                            <span class="w-full text-center block text-[8.5px] py-0.5 bg-emerald-600 text-white font-extrabold rounded leading-none">Lihat</span>
+                        </button>
+                    `;
+                } else {
+                    calendarGrid.innerHTML += `
+                        <button type="button" onclick="selectDateFromCalendar('${isoDateStr}')" class="h-16 p-1.5 rounded-lg bg-white/50 hover:bg-sky-500/15 border border-transparent hover:border-sky-400/50 opacity-75 hover:opacity-100 flex flex-col justify-between items-center text-xs transition hover:scale-105 cursor-pointer" title="Klik untuk memilih tanggal ${day} di form">
+                            <span class="font-mono text-xs font-extrabold">${day}</span>
+                            <span class="block text-[9px] opacity-65 mt-0.5">Belum</span>
+                        </button>
+                    `;
+                }
             }
+            lucide.createIcons();
         }
 
         let pendingSubmitPayload = null;
@@ -2194,6 +2536,8 @@
                 document.getElementById('storeChampion').value = "";
                 const lobInput = document.getElementById('lobChampion');
                 if (lobInput) lobInput.value = "";
+                const posProfileInput = document.getElementById('positionChampion');
+                if (posProfileInput) posProfileInput.value = "";
                 setDefaultSubmitDate();
                 renderStaffCalendar();
             }).catch(err => {
@@ -3603,12 +3947,9 @@
             renderTrendBulananTable();
         }
 
-        function renderTrendBulananTable() {
-            const thead = document.getElementById('trend-table-head');
-            const tbody = document.getElementById('trend-table-body');
-            if (!thead || !tbody) return;
-
+        function buildTrendBulananDataset() {
             const trendMonthFilter = document.getElementById('trend-month-filter')?.value || 'ALL';
+            const qtyMode = document.getElementById('trend-qty-mode')?.value || 'both';
             const monthNames = {
                 '09': 'September', '10': 'Oktober', '11': 'November', '12': 'Desember',
                 '01': 'Januari', '02': 'Februari', '03': 'Maret', '04': 'April',
@@ -3616,61 +3957,138 @@
             };
 
             const fixedMonthKeys = ['09', '10', '11', '12', '01', '02', '03', '04', '05', '06', '07', '08'];
-            let sortedMonths = fixedMonthKeys;
+            const sortedMonths = trendMonthFilter !== 'ALL' ? [trendMonthFilter] : fixedMonthKeys;
 
-            if (trendMonthFilter !== 'ALL') {
-                sortedMonths = [trendMonthFilter];
-            }
-
-            let headHTML = `<tr>
-                <th class="p-2.5 text-center w-12 sticky-header-bg">No.</th>
-                <th class="p-2.5 sticky-header-bg">Store</th>
-                <th class="p-2.5 sticky-header-bg">Nama Sales</th>`;
-            
-            sortedMonths.forEach(m => {
-                headHTML += `<th class="p-2.5 text-center sticky-header-bg">${monthNames[m] || m}</th>`;
-            });
-            headHTML += `</tr>`;
-            thead.innerHTML = headHTML;
-
-            const aggregationMap = {};
-            rawCSVData.forEach(item => {
+            const filteredRaw = rawCSVData.filter(item => {
                 const lob = extractLOB(item).toLowerCase();
-                if (currentTrendLob !== 'all' && !lob.includes(currentTrendLob)) return;
+                if (currentTrendLob !== 'all' && !lob.includes(currentTrendLob)) return false;
 
+                const parsed = parseCustomDate(extractDate(item));
+                if (!parsed || parsed.getFullYear() !== 2026) return false;
+                const mKey = String(parsed.getMonth() + 1).padStart(2, '0');
+                return trendMonthFilter === 'ALL' || trendMonthFilter === mKey;
+            });
+
+            // 1. Hitung Qty Pribadi per Store + Sales + Bulan
+            const personalMap = {};
+            filteredRaw.forEach(item => {
                 const store = extractStore(item);
                 const name = extractName(item);
                 const qty = extractQuantity(item);
-                const dateStr = extractDate(item);
-                const parsed = parseCustomDate(dateStr);
+                const parsed = parseCustomDate(extractDate(item));
 
-                if (store && store !== '-' && name && name !== '-') {
+                if (store && store !== '-' && name && name !== '-' && parsed && parsed.getFullYear() === 2026) {
+                    const mKey = String(parsed.getMonth() + 1).padStart(2, '0');
                     const key = `${store}___${name}`;
-                    if (!aggregationMap[key]) {
-                        aggregationMap[key] = { store, name, months: {}, sumTotal: 0 };
+                    if (!personalMap[key]) {
+                        personalMap[key] = { store, name, personalMonths: {}, sumPersonal: 0 };
                     }
-                    if (parsed && parsed.getFullYear() === 2026) {
-                        const mKey = String(parsed.getMonth() + 1).padStart(2, '0');
-                        if (trendMonthFilter === 'ALL' || trendMonthFilter === mKey) {
-                            aggregationMap[key].months[mKey] = (aggregationMap[key].months[mKey] || 0) + qty;
-                            aggregationMap[key].sumTotal += qty;
-                        }
-                    }
+                    personalMap[key].personalMonths[mKey] = (personalMap[key].personalMonths[mKey] || 0) + qty;
+                    personalMap[key].sumPersonal += qty;
                 }
             });
 
-            const rowsData = Object.values(aggregationMap).sort((a, b) => b.sumTotal - a.sumTotal);
+            // 2. Hitung Qty Store unik (tanpa duplikasi) via getStoreQuantityRecords()
+            const storeMonthlyUnique = {};
+            const grandStoreMonths = {};
+            getStoreQuantityRecords(filteredRaw).forEach(({ item, qty }) => {
+                const store = extractStore(item);
+                const parsed = parseCustomDate(extractDate(item));
+                if (store && store !== '-' && parsed && parsed.getFullYear() === 2026) {
+                    const mKey = String(parsed.getMonth() + 1).padStart(2, '0');
+                    const storeKey = store.toLowerCase().trim();
+                    if (!storeMonthlyUnique[storeKey]) storeMonthlyUnique[storeKey] = {};
+                    storeMonthlyUnique[storeKey][mKey] = (storeMonthlyUnique[storeKey][mKey] || 0) + qty;
+                    grandStoreMonths[mKey] = (grandStoreMonths[mKey] || 0) + qty;
+                }
+            });
+
+            const grandPersonalMonths = {};
+            const rowsData = Object.values(personalMap).map(row => {
+                const storeKey = row.store.toLowerCase().trim();
+                const storeMonths = storeMonthlyUnique[storeKey] || {};
+                let sumStore = 0;
+                sortedMonths.forEach(m => {
+                    sumStore += (storeMonths[m] || 0);
+                    grandPersonalMonths[m] = (grandPersonalMonths[m] || 0) + (row.personalMonths[m] || 0);
+                });
+                return {
+                    ...row,
+                    storeMonths,
+                    sumStore
+                };
+            }).sort((a, b) => {
+                if (qtyMode === 'store') return b.sumStore - a.sumStore || b.sumPersonal - a.sumPersonal;
+                return b.sumPersonal - a.sumPersonal || b.sumStore - a.sumStore;
+            });
+
+            return {
+                trendMonthFilter,
+                qtyMode,
+                monthNames,
+                sortedMonths,
+                rowsData,
+                grandPersonalMonths,
+                grandStoreMonths
+            };
+        }
+
+        function renderTrendBulananTable() {
+            const thead = document.getElementById('trend-table-head');
+            const tbody = document.getElementById('trend-table-body');
+            if (!thead || !tbody) return;
+
+            const {
+                qtyMode,
+                monthNames,
+                sortedMonths,
+                rowsData,
+                grandPersonalMonths,
+                grandStoreMonths
+            } = buildTrendBulananDataset();
+
+            let headHTML = '';
+            if (qtyMode === 'both') {
+                headHTML = `<tr>
+                    <th rowspan="2" class="p-2.5 text-center w-12 sticky-header-bg align-middle">No.</th>
+                    <th rowspan="2" class="p-2.5 sticky-header-bg align-middle">Store</th>
+                    <th rowspan="2" class="p-2.5 sticky-header-bg align-middle">Nama Sales</th>`;
+                sortedMonths.forEach(m => {
+                    headHTML += `<th colspan="3" class="p-2 text-center sticky-header-bg border-l border-sky-300/50">${monthNames[m] || m}</th>`;
+                });
+                headHTML += `</tr><tr>`;
+                sortedMonths.forEach(() => {
+                    headHTML += `
+                        <th class="p-1.5 text-center text-[10px] sticky-header-bg border-l border-sky-300/50">Pribadi</th>
+                        <th class="p-1.5 text-center text-[10px] sticky-header-bg">Store</th>
+                        <th class="p-1.5 text-center text-[10px] sticky-header-bg">% Share</th>
+                    `;
+                });
+                headHTML += `</tr>`;
+            } else {
+                const modeSuffix = qtyMode === 'personal' ? 'Pribadi' : 'Store';
+                headHTML = `<tr>
+                    <th class="p-2.5 text-center w-12 sticky-header-bg">No.</th>
+                    <th class="p-2.5 sticky-header-bg">Store</th>
+                    <th class="p-2.5 sticky-header-bg">Nama Sales</th>`;
+                sortedMonths.forEach(m => {
+                    headHTML += `<th class="p-2.5 text-center sticky-header-bg">${monthNames[m] || m} (${modeSuffix})</th>`;
+                });
+                headHTML += `</tr>`;
+            }
+            thead.innerHTML = headHTML;
 
             tbody.innerHTML = '';
+            const totalCols = 3 + (qtyMode === 'both' ? sortedMonths.length * 3 : sortedMonths.length);
             if (rowsData.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="${3 + sortedMonths.length}" class="p-4 text-center opacity-80 text-xs">Tidak ada data trend bulanan untuk filter ini.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="${totalCols}" class="p-4 text-center opacity-80 text-xs">Tidak ada data trend bulanan untuk filter ini.</td></tr>`;
                 return;
             }
 
             rowsData.forEach((row, idx) => {
-                let tr = document.createElement('tr');
+                const tr = document.createElement('tr');
                 tr.className = 'hover:bg-white/50 transition';
-                
+
                 let html = `
                     <td class="p-2.5 text-center font-mono opacity-80 font-bold">${idx + 1}</td>
                     <td class="p-2.5 font-bold">${row.store}</td>
@@ -3678,13 +4096,52 @@
                 `;
 
                 sortedMonths.forEach(m => {
-                    const val = row.months[m] || 0;
-                    html += `<td class="p-2.5 text-center font-mono">${val > 0 ? `<b class="text-sky-800">${val}</b>` : '<span class="opacity-40">0</span>'}</td>`;
+                    const pVal = row.personalMonths[m] || 0;
+                    const sVal = row.storeMonths[m] || 0;
+                    const sharePct = sVal > 0 ? ((pVal / sVal) * 100).toFixed(1) + '%' : '0.0%';
+
+                    if (qtyMode === 'both') {
+                        html += `
+                            <td class="p-2 text-center font-mono border-l border-sky-200/60">${pVal > 0 ? `<b class="text-sky-800">${pVal}</b>` : '<span class="opacity-40">0</span>'}</td>
+                            <td class="p-2 text-center font-mono">${sVal > 0 ? `<b class="text-emerald-700">${sVal}</b>` : '<span class="opacity-40">0</span>'}</td>
+                            <td class="p-2 text-center font-mono text-[11px] font-semibold text-sky-900">${sharePct}</td>
+                        `;
+                    } else if (qtyMode === 'personal') {
+                        html += `<td class="p-2.5 text-center font-mono">${pVal > 0 ? `<b class="text-sky-800">${pVal}</b>` : '<span class="opacity-40">0</span>'}</td>`;
+                    } else {
+                        html += `<td class="p-2.5 text-center font-mono">${sVal > 0 ? `<b class="text-emerald-700">${sVal}</b>` : '<span class="opacity-40">0</span>'}</td>`;
+                    }
                 });
 
                 tr.innerHTML = html;
                 tbody.appendChild(tr);
             });
+
+            // Baris GRAND TOTAL tanpa duplikasi Qty Store
+            const grandTr = document.createElement('tr');
+            grandTr.className = 'bg-sky-100/90 font-extrabold border-t-2 border-sky-400';
+            let grandHTML = `<td colspan="3" class="p-2.5 text-center uppercase tracking-wider text-sky-950">GRAND TOTAL</td>`;
+
+            sortedMonths.forEach(m => {
+                const gP = grandPersonalMonths[m] || 0;
+                const gS = grandStoreMonths[m] || 0;
+                const gShare = gS > 0 ? ((gP / gS) * 100).toFixed(1) + '%' : '0.0%';
+
+                if (qtyMode === 'both') {
+                    grandHTML += `
+                        <td class="p-2 text-center font-mono text-sky-900 border-l border-sky-300/60">${gP}</td>
+                        <td class="p-2 text-center font-mono text-emerald-800">${gS}</td>
+                        <td class="p-2 text-center font-mono text-sky-950">${gShare}</td>
+                    `;
+                } else if (qtyMode === 'personal') {
+                    grandHTML += `<td class="p-2.5 text-center font-mono text-sky-900">${gP}</td>`;
+                } else {
+                    grandHTML += `<td class="p-2.5 text-center font-mono text-emerald-800">${gS}</td>`;
+                }
+            });
+
+            grandTr.innerHTML = grandHTML;
+            tbody.appendChild(grandTr);
         }
 
         function downloadCSV(filename, headers, rows) {
@@ -3718,7 +4175,7 @@
                 body: rows,
                 startY: 20,
                 theme: 'striped',
-                styles: { fontSize: 8 }
+                styles: { fontSize: 7 }
             });
             doc.save(`${title.toLowerCase().replace(/\s+/g, '_')}.pdf`);
         }
@@ -3733,53 +4190,66 @@
         }
 
         function exportTrendData(type) {
-            const trendMonthFilter = document.getElementById('trend-month-filter')?.value || 'ALL';
-            const monthNames = {
-                '09': 'September', '10': 'Oktober', '11': 'November', '12': 'Desember',
-                '01': 'Januari', '02': 'Februari', '03': 'Maret', '04': 'April',
-                '05': 'Mei', '06': 'Juni', '07': 'Juli', '08': 'Agustus'
-            };
-            const fixedMonthKeys = ['09', '10', '11', '12', '01', '02', '03', '04', '05', '06', '07', '08'];
-            let sortedMonths = fixedMonthKeys;
-            if (trendMonthFilter !== 'ALL') sortedMonths = [trendMonthFilter];
+            const {
+                qtyMode,
+                monthNames,
+                sortedMonths,
+                rowsData,
+                grandPersonalMonths,
+                grandStoreMonths
+            } = buildTrendBulananDataset();
 
-            const aggregationMap = {};
-            rawCSVData.forEach(item => {
-                const lob = extractLOB(item).toLowerCase();
-                if (currentTrendLob !== 'all' && !lob.includes(currentTrendLob)) return;
-
-                const store = extractStore(item);
-                const name = extractName(item);
-                const qty = extractQuantity(item);
-                const dateStr = extractDate(item);
-                const parsed = parseCustomDate(dateStr);
-
-                if (store && store !== '-' && name && name !== '-') {
-                    const key = `${store}___${name}`;
-                    if (!aggregationMap[key]) {
-                        aggregationMap[key] = { store, name, months: {}, sumTotal: 0 };
-                    }
-                    if (parsed && parsed.getFullYear() === 2026) {
-                        const mKey = String(parsed.getMonth() + 1).padStart(2, '0');
-                        if (trendMonthFilter === 'ALL' || trendMonthFilter === mKey) {
-                            aggregationMap[key].months[mKey] = (aggregationMap[key].months[mKey] || 0) + qty;
-                            aggregationMap[key].sumTotal += qty;
-                        }
-                    }
+            const headers = ["No", "Store", "Nama Sales"];
+            sortedMonths.forEach(m => {
+                const mLabel = monthNames[m] || m;
+                if (qtyMode === 'both') {
+                    headers.push(`${mLabel} (Pribadi)`, `${mLabel} (Store)`, `${mLabel} (% Share)`);
+                } else if (qtyMode === 'personal') {
+                    headers.push(`${mLabel} (Pribadi)`);
+                } else {
+                    headers.push(`${mLabel} (Store)`);
                 }
             });
 
-            const rowsData = Object.values(aggregationMap).sort((a, b) => b.sumTotal - a.sumTotal);
-            const headers = ["No", "Store", "Nama Sales", ...sortedMonths.map(m => monthNames[m] || m)];
-            const rows = rowsData.map((r, i) => [
-                i + 1, r.store, r.name,
-                ...sortedMonths.map(m => r.months[m] || 0)
-            ]);
+            const rows = rowsData.map((r, i) => {
+                const baseRow = [i + 1, r.store, r.name];
+                sortedMonths.forEach(m => {
+                    const pVal = r.personalMonths[m] || 0;
+                    const sVal = r.storeMonths[m] || 0;
+                    const sharePct = sVal > 0 ? ((pVal / sVal) * 100).toFixed(1) + '%' : '0.0%';
 
-            const filename = `trend_bulanan_${currentTrendLob}`;
+                    if (qtyMode === 'both') {
+                        baseRow.push(pVal, sVal, sharePct);
+                    } else if (qtyMode === 'personal') {
+                        baseRow.push(pVal);
+                    } else {
+                        baseRow.push(sVal);
+                    }
+                });
+                return baseRow;
+            });
+
+            // Tambahkan baris GRAND TOTAL di hasil export
+            const grandRow = ["", "GRAND TOTAL", ""];
+            sortedMonths.forEach(m => {
+                const gP = grandPersonalMonths[m] || 0;
+                const gS = grandStoreMonths[m] || 0;
+                const gShare = gS > 0 ? ((gP / gS) * 100).toFixed(1) + '%' : '0.0%';
+
+                if (qtyMode === 'both') {
+                    grandRow.push(gP, gS, gShare);
+                } else if (qtyMode === 'personal') {
+                    grandRow.push(gP);
+                } else {
+                    grandRow.push(gS);
+                }
+            });
+            rows.push(grandRow);
+
+            const filename = `trend_bulanan_${currentTrendLob}_${qtyMode}`;
             if (type === 'csv') downloadCSV(`${filename}.csv`, headers, rows);
             else if (type === 'excel') downloadExcel(`${filename}.xlsx`, headers, rows);
-            else if (type === 'pdf') downloadPDF(`Trend Bulanan (${currentTrendLob.toUpperCase()})`, headers, rows);
+            else if (type === 'pdf') downloadPDF(`Trend Bulanan (${currentTrendLob.toUpperCase()} - ${qtyMode.toUpperCase()})`, headers, rows);
         }
 
         function copyUnsubmittedWaDraft() {
