@@ -786,7 +786,7 @@
                                     </select>
                                 </div>
                                 <div>
-                                    <label class="block font-bold mb-1 opacity-90">Total Demo Target</label>
+                                    <label class="block font-bold mb-1 opacity-90">Total Demo Tercapai (Hari Ini)</label>
                                     <input type="number" id="submit-demo-target" min="0" value="0" class="w-full bg-white/90 border border-sky-300/60 rounded-lg p-2.5 font-semibold text-xs">
                                 </div>
                             </div>
@@ -840,9 +840,16 @@
                             <h3 class="font-bold text-sm md:text-base flex items-center gap-2 text-sky-900">
                                 <i data-lucide="target" class="w-5 h-5 text-sky-700"></i> Summary Target Demo & Konversi Penjualan Pribadi per LOB
                             </h3>
-                            <p class="text-[11px] opacity-80">Rasio konversi dihitung dari <b>Total Qty (Pribadi)</b> dibagi <b>Total Target Demo</b>.</p>
+                            <p class="text-[11px] opacity-80" id="demo-summary-subtitle">
+                                Target harian/store: Mac (4), iPad (6), Watch (2), AirPods (6) • <b>% Capai Demo</b> = Demo Tercapai ÷ Target Demo • <b>Rasio Konversi (%)</b> = Qty Terjual (Pribadi) ÷ Demo Tercapai.
+                            </p>
                         </div>
-                        <span class="text-[10px] px-2 py-0.5 bg-white/75 text-sky-900 font-bold rounded border border-sky-300">Personal Conversion Rate</span>
+                        <div class="flex items-center gap-2">
+                            <span class="text-[10px] px-2 py-0.5 bg-white/75 text-sky-900 font-bold rounded border border-sky-300" id="demo-target-basis-badge">Basis: 104 Store</span>
+                            <button type="button" onclick="exportDemoSummaryExcel()" class="px-2.5 py-1 bg-sky-600 hover:bg-sky-500 text-white rounded text-[11px] font-bold transition flex items-center gap-1 shadow">
+                                <i data-lucide="download" class="w-3 h-3"></i> Excel
+                            </button>
+                        </div>
                     </div>
                     <div class="overflow-x-auto">
                         <table class="w-full text-xs text-left border-collapse" id="demoSummaryTable">
@@ -850,7 +857,9 @@
                                 <tr>
                                     <th class="p-2.5 text-center w-12 sticky-header-bg">No</th>
                                     <th class="p-2.5 sticky-header-bg">Kategori LOB</th>
-                                    <th class="p-2.5 text-center sticky-header-bg">Total Target Demo</th>
+                                    <th class="p-2.5 text-center sticky-header-bg">Target Demo</th>
+                                    <th class="p-2.5 text-center sticky-header-bg">Demo Tercapai</th>
+                                    <th class="p-2.5 text-center sticky-header-bg">% Capai Demo</th>
                                     <th class="p-2.5 text-center sticky-header-bg">Qty Terjual (Pribadi)</th>
                                     <th class="p-2.5 text-center sticky-header-bg">Rasio Konversi (%)</th>
                                 </tr>
@@ -2845,17 +2854,80 @@
             tbody.appendChild(totalTr);
         }
 
+        const DAILY_DEMO_TARGET_PER_STORE = {
+            Mac: 4,
+            iPhone: 0,
+            iPad: 6,
+            Watch: 2,
+            AirPods: 6
+        };
+
+        function getDemoTargetMultiplier() {
+            const monthVal = document.getElementById('filter-month')?.value || '11';
+            const storeInput = document.getElementById('filter-store');
+            const storeVal = storeInput ? storeInput.value.toLowerCase().trim() : '';
+            const year = 2026;
+            const now = new Date();
+
+            let activeDays = 1;
+            if (monthVal === 'ALL') {
+                const startOfData = new Date(year, 8, 1); // Sep 2026
+                const yesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
+                const diffDays = Math.floor((yesterday - startOfData) / (1000 * 60 * 60 * 24)) + 1;
+                activeDays = Math.max(1, diffDays);
+            } else {
+                const selectedMonthIdx = parseInt(monthVal, 10) - 1;
+                if (year === now.getFullYear() && selectedMonthIdx === now.getMonth()) {
+                    activeDays = Math.max(1, now.getDate() - 1);
+                } else {
+                    activeDays = new Date(year, selectedMonthIdx + 1, 0).getDate();
+                }
+            }
+
+            let activeStoresCount = MASTER_STORES.length;
+            let basisLabel = `${activeStoresCount} Store × ${activeDays} Hari`;
+
+            if (storeVal !== '' && storeVal !== 'all') {
+                const matchedStores = MASTER_STORES.filter(ms =>
+                    ms.toLowerCase().includes(storeVal) || storeVal.includes(ms.toLowerCase())
+                );
+                if (matchedStores.length === 1) {
+                    activeStoresCount = 1;
+                    basisLabel = `1 Store × ${activeDays} Hari`;
+                } else if (matchedStores.length > 1) {
+                    activeStoresCount = matchedStores.length;
+                    basisLabel = `${activeStoresCount} Store × ${activeDays} Hari`;
+                } else {
+                    activeStoresCount = 1;
+                    basisLabel = `1 Store (Filter) × ${activeDays} Hari`;
+                }
+            }
+
+            return {
+                activeDays,
+                activeStoresCount,
+                multiplier: activeStoresCount * activeDays,
+                basisLabel
+            };
+        }
+
         function renderDemoSummaryTable(data) {
             const tbody = document.getElementById('overview-demo-summary-body');
             if (!tbody) return;
             tbody.innerHTML = '';
 
+            const { multiplier, basisLabel } = getDemoTargetMultiplier();
+            const basisBadge = document.getElementById('demo-target-basis-badge');
+            if (basisBadge) {
+                basisBadge.innerText = `Basis Target: ${basisLabel}`;
+            }
+
             const lobData = {
-                Mac: { demo: 0, personalQty: 0 },
-                iPhone: { demo: 0, personalQty: 0 },
-                iPad: { demo: 0, personalQty: 0 },
-                Watch: { demo: 0, personalQty: 0 },
-                AirPods: { demo: 0, personalQty: 0 }
+                Mac: { demoActual: 0, personalQty: 0 },
+                iPhone: { demoActual: 0, personalQty: 0 },
+                iPad: { demoActual: 0, personalQty: 0 },
+                Watch: { demoActual: 0, personalQty: 0 },
+                AirPods: { demoActual: 0, personalQty: 0 }
             };
 
             (data || []).forEach(item => {
@@ -2863,11 +2935,12 @@
                 const keys = Object.keys(item || {});
                 const personalQty = extractQuantity(item);
 
+                // Kolom "Total Demo Target" di Google Sheet berisi input demo aktual harian Champion
                 const demoKey = keys.find(k => {
                     const key = k.trim().toLowerCase();
                     return key.includes('demo') && key.includes('target');
                 }) || keys.find(k => k.trim().toLowerCase() === 'total demo');
-                const demoTarget = demoKey !== undefined ? parseQuantity(item[demoKey]) : 0;
+                const demoActual = demoKey !== undefined ? parseQuantity(item[demoKey]) : 0;
 
                 let target = null;
                 if (lob.includes('mac')) target = lobData.Mac;
@@ -2877,43 +2950,73 @@
                 else if (lob.includes('airpods') || lob.includes('airpod')) target = lobData.AirPods;
 
                 if (target) {
-                    target.demo += demoTarget;
+                    target.demoActual += demoActual;
                     target.personalQty += personalQty;
                 }
             });
 
             const activeLobs = getActiveOverviewLobList();
-            let grandTotalDemo = 0;
+            let grandTotalTarget = 0;
+            let grandTotalActual = 0;
             let grandTotalPersonalQty = 0;
 
             activeLobs.forEach((lob, idx) => {
                 const stats = lobData[lob.key];
-                grandTotalDemo += stats.demo;
+                const dailyTarget = DAILY_DEMO_TARGET_PER_STORE[lob.key] || 0;
+                const totalTarget = dailyTarget * multiplier;
+
+                grandTotalTarget += totalTarget;
+                grandTotalActual += stats.demoActual;
                 grandTotalPersonalQty += stats.personalQty;
-                const conversionRate = stats.demo > 0 ? ((stats.personalQty / stats.demo) * 100).toFixed(1) : '0.0';
+
+                const demoAchPct = totalTarget > 0
+                    ? ((stats.demoActual / totalTarget) * 100).toFixed(1)
+                    : '0.0';
+                const conversionRate = stats.demoActual > 0
+                    ? ((stats.personalQty / stats.demoActual) * 100).toFixed(1)
+                    : '0.0';
 
                 const tr = document.createElement('tr');
                 tr.className = 'hover:bg-white/50 transition';
                 tr.innerHTML = `
                     <td class="p-2.5 text-center font-mono font-bold opacity-80">${idx + 1}</td>
                     <td class="p-2.5 font-bold ${lob.color}">${lob.key}</td>
-                    <td class="p-2.5 text-center font-mono font-bold text-amber-700">${stats.demo}</td>
-                    <td class="p-2.5 text-center font-mono font-bold text-sky-800">${stats.personalQty}</td>
-                    <td class="p-2.5 text-center font-mono font-bold text-sky-900">${conversionRate}%</td>
+                    <td class="p-2.5 text-center font-mono font-bold text-amber-700">${totalTarget.toLocaleString('id-ID')}</td>
+                    <td class="p-2.5 text-center font-mono font-bold text-indigo-700">${stats.demoActual.toLocaleString('id-ID')}</td>
+                    <td class="p-2.5 text-center font-mono font-bold text-indigo-900">${demoAchPct}%</td>
+                    <td class="p-2.5 text-center font-mono font-bold text-sky-800">${stats.personalQty.toLocaleString('id-ID')}</td>
+                    <td class="p-2.5 text-center font-mono font-extrabold text-emerald-700 bg-white/50">${conversionRate}%</td>
                 `;
                 tbody.appendChild(tr);
             });
 
-            const grandConversion = grandTotalDemo > 0 ? ((grandTotalPersonalQty / grandTotalDemo) * 100).toFixed(1) : '0.0';
+            const grandDemoAch = grandTotalTarget > 0
+                ? ((grandTotalActual / grandTotalTarget) * 100).toFixed(1)
+                : '0.0';
+            const grandConversion = grandTotalActual > 0
+                ? ((grandTotalPersonalQty / grandTotalActual) * 100).toFixed(1)
+                : '0.0';
+
             const totalTr = document.createElement('tr');
             totalTr.className = 'bg-white/70 font-bold';
             totalTr.innerHTML = `
                 <td class="p-2.5 text-center" colspan="2">TOTAL KESELURUHAN</td>
-                <td class="p-2.5 text-center font-mono text-amber-700">${grandTotalDemo}</td>
-                <td class="p-2.5 text-center font-mono text-sky-800">${grandTotalPersonalQty}</td>
-                <td class="p-2.5 text-center font-mono text-sky-900">${grandConversion}%</td>
+                <td class="p-2.5 text-center font-mono text-amber-700">${grandTotalTarget.toLocaleString('id-ID')}</td>
+                <td class="p-2.5 text-center font-mono text-indigo-700">${grandTotalActual.toLocaleString('id-ID')}</td>
+                <td class="p-2.5 text-center font-mono text-indigo-900">${grandDemoAch}%</td>
+                <td class="p-2.5 text-center font-mono text-sky-800">${grandTotalPersonalQty.toLocaleString('id-ID')}</td>
+                <td class="p-2.5 text-center font-mono font-extrabold text-emerald-700 bg-white/80">${grandConversion}%</td>
             `;
             tbody.appendChild(totalTr);
+        }
+
+        function exportDemoSummaryExcel() {
+            const table = document.getElementById("demoSummaryTable");
+            if (!table) return;
+            const ws = XLSX.utils.table_to_sheet(table);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "Target Demo & Konversi");
+            XLSX.writeFile(wb, "Summary_Target_Demo_Konversi_LOB.xlsx");
         }
 
         function exportOverviewExcel() {
