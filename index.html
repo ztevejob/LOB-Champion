@@ -168,26 +168,44 @@
             position: absolute;
             inset: 0 auto 0 0;
             width: var(--sync-pct, 0%);
-            background: linear-gradient(90deg, rgba(56, 189, 248, 0.85), rgba(168, 85, 247, 0.9), rgba(244, 114, 182, 0.85));
+            background: linear-gradient(90deg, #10b981, #22c55e, #84cc16);
             transition: width 0.25s ease;
             z-index: -1;
             opacity: 0;
         }
         .sync-btn-gauge.is-syncing {
-            background-color: #1e1b4b !important;
+            background-image: none !important;
+            background-color: #064e3b !important;
             color: #ffffff !important;
-            border-color: rgba(168, 85, 247, 0.7) !important;
+            border-color: rgba(52, 211, 153, 0.75) !important;
         }
         .sync-btn-gauge.is-syncing .sync-gauge-fill {
             opacity: 1;
         }
-        .sync-btn-gauge .sync-btn-label {
+        .sync-btn-gauge .sync-btn-content {
             position: relative;
             z-index: 1;
             display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            line-height: 1.15;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+        }
+        .sync-btn-gauge .sync-btn-label {
+            display: inline-flex;
             align-items: center;
             gap: 0.375rem;
-            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+        }
+        .sync-btn-gauge .sync-btn-sublabel {
+            font-size: 9.5px;
+            font-weight: 600;
+            opacity: 0.92;
+            margin-top: 1px;
+            letter-spacing: 0.01em;
+        }
+        .sync-btn-gauge .sync-btn-sublabel:empty {
+            display: none;
         }
 
         ::-webkit-scrollbar { width: 6px; height: 6px; }
@@ -198,13 +216,13 @@
 <body class="flex flex-col min-h-screen p-2 md:p-4 pb-28 lg:pb-4 gap-4">
 
     <!-- Mobile Sticky Floating Action Bar -->
-    <div id="mobile-sticky-action-bar" class="fixed bottom-0 left-0 right-0 z-40 bg-indigo-950/90 backdrop-blur-md border-t border-white/20 p-2.5 px-4 flex items-center justify-between gap-3 lg:hidden hidden shadow-[0_-4px_20px_rgba(2,132,199,0.35)]">
-        <button type="button" onclick="refreshData()" class="flex-1 py-2 bg-sky-800 hover:bg-sky-700 text-white rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 shadow border border-purple-500/40">
-            🔄 Refresh Data
-        </button>
-        <button type="button" onclick="syncData()" data-sync-base-label="☁️ Sync Data" class="sync-btn-gauge flex-1 py-2 bg-sky-500 hover:bg-sky-400 text-white rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 shadow border border-white/40">
+    <div id="mobile-sticky-action-bar" class="fixed bottom-0 left-0 right-0 z-40 bg-indigo-950/90 backdrop-blur-md border-t border-white/20 p-2.5 px-4 flex items-center justify-center gap-3 lg:hidden hidden shadow-[0_-4px_20px_rgba(2,132,199,0.35)]">
+        <button type="button" onclick="syncData()" data-sync-base-label="🔄 Sync Data" class="sync-btn-gauge w-full py-2 bg-gradient-to-r from-sky-600 via-indigo-600 to-purple-600 hover:opacity-95 text-white rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 shadow border border-white/40">
             <span class="sync-gauge-fill"></span>
-            <span class="sync-btn-label">☁️ Sync Data</span>
+            <span class="sync-btn-content">
+                <span class="sync-btn-label">🔄 Sync Data</span>
+                <span class="sync-btn-sublabel"></span>
+            </span>
         </button>
     </div>
 
@@ -379,12 +397,12 @@
         </nav>
 
         <div class="hidden lg:flex items-center gap-3">
-            <button type="button" onclick="refreshData()" class="px-3 py-1.5 bg-white/80 hover:bg-white text-indigo-950 rounded-lg text-xs font-bold transition flex items-center gap-1.5 shadow border border-sky-300" title="Refresh Data">
-                🔄 Refresh
-            </button>
-            <button type="button" onclick="syncData()" data-sync-base-label="☁️ Sync" class="sync-btn-gauge px-3 py-1.5 bg-gradient-to-r from-sky-600 via-indigo-600 to-purple-600 hover:opacity-95 text-white rounded-lg text-xs font-bold transition flex items-center gap-1.5 shadow" title="Sync Data">
+            <button type="button" onclick="syncData()" data-sync-base-label="🔄 Sync" class="sync-btn-gauge px-3.5 py-1.5 bg-gradient-to-r from-sky-600 via-indigo-600 to-purple-600 hover:opacity-95 text-white rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5 shadow min-w-[88px]" title="Refresh & Sync Data">
                 <span class="sync-gauge-fill"></span>
-                <span class="sync-btn-label">☁️ Sync</span>
+                <span class="sync-btn-content">
+                    <span class="sync-btn-label">🔄 Sync</span>
+                    <span class="sync-btn-sublabel"></span>
+                </span>
             </button>
             <button onclick="resetFilters()" class="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-rose-500/15 text-rose-700 border border-rose-500/30 text-xs font-bold hover:bg-rose-500/25 transition">
                 <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
@@ -586,13 +604,13 @@
                     <p class="text-xs opacity-80">Silakan pilih menu aplikasi di bawah ini:</p>
                 </div>
 
-                <div class="flex items-center justify-center gap-2 pt-1 pb-3 border-b border-purple-300/45">
-                    <button type="button" onclick="refreshData()" class="flex-1 py-2 bg-white/80 hover:bg-white text-indigo-950 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 shadow border border-sky-300">
-                        🔄 Refresh Data
-                    </button>
-                    <button type="button" onclick="syncData()" data-sync-base-label="☁️ Sync Data" class="sync-btn-gauge flex-1 py-2 bg-gradient-to-r from-sky-600 via-indigo-600 to-purple-600 hover:opacity-95 text-white rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 shadow">
+                <div class="flex items-center justify-center pt-1 pb-3 border-b border-purple-300/45">
+                    <button type="button" onclick="syncData()" data-sync-base-label="🔄 Sync Data" class="sync-btn-gauge w-full py-2 bg-gradient-to-r from-sky-600 via-indigo-600 to-purple-600 hover:opacity-95 text-white rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 shadow">
                         <span class="sync-gauge-fill"></span>
-                        <span class="sync-btn-label">☁️ Sync Data</span>
+                        <span class="sync-btn-content">
+                            <span class="sync-btn-label">🔄 Sync Data</span>
+                            <span class="sync-btn-sublabel"></span>
+                        </span>
                     </button>
                 </div>
 
@@ -652,10 +670,10 @@
                                     <h4 class="font-bold text-indigo-900 uppercase tracking-wider text-[11px]">1. Identitas & Profil Champion</h4>
                                     
                                     <div class="space-y-3">
-                                        <div>
+                                        <div class="relative" id="champion-autocomplete-wrapper">
                                             <label class="block font-bold mb-1 opacity-95">Nama Champion / SA</label>
-                                            <input type="text" id="submit-name" required placeholder="Cari / Ketik Nama..." list="listKaryawan" oninput="onChampionSelect(this.value)" onchange="onChampionSelect(this.value)" class="w-full bg-white/90 border border-sky-300/60 rounded-lg p-2.5 font-semibold text-xs">
-                                            <datalist id="listKaryawan"></datalist>
+                                            <input type="text" id="submit-name" required autocomplete="off" placeholder="Ketik Nama Champion / SA..." oninput="handleChampionInput(this.value)" onfocus="handleChampionInput(this.value)" onkeydown="handleChampionKeydown(event)" class="w-full bg-white/90 border border-sky-300/60 rounded-lg p-2.5 font-semibold text-xs">
+                                            <div id="champion-suggest-list" class="hidden absolute left-0 right-0 mt-1 max-h-52 overflow-y-auto bg-white border border-sky-300 rounded-lg shadow-xl z-50 divide-y divide-sky-100 text-xs"></div>
                                         </div>
                                         <div>
                                             <label class="block font-bold mb-1 opacity-95">Email Sales Coach</label>
@@ -1677,52 +1695,161 @@
             };
         }
 
+        const SYNC_AVG_DURATION_KEY = 'lobChampionAvgSyncMs_v1';
         let syncResetTimer = null;
+        let syncSmoothTimer = null;
+        let currentSyncPct = 0;
+        let targetSyncPct = 0;
+        let syncStartTime = 0;
+        let estimatedTotalMs = 8000;
 
-        function updateProgress(percent, text) {
+        function getSavedAvgSyncMs() {
+            try {
+                const saved = parseInt(localStorage.getItem(SYNC_AVG_DURATION_KEY) || '0', 10);
+                if (saved >= 1500 && saved <= 60000) return saved;
+            } catch (e) {}
+            return 8000; // Default estimasi awal 8 detik
+        }
+
+        function saveAvgSyncMs(actualMs) {
+            if (actualMs < 800 || actualMs > 120000) return;
+            try {
+                const prev = getSavedAvgSyncMs();
+                // Exponential Moving Average agar adaptif dengan kecepatan jaringan saat ini
+                const updated = Math.round(prev * 0.6 + actualMs * 0.4);
+                localStorage.setItem(SYNC_AVG_DURATION_KEY, String(updated));
+            } catch (e) {}
+        }
+
+        function formatStopwatchSec() {
+            if (!syncStartTime) return '0.0s';
+            const elapsedSec = Math.max(0, (Date.now() - syncStartTime) / 1000);
+            return `${elapsedSec.toFixed(1)}s`;
+        }
+
+        function renderSyncButtonsUI(percent, customLabel = null, customSubLabel = null) {
             const syncButtons = document.querySelectorAll('.sync-btn-gauge');
             if (!syncButtons.length) return;
 
+            const pctInt = Math.max(0, Math.min(100, Math.round(percent)));
+            const stopwatchText = customSubLabel !== null
+                ? customSubLabel
+                : ((!customLabel && pctInt < 100) ? `⏱️ ${formatStopwatchSec()}` : '');
+
+            syncButtons.forEach(btn => {
+                const labelEl = btn.querySelector('.sync-btn-label');
+                const subLabelEl = btn.querySelector('.sync-btn-sublabel');
+                btn.classList.add('is-syncing');
+                btn.style.setProperty('--sync-pct', `${pctInt}%`);
+                if (labelEl) {
+                    labelEl.textContent = customLabel || `🔄 ${pctInt}%`;
+                }
+                if (subLabelEl) {
+                    subLabelEl.textContent = stopwatchText;
+                }
+            });
+        }
+
+        function startSmoothProgress(initialPct = 3) {
+            if (syncResetTimer) {
+                clearTimeout(syncResetTimer);
+                syncResetTimer = null;
+            }
+            if (syncSmoothTimer) {
+                clearInterval(syncSmoothTimer);
+                syncSmoothTimer = null;
+            }
+
+            syncStartTime = Date.now();
+            estimatedTotalMs = getSavedAvgSyncMs();
+            currentSyncPct = initialPct;
+            targetSyncPct = 78;
+            renderSyncButtonsUI(currentSyncPct);
+
+            syncSmoothTimer = setInterval(() => {
+                if (currentSyncPct < targetSyncPct) {
+                    const remaining = targetSyncPct - currentSyncPct;
+                    const step = Math.max(0.25, remaining * 0.045);
+                    currentSyncPct = Math.min(targetSyncPct, currentSyncPct + step);
+                }
+                // Update stopwatch setiap 100ms agar detik berjalan real-time & presisi
+                renderSyncButtonsUI(currentSyncPct);
+            }, 100);
+        }
+
+        function updateProgress(percent, text) {
+            const isError = String(text || '').toLowerCase().includes('gagal');
+
+            if (percent < 100) {
+                if (!syncSmoothTimer) {
+                    startSmoothProgress(percent);
+                }
+                targetSyncPct = Math.max(targetSyncPct, percent);
+                if (percent > currentSyncPct) {
+                    currentSyncPct = percent;
+                    renderSyncButtonsUI(currentSyncPct);
+                }
+                return;
+            }
+
+            if (syncSmoothTimer) {
+                clearInterval(syncSmoothTimer);
+                syncSmoothTimer = null;
+            }
             if (syncResetTimer) {
                 clearTimeout(syncResetTimer);
                 syncResetTimer = null;
             }
 
-            const isError = String(text || '').toLowerCase().includes('gagal');
+            const totalElapsedMs = syncStartTime ? (Date.now() - syncStartTime) : 0;
+            if (!isError && totalElapsedMs > 0) {
+                saveAvgSyncMs(totalElapsedMs);
+            }
 
-            syncButtons.forEach(btn => {
-                const labelEl = btn.querySelector('.sync-btn-label');
+            const doneSubText = (!isError && totalElapsedMs > 0) ? `⏱️ ${(totalElapsedMs / 1000).toFixed(1)}s` : '';
 
-                if (percent < 100) {
-                    btn.classList.add('is-syncing');
-                    btn.style.setProperty('--sync-pct', `${percent}%`);
-                    if (labelEl) labelEl.textContent = `☁️ Sync ${percent}%`;
-                } else {
-                    btn.classList.add('is-syncing');
-                    btn.style.setProperty('--sync-pct', '100%');
-                    if (labelEl) labelEl.textContent = isError ? '⚠️ Gagal' : '✓ Selesai 100%';
+            currentSyncPct = 100;
+            targetSyncPct = 100;
+            renderSyncButtonsUI(100, isError ? '⚠️ Gagal' : '✓ 100%', doneSubText);
 
-                    syncResetTimer = setTimeout(() => {
-                        syncButtons.forEach(b => {
-                            const lbl = b.querySelector('.sync-btn-label');
-                            const orig = b.getAttribute('data-sync-base-label') || '☁️ Sync';
-                            b.classList.remove('is-syncing');
-                            b.style.setProperty('--sync-pct', '0%');
-                            if (lbl) lbl.textContent = orig;
-                        });
-                    }, 1200);
-                }
-            });
+            syncResetTimer = setTimeout(() => {
+                const syncButtons = document.querySelectorAll('.sync-btn-gauge');
+                syncButtons.forEach(b => {
+                    const lbl = b.querySelector('.sync-btn-label');
+                    const subLbl = b.querySelector('.sync-btn-sublabel');
+                    const orig = b.getAttribute('data-sync-base-label') || '🔄 Sync';
+                    b.classList.remove('is-syncing');
+                    b.style.setProperty('--sync-pct', '0%');
+                    if (lbl) lbl.textContent = orig;
+                    if (subLbl) subLbl.textContent = '';
+                });
+                currentSyncPct = 0;
+                targetSyncPct = 0;
+                syncStartTime = 0;
+            }, 1600);
         }
 
         function refreshData() {
-            return Promise.allSettled([fetchLiveData(), fetchMasterKaryawan()]);
+            startSmoothProgress(4);
+            return Promise.allSettled([fetchLiveData(false, true), fetchMasterKaryawan(false, true)])
+                .then(results => {
+                    const anyFailed = results.some(r => r.status === 'rejected');
+                    updateProgress(100, anyFailed ? 'Gagal' : 'Selesai');
+                    return results;
+                });
         }
 
         function syncData() {
             const syncButtons = document.querySelectorAll('button[onclick="syncData()"]');
             syncButtons.forEach(btn => { btn.disabled = true; btn.classList.add('cursor-wait'); });
-            return Promise.allSettled([fetchLiveData(true), fetchMasterKaryawan(true)])
+            startSmoothProgress(4);
+
+            return Promise.allSettled([fetchLiveData(true, true), fetchMasterKaryawan(true, true)])
+                .then(results => {
+                    const anyFailed = results.some(r => r.status === 'rejected');
+                    updateProgress(100, anyFailed ? 'Gagal' : 'Selesai');
+                    return results;
+                })
                 .finally(() => syncButtons.forEach(btn => { btn.disabled = false; btn.classList.remove('cursor-wait'); }));
         }
 
@@ -2156,7 +2283,53 @@
             if (activeName) onChampionSelect(activeName);
         }
 
-        function fetchLiveData(forceRefresh = false) {
+        async function fetchJsonWithStreamProgress(url, startPct, endPct) {
+            const response = await fetch(url, { cache: 'no-store' });
+            if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
+            // Server GAS sudah merespons, naikkan target ke startPct
+            updateProgress(startPct, "Mengunduh data...");
+
+            if (!response.body || !response.body.getReader) {
+                const json = await response.json();
+                updateProgress(endPct, "Memproses data...");
+                return json;
+            }
+
+            const contentLength = parseInt(response.headers.get('Content-Length') || '0', 10);
+            const reader = response.body.getReader();
+            const chunks = [];
+            let receivedBytes = 0;
+
+            while (true) {
+                const { done, value } = await reader.read();
+                if (done) break;
+                chunks.push(value);
+                receivedBytes += value.length;
+
+                if (contentLength > 0) {
+                    const ratio = Math.min(1, receivedBytes / contentLength);
+                    const pct = startPct + ratio * (endPct - startPct);
+                    updateProgress(pct, "Mengunduh data...");
+                } else {
+                    // Estimasi bertahap berdasarkan KB yang sudah masuk jika Content-Length tidak dikirim GAS
+                    const estRatio = 1 - Math.exp(-receivedBytes / 350000);
+                    const pct = startPct + estRatio * (endPct - startPct);
+                    updateProgress(pct, "Mengunduh data...");
+                }
+            }
+
+            const merged = new Uint8Array(receivedBytes);
+            let offset = 0;
+            for (const chunk of chunks) {
+                merged.set(chunk, offset);
+                offset += chunk.length;
+            }
+            const text = new TextDecoder("utf-8").decode(merged);
+            return JSON.parse(text);
+        }
+
+        function fetchLiveData(forceRefresh = false, managedByCaller = false) {
             if (!forceRefresh && rawCSVData.length === 0) {
                 try {
                     const cachedTx = localStorage.getItem(TX_CACHE_KEY);
@@ -2170,25 +2343,22 @@
             }
 
             if (liveDataRequest) return liveDataRequest;
-            const url = GAS_WEB_APP_URL + "?action=getDataTransaksi&t=" + Date.now();
-            updateProgress(25, "Memuat data transaksi...");
+            if (!managedByCaller) startSmoothProgress(4);
 
-            liveDataRequest = fetch(url, { cache: 'no-store' })
-                .then(response => {
-                    if (!response.ok) throw new Error(`HTTP ${response.status}`);
-                    updateProgress(70, "Memproses data transaksi...");
-                    return response.json();
-                })
+            const url = GAS_WEB_APP_URL + "?action=getDataTransaksi&t=" + Date.now();
+
+            liveDataRequest = fetchJsonWithStreamProgress(url, 68, 90)
                 .then(data => {
                     if (!Array.isArray(data)) throw new Error("Format data transaksi tidak sesuai (seharusnya array).");
+                    updateProgress(94, "Merender tabel & grafik...");
                     applyTxDataset(data);
                     try { localStorage.setItem(TX_CACHE_KEY, JSON.stringify(data)); } catch (e) {}
-                    updateProgress(100, "Data transaksi siap");
+                    if (!managedByCaller) updateProgress(100, "Data transaksi siap");
                     return data;
                 })
                 .catch(err => {
                     console.error('Error fetching data from GAS:', err);
-                    updateProgress(100, "Gagal mengambil data");
+                    if (!managedByCaller) updateProgress(100, "Gagal mengambil data");
                     throw err;
                 })
                 .finally(() => { liveDataRequest = null; });
@@ -2196,8 +2366,7 @@
             return liveDataRequest;
         }
 
-        function fetchMasterKaryawan(forceRefresh = false) {
-            const datalist = document.getElementById('listKaryawan');
+        function fetchMasterKaryawan(forceRefresh = false, managedByCaller = false) {
             if (!forceRefresh && !window.masterKaryawanData) {
                 try {
                     const cached = localStorage.getItem(MASTER_CACHE_KEY);
@@ -2205,11 +2374,6 @@
                         const parsedCache = JSON.parse(cached);
                         if (Array.isArray(parsedCache) && parsedCache.length) {
                             window.masterKaryawanData = parsedCache;
-                            if (datalist) {
-                                datalist.innerHTML = parsedCache.map(item =>
-                                    `<option value="${String(item.nama || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;')}"></option>`
-                                ).join('');
-                            }
                         }
                     }
                 } catch (cacheError) {
@@ -2219,19 +2383,16 @@
 
             if (masterDataRequest) return masterDataRequest;
 
-            masterDataRequest = fetch(MASTER_WEB_APP_URL + "?action=getMaster", { cache: 'no-store' })
+            masterDataRequest = fetch(MASTER_WEB_APP_URL + "?action=getMaster&t=" + Date.now(), { cache: 'no-store' })
                 .then(response => {
                     if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                    updateProgress(85, "Memuat master karyawan...");
                     return response.json();
                 })
                 .then(data => {
                     if (!Array.isArray(data)) throw new Error("Format Master Karyawan tidak sesuai.");
                     window.masterKaryawanData = data;
-                    if (datalist) {
-                        datalist.innerHTML = data.map(item =>
-                            `<option value="${String(item.nama || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;')}"></option>`
-                        ).join('');
-                    }
+
                     try { localStorage.setItem(MASTER_CACHE_KEY, JSON.stringify(data)); }
                     catch (cacheError) { console.warn('Cache Master Karyawan tidak dapat disimpan:', cacheError); }
                     return data;
@@ -2296,6 +2457,95 @@
             const exactMatch = lobMap.find(entry => clean === entry.key);
             return exactMatch ? exactMatch.value : '';
         }
+
+        let activeSuggestIndex = -1;
+        let currentSuggestions = [];
+
+        function hideChampionSuggestions() {
+            const listEl = document.getElementById('champion-suggest-list');
+            if (listEl) listEl.classList.add('hidden');
+            activeSuggestIndex = -1;
+        }
+
+        function selectChampionSuggestion(nama) {
+            const inputEl = document.getElementById('submit-name');
+            if (inputEl) inputEl.value = nama;
+            hideChampionSuggestions();
+            onChampionSelect(nama);
+        }
+
+        function handleChampionInput(val) {
+            onChampionSelect(val);
+            const listEl = document.getElementById('champion-suggest-list');
+            if (!listEl) return;
+
+            const query = String(val || '').trim().toLowerCase();
+            if (!query || !Array.isArray(window.masterKaryawanData) || window.masterKaryawanData.length === 0) {
+                hideChampionSuggestions();
+                return;
+            }
+
+            currentSuggestions = window.masterKaryawanData
+                .filter(item => String(item.nama || '').toLowerCase().includes(query))
+                .slice(0, 15);
+
+            if (currentSuggestions.length === 0) {
+                hideChampionSuggestions();
+                return;
+            }
+
+            // Jika nama sudah persis sama & cuma 1 hasil, sembunyikan list setelah terisi
+            if (currentSuggestions.length === 1 && String(currentSuggestions[0].nama || '').trim().toLowerCase() === query) {
+                hideChampionSuggestions();
+                return;
+            }
+
+            activeSuggestIndex = -1;
+            listEl.innerHTML = currentSuggestions.map((item, idx) => {
+                const nama = String(item.nama || '').trim();
+                const store = String(item.store || '').trim();
+                const safeNamaAttr = nama.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+                return `
+                    <button type="button" data-idx="${idx}" onclick="selectChampionSuggestion('${safeNamaAttr}')" class="champion-suggest-item w-full text-left px-3 py-2 hover:bg-sky-100/90 transition flex flex-col gap-0.5 cursor-pointer">
+                        <span class="font-bold text-indigo-950">${nama}</span>
+                        ${store ? `<span class="text-[10px] text-indigo-700/80">${store}</span>` : ''}
+                    </button>
+                `;
+            }).join('');
+            listEl.classList.remove('hidden');
+        }
+
+        function handleChampionKeydown(e) {
+            const listEl = document.getElementById('champion-suggest-list');
+            if (!listEl || listEl.classList.contains('hidden')) return;
+            const items = listEl.querySelectorAll('.champion-suggest-item');
+            if (!items.length) return;
+
+            if (e.key === 'ArrowDown') {
+                e.preventDefault();
+                activeSuggestIndex = (activeSuggestIndex + 1) % items.length;
+                items.forEach((el, i) => el.classList.toggle('bg-sky-100', i === activeSuggestIndex));
+                items[activeSuggestIndex].scrollIntoView({ block: 'nearest' });
+            } else if (e.key === 'ArrowUp') {
+                e.preventDefault();
+                activeSuggestIndex = (activeSuggestIndex - 1 + items.length) % items.length;
+                items.forEach((el, i) => el.classList.toggle('bg-sky-100', i === activeSuggestIndex));
+                items[activeSuggestIndex].scrollIntoView({ block: 'nearest' });
+            } else if (e.key === 'Enter' && activeSuggestIndex >= 0) {
+                e.preventDefault();
+                const chosen = currentSuggestions[activeSuggestIndex];
+                if (chosen && chosen.nama) selectChampionSuggestion(String(chosen.nama).trim());
+            } else if (e.key === 'Escape') {
+                hideChampionSuggestions();
+            }
+        }
+
+        document.addEventListener('click', function(e) {
+            const wrapper = document.getElementById('champion-autocomplete-wrapper');
+            if (wrapper && !wrapper.contains(e.target)) {
+                hideChampionSuggestions();
+            }
+        });
 
         function onChampionSelect(namaInput) {
             const emailInput = document.getElementById('emailChampion');
