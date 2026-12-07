@@ -4,56 +4,55 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Dashboard Monitoring LOB Champion</title>
+    <link rel="preconnect" href="https://script.google.com">
+    <link rel="preconnect" href="https://cdn.jsdelivr.net">
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.25/jspdf.plugin.autotable.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
 
     <style>
         :root {
             --bg-gradient:
-                radial-gradient(circle at 15% 15%, rgba(255, 255, 255, 0.72) 0%, rgba(224, 242, 254, 0.25) 32%, transparent 55%),
-                radial-gradient(circle at 85% 22%, rgba(255, 255, 255, 0.62) 0%, rgba(186, 230, 253, 0.22) 35%, transparent 60%),
-                radial-gradient(circle at 50% 85%, rgba(240, 249, 255, 0.75) 0%, transparent 60%),
-                linear-gradient(160deg, #0284c7 0%, #38bdf8 38%, #bae6fd 75%, #e0f2fe 100%);
-            --sidebar-bg: rgba(255, 255, 255, 0.72);
-            --glass-bg: rgba(255, 255, 255, 0.76);
-            --glass-border: rgba(255, 255, 255, 0.75);
-            --glass-card: rgba(255, 255, 255, 0.82);
-            --text-main: #0c4a6e;
-            --text-sub: #0369a1;
-            --accent: #0284c7;
-            --header-bg: #e0f2fe;
+                radial-gradient(circle at 12% 15%, rgba(255, 255, 255, 0.72) 0%, rgba(224, 242, 254, 0.25) 32%, transparent 55%),
+                radial-gradient(circle at 88% 20%, rgba(243, 232, 255, 0.65) 0%, rgba(216, 180, 254, 0.28) 38%, transparent 62%),
+                radial-gradient(circle at 50% 88%, rgba(238, 242, 255, 0.75) 0%, transparent 60%),
+                linear-gradient(145deg, #0284c7 0%, #4f46e5 42%, #9333ea 78%, #ddd6fe 100%);
+            --sidebar-bg: rgba(255, 255, 255, 0.76);
+            --glass-bg: rgba(255, 255, 255, 0.80);
+            --glass-border: rgba(255, 255, 255, 0.78);
+            --glass-card: rgba(255, 255, 255, 0.85);
+            --text-main: #1e1b4b;
+            --text-sub: #4338ca;
+            --accent: #6366f1;
+            --header-bg: #eef2ff;
         }
 
         body.dark-mode {
-            --bg-gradient: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #0f172a 100%);
-            --sidebar-bg: rgba(30, 41, 59, 0.45);
-            --glass-bg: rgba(30, 41, 59, 0.65);
-            --glass-border: rgba(255, 255, 255, 0.1);
-            --glass-card: rgba(15, 23, 42, 0.55);
+            --bg-gradient: linear-gradient(135deg, #0f172a 0%, #2e1065 50%, #0f172a 100%);
+            --sidebar-bg: rgba(30, 27, 75, 0.55);
+            --glass-bg: rgba(30, 27, 75, 0.70);
+            --glass-border: rgba(216, 180, 254, 0.15);
+            --glass-card: rgba(15, 23, 42, 0.60);
             --text-main: #f8fafc;
-            --text-sub: #cbd5e1;
-            --accent: #6366f1;
-            --header-bg: #0f172a;
+            --text-sub: #ddd6fe;
+            --accent: #a855f7;
+            --header-bg: #1e1b4b;
         }
 
         body.light-mode {
-            --bg-gradient: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 50%, #cbd5e1 100%);
-            --sidebar-bg: rgba(255, 255, 255, 0.9);
-            --glass-bg: rgba(255, 255, 255, 0.9);
-            --glass-border: rgba(0, 0, 0, 0.15);
-            --glass-card: rgba(255, 255, 255, 0.95);
-            --text-main: #0f172a;
-            --text-sub: #1e293b;
-            --accent: #4f46e5;
+            --bg-gradient: linear-gradient(135deg, #f8fafc 0%, #ede9fe 50%, #e0e7ff 100%);
+            --sidebar-bg: rgba(255, 255, 255, 0.92);
+            --glass-bg: rgba(255, 255, 255, 0.92);
+            --glass-border: rgba(99, 102, 241, 0.18);
+            --glass-card: rgba(255, 255, 255, 0.96);
+            --text-main: #1e1b4b;
+            --text-sub: #3730a3;
+            --accent: #6d28d9;
             --header-bg: #ffffff;
         }
 
-        /* Biru Awan Gradasi (Default) & Light Mode readability */
+        /* Biru Ungu Gradasi (Default) & Light Mode readability */
         body:not(.dark-mode) .text-slate-300,
         body:not(.dark-mode) .text-slate-400,
         body:not(.dark-mode) .text-indigo-300,
@@ -64,19 +63,19 @@
         body:not(.dark-mode) .text-blue-300,
         body:not(.dark-mode) .text-cyan-300,
         body:not(.dark-mode) .text-purple-300 {
-            color: #0c4a6e !important;
+            color: #1e1b4b !important;
         }
 
         body:not(.dark-mode) select,
         body:not(.dark-mode) input {
-            background-color: rgba(255, 255, 255, 0.92) !important;
-            color: #0c4a6e !important;
-            border-color: rgba(2, 132, 199, 0.35) !important;
+            background-color: rgba(255, 255, 255, 0.94) !important;
+            color: #1e1b4b !important;
+            border-color: rgba(99, 102, 241, 0.35) !important;
         }
 
         body:not(.dark-mode) td,
         body:not(.dark-mode) th {
-            color: #0c4a6e !important;
+            color: #1e1b4b !important;
         }
 
         body.dark-mode {
@@ -88,7 +87,7 @@
         }
 
         .neon-green-text {
-            color: #0284c7 !important;
+            color: #6d28d9 !important;
             text-shadow: 0 0 10px rgba(255, 255, 255, 0.85);
         }
         body.dark-mode .neon-green-text {
@@ -131,7 +130,7 @@
             -webkit-backdrop-filter: blur(16px);
             border: 1px solid var(--glass-border);
             border-radius: 1rem;
-            box-shadow: 0 8px 32px 0 rgba(2, 132, 199, 0.14);
+            box-shadow: 0 8px 32px 0 rgba(79, 70, 229, 0.16);
         }
 
         .glass-card {
@@ -140,19 +139,55 @@
             -webkit-backdrop-filter: blur(12px);
             border: 1px solid var(--glass-border);
             border-radius: 0.75rem;
-            box-shadow: 0 4px 18px rgba(2, 132, 199, 0.08);
+            box-shadow: 0 4px 18px rgba(147, 51, 234, 0.10);
             transition: transform 0.2s ease, box-shadow 0.2s ease;
         }
 
         .nav-active {
-            background-color: rgba(2, 132, 199, 0.2) !important;
-            color: var(--accent) !important;
-            border: 1px solid rgba(2, 132, 199, 0.45) !important;
+            background: linear-gradient(135deg, rgba(2, 132, 199, 0.18), rgba(147, 51, 234, 0.22)) !important;
+            color: #4f46e5 !important;
+            border: 1px solid rgba(124, 58, 237, 0.45) !important;
             font-weight: 700 !important;
+        }
+        body.dark-mode .nav-active {
+            color: #e9d5ff !important;
+            border-color: rgba(168, 85, 247, 0.55) !important;
         }
 
         .sticky-header-bg {
             background-color: var(--header-bg) !important;
+        }
+
+        /* Gauge bar menyatu di dalam tombol Sync */
+        .sync-btn-gauge {
+            position: relative;
+            overflow: hidden;
+            isolation: isolate;
+        }
+        .sync-btn-gauge .sync-gauge-fill {
+            position: absolute;
+            inset: 0 auto 0 0;
+            width: var(--sync-pct, 0%);
+            background: linear-gradient(90deg, rgba(56, 189, 248, 0.85), rgba(168, 85, 247, 0.9), rgba(244, 114, 182, 0.85));
+            transition: width 0.25s ease;
+            z-index: -1;
+            opacity: 0;
+        }
+        .sync-btn-gauge.is-syncing {
+            background-color: #1e1b4b !important;
+            color: #ffffff !important;
+            border-color: rgba(168, 85, 247, 0.7) !important;
+        }
+        .sync-btn-gauge.is-syncing .sync-gauge-fill {
+            opacity: 1;
+        }
+        .sync-btn-gauge .sync-btn-label {
+            position: relative;
+            z-index: 1;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.375rem;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
         }
 
         ::-webkit-scrollbar { width: 6px; height: 6px; }
@@ -162,35 +197,26 @@
 </head>
 <body class="flex flex-col min-h-screen p-2 md:p-4 pb-28 lg:pb-4 gap-4">
 
-    <!-- Clean Percentage Progress Bar (Bottom-Right Visibility, No Spinners) -->
-    <div id="fetch-progress-container" class="fixed bottom-4 right-4 z-[200] hidden w-64 glass-panel p-3 shadow-2xl border border-sky-400/50 bg-sky-950/95 text-white">
-        <div class="flex items-center justify-between mb-1.5 text-xs font-bold text-sky-200">
-            <span id="fetch-status-text">Memuat data... (0%)</span>
-        </div>
-        <div class="w-full bg-sky-900 rounded-full h-2 overflow-hidden border border-sky-700">
-            <div id="fetch-progress-bar" class="h-full bg-gradient-to-r from-sky-400 via-cyan-300 to-white w-0 transition-all duration-300"></div>
-        </div>
-    </div>
-
     <!-- Mobile Sticky Floating Action Bar -->
-    <div id="mobile-sticky-action-bar" class="fixed bottom-0 left-0 right-0 z-40 bg-sky-900/90 backdrop-blur-md border-t border-white/20 p-2.5 px-4 flex items-center justify-between gap-3 lg:hidden hidden shadow-[0_-4px_20px_rgba(2,132,199,0.35)]">
-        <button type="button" onclick="refreshData()" class="flex-1 py-2 bg-sky-800 hover:bg-sky-700 text-white rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 shadow border border-sky-500/40">
+    <div id="mobile-sticky-action-bar" class="fixed bottom-0 left-0 right-0 z-40 bg-indigo-950/90 backdrop-blur-md border-t border-white/20 p-2.5 px-4 flex items-center justify-between gap-3 lg:hidden hidden shadow-[0_-4px_20px_rgba(2,132,199,0.35)]">
+        <button type="button" onclick="refreshData()" class="flex-1 py-2 bg-sky-800 hover:bg-sky-700 text-white rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 shadow border border-purple-500/40">
             🔄 Refresh Data
         </button>
-        <button type="button" onclick="syncData()" class="flex-1 py-2 bg-sky-500 hover:bg-sky-400 text-white rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 shadow border border-white/40">
-            ☁️ Sync Data
+        <button type="button" onclick="syncData()" data-sync-base-label="☁️ Sync Data" class="sync-btn-gauge flex-1 py-2 bg-sky-500 hover:bg-sky-400 text-white rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 shadow border border-white/40">
+            <span class="sync-gauge-fill"></span>
+            <span class="sync-btn-label">☁️ Sync Data</span>
         </button>
     </div>
 
     <!-- MANDATORY README / TERMS MODAL DIALOG (Safe Event Propagation) -->
     <div id="submit-readme-modal" class="fixed inset-0 z-50 bg-sky-950/70 backdrop-blur-sm hidden flex items-center justify-center p-4" onclick="closeReadmeModal()">
         <div class="glass-panel p-6 max-w-2xl w-full max-h-[90vh] overflow-y-auto space-y-4 border-2 border-sky-400 shadow-2xl bg-white/95 text-sky-950 pointer-events-auto" onclick="event.stopPropagation()">
-            <div class="flex items-center justify-between pb-3 border-b border-sky-500/20">
-                <div class="flex items-center gap-2 text-sky-700">
+            <div class="flex items-center justify-between pb-3 border-b border-purple-500/20">
+                <div class="flex items-center gap-2 text-indigo-700">
                     <i data-lucide="shield-alert" class="w-6 h-6"></i>
                     <h3 class="font-extrabold text-base uppercase">Ketentuan & Panduan Submit Laporan Harian</h3>
                 </div>
-                <button type="button" onclick="closeReadmeModal()" class="text-sky-700 hover:text-sky-950 p-1">
+                <button type="button" onclick="closeReadmeModal()" class="text-indigo-700 hover:text-sky-950 p-1">
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
             </div>
@@ -215,8 +241,8 @@
                     </ul>
                 </div>
 
-                <div class="p-3 rounded-lg bg-sky-500/10 border border-sky-500/25 space-y-1">
-                    <h4 class="font-bold text-sky-800 uppercase">Total Target Harian:</h4>
+                <div class="p-3 rounded-lg bg-sky-500/10 border border-purple-500/25 space-y-1">
+                    <h4 class="font-bold text-indigo-900 uppercase">Total Target Harian:</h4>
                     <ul class="list-disc pl-5 space-y-1">
                         <li>LOB Mac: min 4 per day/store</li>
                         <li>LOB Apple Watch: 2 per day/store</li>
@@ -235,14 +261,14 @@
                 </div>
             </div>
 
-            <div class="pt-3 border-t border-sky-500/20 space-y-3">
-                <label class="flex items-center gap-3 p-3 rounded-lg bg-sky-500/10 border border-sky-500/30 cursor-pointer hover:bg-sky-500/20 transition" onclick="event.stopPropagation()">
+            <div class="pt-3 border-t border-purple-500/20 space-y-3">
+                <label class="flex items-center gap-3 p-3 rounded-lg bg-sky-500/10 border border-purple-500/30 cursor-pointer hover:bg-sky-500/20 transition" onclick="event.stopPropagation()">
                     <input type="checkbox" id="readme-agreement-checkbox" onchange="toggleReadmeSubmitBtn()" onclick="event.stopPropagation()" class="w-4 h-4 rounded text-sky-600 focus:ring-sky-500 cursor-pointer">
-                    <span class="text-xs font-bold text-sky-900">Saya telah membaca, memahami, dan menyetujui seluruh ketentuan & panduan pelaporan di atas.</span>
+                    <span class="text-xs font-bold text-indigo-950">Saya telah membaca, memahami, dan menyetujui seluruh ketentuan & panduan pelaporan di atas.</span>
                 </label>
 
                 <div class="flex items-center justify-end gap-2">
-                    <button type="button" onclick="closeReadmeModal()" class="px-4 py-2 bg-sky-100 hover:bg-sky-200 text-sky-900 rounded-lg text-xs font-bold transition">
+                    <button type="button" onclick="closeReadmeModal()" class="px-4 py-2 bg-sky-100 hover:bg-sky-200 text-indigo-950 rounded-lg text-xs font-bold transition">
                         Batal
                     </button>
                     <button type="button" id="btn-final-execute-submit" onclick="executeFinalTransactionSubmit()" disabled class="px-5 py-2 bg-sky-600/50 text-white rounded-lg text-xs font-bold transition cursor-not-allowed">
@@ -256,18 +282,16 @@
     <!-- MODAL DETAIL TANGGAL BELUM SUBMIT -->
     <div id="missing-dates-modal" class="fixed inset-0 z-50 bg-sky-950/70 backdrop-blur-sm hidden flex items-center justify-center p-4" onclick="closeMissingDatesModal()">
         <div class="glass-panel p-6 max-w-md w-full space-y-4 border border-rose-500/50 bg-white/95 text-sky-950" onclick="event.stopPropagation()">
-            <div class="flex items-center justify-between pb-3 border-b border-sky-500/20">
+            <div class="flex items-center justify-between pb-3 border-b border-purple-500/20">
                 <div class="flex items-center gap-2 text-rose-700">
                     <i data-lucide="calendar-off" class="w-5 h-5"></i>
                     <h3 class="font-extrabold text-sm uppercase" id="missing-modal-store-title">Detail Tanggal Belum Submit</h3>
                 </div>
-                <button type="button" onclick="closeMissingDatesModal()" class="text-sky-700 hover:text-sky-950 p-1">
+                <button type="button" onclick="closeMissingDatesModal()" class="text-indigo-700 hover:text-sky-950 p-1">
                     <i data-lucide="x" class="w-4 h-4"></i>
                 </button>
             </div>
-            <div class="space-y-2 max-h-60 overflow-y-auto text-xs" id="missing-dates-modal-content">
-                <!-- Diisi dinamis -->
-            </div>
+            <div class="space-y-2 max-h-60 overflow-y-auto text-xs" id="missing-dates-modal-content"></div>
             <div class="pt-2 text-right">
                 <button type="button" onclick="closeMissingDatesModal()" class="px-4 py-2 bg-rose-600 hover:bg-rose-500 text-white rounded-lg text-xs font-bold transition">
                     Tutup
@@ -279,7 +303,7 @@
     <!-- MODAL DETAIL AKTIVITAS SUBMIT KALENDER CHAMPION (TOMBOL LIHAT) -->
     <div id="staff-submission-detail-modal" class="fixed inset-0 z-50 bg-sky-950/70 backdrop-blur-sm hidden flex items-center justify-center p-4" onclick="closeStaffSubmissionDetailModal()">
         <div class="glass-panel p-6 max-w-lg w-full space-y-4 border-2 border-emerald-500/60 bg-white/95 text-sky-950 shadow-2xl" onclick="event.stopPropagation()">
-            <div class="flex items-center justify-between pb-3 border-b border-sky-500/20">
+            <div class="flex items-center justify-between pb-3 border-b border-purple-500/20">
                 <div class="flex items-center gap-2 text-emerald-700">
                     <i data-lucide="file-check-2" class="w-5 h-5"></i>
                     <div>
@@ -287,18 +311,16 @@
                         <p class="text-[11px] opacity-80 font-semibold" id="staff-detail-modal-subtitle">-</p>
                     </div>
                 </div>
-                <button type="button" onclick="closeStaffSubmissionDetailModal()" class="text-sky-700 hover:text-sky-950 p-1">
+                <button type="button" onclick="closeStaffSubmissionDetailModal()" class="text-indigo-700 hover:text-sky-950 p-1">
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
             </div>
-            <div class="space-y-3 max-h-[60vh] overflow-y-auto pr-1 text-xs" id="staff-detail-modal-content">
-                <!-- Diisi dinamis -->
-            </div>
-            <div class="pt-3 border-t border-sky-500/20 flex items-center justify-between gap-2">
+            <div class="space-y-3 max-h-[60vh] overflow-y-auto pr-1 text-xs" id="staff-detail-modal-content"></div>
+            <div class="pt-3 border-t border-purple-500/20 flex items-center justify-between gap-2">
                 <button type="button" id="btn-prefill-date-from-modal" class="px-3.5 py-2 bg-emerald-600/15 hover:bg-emerald-600/25 text-emerald-800 border border-emerald-500/40 rounded-lg text-xs font-bold transition flex items-center gap-1.5">
                     <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i> Input LOB Lain di Tanggal Ini
                 </button>
-                <button type="button" onclick="closeStaffSubmissionDetailModal()" class="px-4 py-2 bg-sky-600 hover:bg-sky-500 text-white rounded-lg text-xs font-bold transition">
+                <button type="button" onclick="closeStaffSubmissionDetailModal()" class="px-4 py-2 bg-gradient-to-r from-sky-600 via-indigo-600 to-purple-600 hover:opacity-95 text-white rounded-lg text-xs font-bold transition">
                     Tutup
                 </button>
             </div>
@@ -314,12 +336,12 @@
                         <i data-lucide="arrow-left" class="w-5 h-5"></i>
                     </button>
                 </div>
-                <div class="p-2 bg-gradient-to-br from-sky-500 to-cyan-600 rounded-lg text-white shadow">
-                    <i data-lucide="cloud-sun" class="w-6 h-6"></i>
+                <div class="p-2 bg-gradient-to-br from-sky-500 via-indigo-600 to-purple-600 rounded-lg text-white shadow">
+                    <i data-lucide="sparkles" class="w-6 h-6"></i>
                 </div>
                 <div>
                     <h1 class="font-bold text-base leading-tight">LOB Champion</h1>
-                    <p class="text-xs text-sky-700 font-semibold">Dashboard Analytics</p>
+                    <p class="text-xs text-indigo-700 font-semibold">Dashboard Analytics</p>
                 </div>
             </div>
             <div class="flex items-center gap-2 lg:hidden">
@@ -357,11 +379,12 @@
         </nav>
 
         <div class="hidden lg:flex items-center gap-3">
-            <button type="button" onclick="refreshData()" class="px-3 py-1.5 bg-white/80 hover:bg-white text-sky-900 rounded-lg text-xs font-bold transition flex items-center gap-1.5 shadow border border-sky-300" title="Refresh Data">
+            <button type="button" onclick="refreshData()" class="px-3 py-1.5 bg-white/80 hover:bg-white text-indigo-950 rounded-lg text-xs font-bold transition flex items-center gap-1.5 shadow border border-sky-300" title="Refresh Data">
                 🔄 Refresh
             </button>
-            <button type="button" onclick="syncData()" class="px-3 py-1.5 bg-sky-600 hover:bg-sky-500 text-white rounded-lg text-xs font-bold transition flex items-center gap-1.5 shadow" title="Sync Data">
-                ☁️ Sync
+            <button type="button" onclick="syncData()" data-sync-base-label="☁️ Sync" class="sync-btn-gauge px-3 py-1.5 bg-gradient-to-r from-sky-600 via-indigo-600 to-purple-600 hover:opacity-95 text-white rounded-lg text-xs font-bold transition flex items-center gap-1.5 shadow" title="Sync Data">
+                <span class="sync-gauge-fill"></span>
+                <span class="sync-btn-label">☁️ Sync</span>
             </button>
             <button onclick="resetFilters()" class="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-rose-500/15 text-rose-700 border border-rose-500/30 text-xs font-bold hover:bg-rose-500/25 transition">
                 <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
@@ -383,14 +406,14 @@
                 <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 w-full md:w-auto text-xs">
                     <div>
                         <label class="block opacity-90 mb-1 text-[10px] font-bold">Mode Qty Overview</label>
-                        <select id="overview-qty-mode" onchange="applyFilters()" class="w-full bg-white/90 border border-sky-400/50 rounded-lg px-2 py-1.5 focus:outline-none focus:ring-1 focus:ring-sky-500 font-bold text-sky-900">
+                        <select id="overview-qty-mode" onchange="applyFilters()" class="w-full bg-white/90 border border-sky-400/50 rounded-lg px-2 py-1.5 focus:outline-none focus:ring-1 focus:ring-sky-500 font-bold text-indigo-950">
                             <option value="store" selected>Qty Store / Toko</option>
                             <option value="personal">Total Qty (Pribadi)</option>
                         </select>
                     </div>
                     <div>
                         <label class="block opacity-90 mb-1 text-[10px] font-bold">Filter Month</label>
-                        <select id="filter-month" onchange="applyFilters()" class="w-full bg-white/90 border border-sky-300/40 rounded-lg px-2 py-1.5 focus:outline-none focus:ring-1 focus:ring-sky-500 font-semibold">
+                        <select id="filter-month" onchange="applyFilters()" class="w-full bg-white/90 border border-purple-300/45 rounded-lg px-2 py-1.5 focus:outline-none focus:ring-1 focus:ring-sky-500 font-semibold">
                             <option value="ALL">Semua Bulan</option>
                             <option value="01">Januari</option>
                             <option value="02">Februari</option>
@@ -402,24 +425,24 @@
                             <option value="08">Agustus</option>
                             <option value="09">September</option>
                             <option value="10">Oktober</option>
-                            <option value="11" selected>November</option>
+                            <option value="11">November</option>
                             <option value="12">Desember</option>
                         </select>
                     </div>
                     <div>
                         <label class="block opacity-90 mb-1 text-[10px] font-bold">Filter Store</label>
-                        <input type="text" id="filter-store" list="store-suggestions" oninput="applyFilters()" placeholder="Semua Store..." class="w-full bg-white/90 border border-sky-300/40 rounded-lg px-2 py-1.5 focus:outline-none focus:ring-1 focus:ring-sky-500 font-semibold text-xs">
+                        <input type="text" id="filter-store" list="store-suggestions" oninput="debouncedApplyFilters()" placeholder="Semua Store..." class="w-full bg-white/90 border border-purple-300/45 rounded-lg px-2 py-1.5 focus:outline-none focus:ring-1 focus:ring-sky-500 font-semibold text-xs">
                         <datalist id="store-suggestions"></datalist>
                     </div>
                     <div>
                         <label class="block opacity-90 mb-1 text-[10px] font-bold">Filter LOB</label>
-                        <select id="filter-lob" onchange="applyFilters()" class="w-full bg-white/90 border border-sky-300/40 rounded-lg px-2 py-1.5 focus:outline-none focus:ring-1 focus:ring-sky-500 font-semibold">
+                        <select id="filter-lob" onchange="applyFilters()" class="w-full bg-white/90 border border-purple-300/45 rounded-lg px-2 py-1.5 focus:outline-none focus:ring-1 focus:ring-sky-500 font-semibold">
                             <option value="ALL">Semua LOB</option>
                         </select>
                     </div>
                     <div class="col-span-2 sm:col-span-1">
                         <label class="block opacity-90 mb-1 text-[10px] font-bold">Filter Shift</label>
-                        <select id="filter-shift" onchange="applyFilters()" class="w-full bg-white/90 border border-sky-300/40 rounded-lg px-2 py-1.5 focus:outline-none focus:ring-1 focus:ring-sky-500 font-semibold">
+                        <select id="filter-shift" onchange="applyFilters()" class="w-full bg-white/90 border border-purple-300/45 rounded-lg px-2 py-1.5 focus:outline-none focus:ring-1 focus:ring-sky-500 font-semibold">
                             <option value="ALL">Semua Shift</option>
                         </select>
                     </div>
@@ -430,27 +453,23 @@
             <section class="grid grid-cols-1 xl:grid-cols-3 gap-3 md:gap-4" id="overview-kpi-summary-cards">
                 <div class="glass-card p-3 md:p-4 flex flex-col justify-between">
                     <div class="flex items-center justify-between mb-2">
-                        <p class="text-xs font-bold uppercase tracking-wider text-sky-800" id="kpi-unit-card-title">Total Unit Store / LOB</p>
+                        <p class="text-xs font-bold uppercase tracking-wider text-indigo-900" id="kpi-unit-card-title">Total Unit Store / LOB</p>
                         <i data-lucide="shopping-bag" class="w-4 h-4 text-sky-600"></i>
                     </div>
                     <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs" id="kpi-unit-lob-grid">
-                        <div class="bg-white/60 p-2 rounded border border-sky-200/70" data-overview-lob="Mac">
+                        <div class="bg-white/60 p-2 rounded border border-purple-200/75" data-overview-lob="Mac">
                             <span class="opacity-80 block text-[10px] font-bold">Mac</span>
                             <span class="text-base font-bold text-amber-600" id="kpi-total-mac">0</span>
                         </div>
-                        <div class="bg-white/60 p-2 rounded border border-sky-200/70" data-overview-lob="iPhone">
-                            <span class="opacity-80 block text-[10px] font-bold">iPhone</span>
-                            <span class="text-base font-bold text-rose-600" id="kpi-total-iphone">0</span>
-                        </div>
-                        <div class="bg-white/60 p-2 rounded border border-sky-200/70" data-overview-lob="iPad">
+                        <div class="bg-white/60 p-2 rounded border border-purple-200/75" data-overview-lob="iPad">
                             <span class="opacity-80 block text-[10px] font-bold">iPad</span>
                             <span class="text-base font-bold text-emerald-600" id="kpi-total-ipad">0</span>
                         </div>
-                        <div class="bg-white/60 p-2 rounded border border-sky-200/70" data-overview-lob="Watch">
+                        <div class="bg-white/60 p-2 rounded border border-purple-200/75" data-overview-lob="Watch">
                             <span class="opacity-80 block text-[10px] font-bold">Watch</span>
                             <span class="text-base font-bold text-blue-600" id="kpi-total-watch">0</span>
                         </div>
-                        <div class="bg-white/60 p-2 rounded border border-sky-200/70" data-overview-lob="AirPods">
+                        <div class="bg-white/60 p-2 rounded border border-purple-200/75" data-overview-lob="AirPods">
                             <span class="opacity-80 block text-[10px] font-bold">AirPods</span>
                             <span class="text-base font-bold text-cyan-700" id="kpi-total-airpods">0</span>
                         </div>
@@ -459,118 +478,98 @@
 
                 <div class="glass-card p-3 md:p-4 flex flex-col justify-between">
                     <div class="flex items-center justify-between mb-2">
-                        <p class="text-xs font-bold uppercase tracking-wider text-sky-800" id="kpi-avg-card-title">Average / Hari / LOB (Store)</p>
+                        <p class="text-xs font-bold uppercase tracking-wider text-indigo-900" id="kpi-avg-card-title">Average / Hari / LOB (Store)</p>
                         <i data-lucide="calculator" class="w-4 h-4 text-sky-600"></i>
                     </div>
                     <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs" id="kpi-avg-lob-grid">
-                        <div class="bg-white/60 p-2 rounded border border-sky-200/70 flex flex-col justify-between" data-overview-lob="Mac">
+                        <div class="bg-white/60 p-2 rounded border border-purple-200/75 flex flex-col justify-between" data-overview-lob="Mac">
                             <div>
                                 <span class="opacity-80 block text-[10px] font-bold">Mac</span>
                                 <span class="text-sm font-bold text-amber-600" id="kpi-avg-mac">0.0</span>
                             </div>
                             <div class="border-t border-sky-200 pt-1 mt-1 text-[10px] flex justify-between">
                                 <span class="opacity-70">Trx:</span>
-                                <span class="font-extrabold text-sky-800" id="kpi-trx-mac">0</span>
+                                <span class="font-extrabold text-indigo-900" id="kpi-trx-mac">0</span>
                             </div>
                         </div>
-                        <div class="bg-white/60 p-2 rounded border border-sky-200/70 flex flex-col justify-between" data-overview-lob="iPhone">
-                            <div>
-                                <span class="opacity-80 block text-[10px] font-bold">iPhone</span>
-                                <span class="text-sm font-bold text-rose-600" id="kpi-avg-iphone">0.0</span>
-                            </div>
-                            <div class="border-t border-sky-200 pt-1 mt-1 text-[10px] flex justify-between">
-                                <span class="opacity-70">Trx:</span>
-                                <span class="font-extrabold text-sky-800" id="kpi-trx-iphone">0</span>
-                            </div>
-                        </div>
-                        <div class="bg-white/60 p-2 rounded border border-sky-200/70 flex flex-col justify-between" data-overview-lob="iPad">
+                        <div class="bg-white/60 p-2 rounded border border-purple-200/75 flex flex-col justify-between" data-overview-lob="iPad">
                             <div>
                                 <span class="opacity-80 block text-[10px] font-bold">iPad</span>
                                 <span class="text-sm font-bold text-emerald-600" id="kpi-avg-ipad">0.0</span>
                             </div>
                             <div class="border-t border-sky-200 pt-1 mt-1 text-[10px] flex justify-between">
                                 <span class="opacity-70">Trx:</span>
-                                <span class="font-extrabold text-sky-800" id="kpi-trx-ipad">0</span>
+                                <span class="font-extrabold text-indigo-900" id="kpi-trx-ipad">0</span>
                             </div>
                         </div>
-                        <div class="bg-white/60 p-2 rounded border border-sky-200/70 flex flex-col justify-between" data-overview-lob="Watch">
+                        <div class="bg-white/60 p-2 rounded border border-purple-200/75 flex flex-col justify-between" data-overview-lob="Watch">
                             <div>
                                 <span class="opacity-80 block text-[10px] font-bold">Watch</span>
                                 <span class="text-sm font-bold text-blue-600" id="kpi-avg-watch">0.0</span>
                             </div>
                             <div class="border-t border-sky-200 pt-1 mt-1 text-[10px] flex justify-between">
                                 <span class="opacity-70">Trx:</span>
-                                <span class="font-extrabold text-sky-800" id="kpi-trx-watch">0</span>
+                                <span class="font-extrabold text-indigo-900" id="kpi-trx-watch">0</span>
                             </div>
                         </div>
-                        <div class="bg-white/60 p-2 rounded border border-sky-200/70 flex flex-col justify-between" data-overview-lob="AirPods">
+                        <div class="bg-white/60 p-2 rounded border border-purple-200/75 flex flex-col justify-between" data-overview-lob="AirPods">
                             <div>
                                 <span class="opacity-80 block text-[10px] font-bold">AirPods</span>
                                 <span class="text-sm font-bold text-cyan-700" id="kpi-avg-airpods">0.0</span>
                             </div>
                             <div class="border-t border-sky-200 pt-1 mt-1 text-[10px] flex justify-between">
                                 <span class="opacity-70">Trx:</span>
-                                <span class="font-extrabold text-sky-800" id="kpi-trx-airpods">0</span>
+                                <span class="font-extrabold text-indigo-900" id="kpi-trx-airpods">0</span>
                             </div>
                         </div>
                     </div>
                 </div>
 
                 <!-- Kartu ke-3: Total Qty (Pribadi) & Kontribusi Pribadi (%) terhadap Store -->
-                <div class="glass-card p-3 md:p-4 flex flex-col justify-between border-l-4 border-sky-500">
+                <div class="glass-card p-3 md:p-4 flex flex-col justify-between border-l-4 border-purple-500">
                     <div class="flex items-center justify-between mb-2">
-                        <p class="text-xs font-bold uppercase tracking-wider text-sky-800">Qty & Kontribusi Pribadi (%)</p>
+                        <p class="text-xs font-bold uppercase tracking-wider text-indigo-900">Qty & Kontribusi Pribadi (%)</p>
                         <i data-lucide="user-check" class="w-4 h-4 text-sky-600"></i>
                     </div>
                     <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs" id="kpi-personal-lob-grid">
-                        <div class="bg-white/60 p-2 rounded border border-sky-200/70 flex flex-col justify-between" data-overview-lob="Mac">
+                        <div class="bg-white/60 p-2 rounded border border-purple-200/75 flex flex-col justify-between" data-overview-lob="Mac">
                             <div>
                                 <span class="opacity-80 block text-[10px] font-bold">Mac</span>
                                 <span class="text-sm font-bold text-amber-600" id="kpi-personal-mac">0</span>
                             </div>
                             <div class="border-t border-sky-200 pt-1 mt-1 text-[10px] flex justify-between">
                                 <span class="opacity-70">Share:</span>
-                                <span class="font-extrabold text-sky-700" id="kpi-share-mac">0.0%</span>
+                                <span class="font-extrabold text-indigo-700" id="kpi-share-mac">0.0%</span>
                             </div>
                         </div>
-                        <div class="bg-white/60 p-2 rounded border border-sky-200/70 flex flex-col justify-between" data-overview-lob="iPhone">
-                            <div>
-                                <span class="opacity-80 block text-[10px] font-bold">iPhone</span>
-                                <span class="text-sm font-bold text-rose-600" id="kpi-personal-iphone">0</span>
-                            </div>
-                            <div class="border-t border-sky-200 pt-1 mt-1 text-[10px] flex justify-between">
-                                <span class="opacity-70">Share:</span>
-                                <span class="font-extrabold text-sky-700" id="kpi-share-iphone">0.0%</span>
-                            </div>
-                        </div>
-                        <div class="bg-white/60 p-2 rounded border border-sky-200/70 flex flex-col justify-between" data-overview-lob="iPad">
+                        <div class="bg-white/60 p-2 rounded border border-purple-200/75 flex flex-col justify-between" data-overview-lob="iPad">
                             <div>
                                 <span class="opacity-80 block text-[10px] font-bold">iPad</span>
                                 <span class="text-sm font-bold text-emerald-600" id="kpi-personal-ipad">0</span>
                             </div>
                             <div class="border-t border-sky-200 pt-1 mt-1 text-[10px] flex justify-between">
                                 <span class="opacity-70">Share:</span>
-                                <span class="font-extrabold text-sky-700" id="kpi-share-ipad">0.0%</span>
+                                <span class="font-extrabold text-indigo-700" id="kpi-share-ipad">0.0%</span>
                             </div>
                         </div>
-                        <div class="bg-white/60 p-2 rounded border border-sky-200/70 flex flex-col justify-between" data-overview-lob="Watch">
+                        <div class="bg-white/60 p-2 rounded border border-purple-200/75 flex flex-col justify-between" data-overview-lob="Watch">
                             <div>
                                 <span class="opacity-80 block text-[10px] font-bold">Watch</span>
                                 <span class="text-sm font-bold text-blue-600" id="kpi-personal-watch">0</span>
                             </div>
                             <div class="border-t border-sky-200 pt-1 mt-1 text-[10px] flex justify-between">
                                 <span class="opacity-70">Share:</span>
-                                <span class="font-extrabold text-sky-700" id="kpi-share-watch">0.0%</span>
+                                <span class="font-extrabold text-indigo-700" id="kpi-share-watch">0.0%</span>
                             </div>
                         </div>
-                        <div class="bg-white/60 p-2 rounded border border-sky-200/70 flex flex-col justify-between" data-overview-lob="AirPods">
+                        <div class="bg-white/60 p-2 rounded border border-purple-200/75 flex flex-col justify-between" data-overview-lob="AirPods">
                             <div>
                                 <span class="opacity-80 block text-[10px] font-bold">AirPods</span>
                                 <span class="text-sm font-bold text-cyan-700" id="kpi-personal-airpods">0</span>
                             </div>
                             <div class="border-t border-sky-200 pt-1 mt-1 text-[10px] flex justify-between">
                                 <span class="opacity-70">Share:</span>
-                                <span class="font-extrabold text-sky-700" id="kpi-share-airpods">0.0%</span>
+                                <span class="font-extrabold text-indigo-700" id="kpi-share-airpods">0.0%</span>
                             </div>
                         </div>
                     </div>
@@ -583,22 +582,23 @@
             <!-- Mobile App Menu Grid -->
             <div id="iphone-home-menu" class="hidden glass-panel p-6 space-y-6 text-center">
                 <div class="space-y-1">
-                    <h3 class="font-extrabold text-lg text-sky-800">LOB Champion Mobile</h3>
+                    <h3 class="font-extrabold text-lg text-indigo-900">LOB Champion Mobile</h3>
                     <p class="text-xs opacity-80">Silakan pilih menu aplikasi di bawah ini:</p>
                 </div>
 
-                <div class="flex items-center justify-center gap-2 pt-1 pb-3 border-b border-sky-300/40">
-                    <button type="button" onclick="refreshData()" class="flex-1 py-2 bg-white/80 hover:bg-white text-sky-900 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 shadow border border-sky-300">
+                <div class="flex items-center justify-center gap-2 pt-1 pb-3 border-b border-purple-300/45">
+                    <button type="button" onclick="refreshData()" class="flex-1 py-2 bg-white/80 hover:bg-white text-indigo-950 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 shadow border border-sky-300">
                         🔄 Refresh Data
                     </button>
-                    <button type="button" onclick="syncData()" class="flex-1 py-2 bg-sky-600 hover:bg-sky-500 text-white rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 shadow">
-                        ☁️ Sync Data
+                    <button type="button" onclick="syncData()" data-sync-base-label="☁️ Sync Data" class="sync-btn-gauge flex-1 py-2 bg-gradient-to-r from-sky-600 via-indigo-600 to-purple-600 hover:opacity-95 text-white rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 shadow">
+                        <span class="sync-gauge-fill"></span>
+                        <span class="sync-btn-label">☁️ Sync Data</span>
                     </button>
                 </div>
 
                 <div class="grid grid-cols-2 gap-3">
                     <button onclick="showSection('form-submit')" class="p-4 rounded-xl bg-white/75 border border-sky-300/60 hover:bg-white transition flex flex-col items-center justify-center gap-2 text-xs font-bold">
-                        <i data-lucide="file-pen-line" class="w-6 h-6 text-sky-700"></i>
+                        <i data-lucide="file-pen-line" class="w-6 h-6 text-indigo-700"></i>
                         <span>Form Submit</span>
                     </button>
                     <button onclick="showSection('overview')" class="p-4 rounded-xl bg-white/75 border border-sky-300/60 hover:bg-white transition flex flex-col items-center justify-center gap-2 text-xs font-bold">
@@ -627,7 +627,7 @@
                     </button>
                 </div>
                 <button onclick="showSection('settings')" class="w-full p-3 rounded-xl bg-white/75 border border-sky-300/60 hover:bg-white transition flex items-center justify-center gap-2 text-xs font-bold">
-                    <i data-lucide="settings" class="w-4 h-4 text-sky-800"></i>
+                    <i data-lucide="settings" class="w-4 h-4 text-indigo-900"></i>
                     <span>Pengaturan Dashboard</span>
                 </button>
             </div>
@@ -635,7 +635,7 @@
             <!-- Section Form Submit -->
             <div id="sec-form-submit" class="content-section hidden space-y-4">
                 <div class="glass-panel p-6 max-w-6xl mx-auto space-y-6">
-                    <div class="flex items-center gap-3 pb-3 border-b border-sky-300/40">
+                    <div class="flex items-center gap-3 pb-3 border-b border-purple-300/45">
                         <div class="p-2.5 bg-sky-600 rounded-lg text-white">
                             <i data-lucide="file-pen-line" class="w-5 h-5"></i>
                         </div>
@@ -647,9 +647,9 @@
 
                     <form id="transaction-submit-form" onsubmit="openReadmeModal(event)" class="space-y-6 text-xs">
                         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
-                            <div class="p-5 rounded-xl bg-white/60 border border-sky-200/80 space-y-4 flex flex-col justify-between">
+                            <div class="p-5 rounded-xl bg-white/60 border border-purple-200/80 space-y-4 flex flex-col justify-between">
                                 <div class="space-y-4">
-                                    <h4 class="font-bold text-sky-800 uppercase tracking-wider text-[11px]">1. Identitas & Profil Champion</h4>
+                                    <h4 class="font-bold text-indigo-900 uppercase tracking-wider text-[11px]">1. Identitas & Profil Champion</h4>
                                     
                                     <div class="space-y-3">
                                         <div>
@@ -667,12 +667,12 @@
                                         </div>
                                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                             <div>
-                                                <label class="block font-bold mb-1 opacity-95 text-sky-800">Champion LOB (Master)</label>
+                                                <label class="block font-bold mb-1 opacity-95 text-indigo-900">Champion LOB (Master)</label>
                                                 <input type="text" id="lobChampion" readonly placeholder="Otomatis terisi..." class="w-full bg-white/50 border border-sky-200/60 rounded-lg p-2.5 font-semibold text-xs text-emerald-700 cursor-not-allowed">
                                             </div>
                                             <div>
-                                                <label class="block font-bold mb-1 opacity-95 text-sky-800">Positions (Profil)</label>
-                                                <input type="text" id="positionChampion" readonly placeholder="Otomatis terisi..." class="w-full bg-white/50 border border-sky-200/60 rounded-lg p-2.5 font-semibold text-xs text-sky-800 cursor-not-allowed">
+                                                <label class="block font-bold mb-1 opacity-95 text-indigo-900">Positions (Profil)</label>
+                                                <input type="text" id="positionChampion" readonly placeholder="Otomatis terisi..." class="w-full bg-white/50 border border-sky-200/60 rounded-lg p-2.5 font-semibold text-xs text-indigo-900 cursor-not-allowed">
                                             </div>
                                         </div>
                                     </div>
@@ -682,7 +682,7 @@
                                 </div>
                             </div>
 
-                            <div class="p-5 rounded-xl bg-white/60 border border-sky-200/80 space-y-4 flex flex-col justify-between">
+                            <div class="p-5 rounded-xl bg-white/60 border border-purple-200/80 space-y-4 flex flex-col justify-between">
                                 <div class="space-y-3">
                                     <div class="flex items-center justify-between gap-2">
                                         <div class="flex items-center gap-2">
@@ -700,7 +700,7 @@
                                             <option value="08">Agu 2026</option>
                                             <option value="09">Sep 2026</option>
                                             <option value="10">Okt 2026</option>
-                                            <option value="11" selected>Nov 2026</option>
+                                            <option value="11">Nov 2026</option>
                                             <option value="12">Des 2026</option>
                                         </select>
                                     </div>
@@ -708,7 +708,7 @@
                                     <div class="p-2.5 rounded-lg bg-sky-500/10 text-[11px] flex items-center justify-between">
                                         <div>
                                             <span class="opacity-80">Staff:</span> 
-                                            <b class="text-sky-900 ml-1" id="cal-active-staff-name">(Pilih Nama)</b>
+                                            <b class="text-indigo-950 ml-1" id="cal-active-staff-name">(Pilih Nama)</b>
                                         </div>
                                         <div class="flex items-center gap-2 font-semibold">
                                             <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span> Submitted</span>
@@ -716,8 +716,8 @@
                                         </div>
                                     </div>
 
-                                    <div class="bg-white/65 p-3.5 rounded-xl border border-sky-200/80 space-y-2">
-                                        <div class="grid grid-cols-7 gap-1.5 text-center text-[10px] font-bold text-sky-800 pb-1.5 border-b border-sky-200">
+                                    <div class="bg-white/65 p-3.5 rounded-xl border border-purple-200/80 space-y-2">
+                                        <div class="grid grid-cols-7 gap-1.5 text-center text-[10px] font-bold text-indigo-900 pb-1.5 border-b border-sky-200">
                                             <div>Sen</div><div>Sel</div><div>Rbu</div><div>Kam</div><div>Jum</div><div>Sab</div><div>Min</div>
                                         </div>
                                         <div class="grid grid-cols-7 gap-1.5" id="staff-calendar-grid">
@@ -729,7 +729,7 @@
                                     <div id="cal-month-summary-bar" class="hidden p-2.5 rounded-lg bg-emerald-500/10 border border-emerald-500/30 flex flex-wrap items-center justify-between gap-2 text-[11px]">
                                         <div class="flex items-center gap-3">
                                             <span>Submit: <b class="text-emerald-800" id="cal-sum-days">0/30 Hari</b></span>
-                                            <span>Qty Pribadi: <b class="text-sky-900" id="cal-sum-qty">0 Unit</b></span>
+                                            <span>Qty Pribadi: <b class="text-indigo-950" id="cal-sum-qty">0 Unit</b></span>
                                         </div>
                                         <button type="button" onclick="openStaffMonthlySummaryModal()" class="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-500 text-white rounded-md text-[10px] font-bold transition flex items-center gap-1 shadow-sm">
                                             <i data-lucide="eye" class="w-3 h-3"></i> Lihat Semua
@@ -739,7 +739,7 @@
                             </div>
                         </div>
 
-                        <div class="p-5 rounded-xl bg-white/60 border border-sky-200/80 space-y-4">
+                        <div class="p-5 rounded-xl bg-white/60 border border-purple-200/80 space-y-4">
                             <h4 class="font-bold text-emerald-800 uppercase tracking-wider text-[11px]">2. Detail Laporan Transaksi</h4>
                             
                             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -762,7 +762,7 @@
                                     <input type="number" id="submit-qty" min="0" required value="0" class="w-full bg-white/90 border border-sky-300/60 rounded-lg p-2.5 font-semibold text-xs">
                                 </div>
                                 <div>
-                                    <label class="block font-bold mb-1 opacity-90 text-sky-800">Qty Store / Toko</label>
+                                    <label class="block font-bold mb-1 opacity-90 text-indigo-900">Qty Store / Toko</label>
                                     <input type="number" id="submit-store-qty" min="0" required value="0" class="w-full bg-white/90 border border-sky-300/60 rounded-lg p-2.5 font-semibold text-xs" placeholder="Total unit store...">
                                 </div>
                                 <div>
@@ -793,7 +793,7 @@
                         </div>
 
                         <div class="pt-2">
-                            <button type="submit" id="btn-submit-action" class="w-full py-3.5 bg-sky-600 hover:bg-sky-500 text-white font-bold rounded-xl transition shadow-lg flex items-center justify-center gap-2">
+                            <button type="submit" id="btn-submit-action" class="w-full py-3.5 bg-gradient-to-r from-sky-600 via-indigo-600 to-purple-600 hover:opacity-95 text-white font-bold rounded-xl transition shadow-lg flex items-center justify-center gap-2">
                                 <i data-lucide="send" class="w-4 h-4"></i> <span>Kirim & Simpan Laporan Harian</span>
                             </button>
                         </div>
@@ -804,14 +804,14 @@
             <!-- Section 1: Overview -->
             <div id="sec-overview" class="content-section hidden space-y-4">
                 <div class="glass-panel p-4 flex flex-col gap-4">
-                    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pb-2 border-b border-sky-300/40">
+                    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pb-2 border-b border-purple-300/45">
                         <div>
                             <h3 class="font-bold text-sm md:text-base flex items-center gap-2" id="overview-summary-table-title">
-                                <i data-lucide="table" class="w-4 h-4 text-sky-700"></i> Tabel Summary Overview & Kontribusi Pribadi (%)
+                                <i data-lucide="table" class="w-4 h-4 text-indigo-700"></i> Tabel Summary Overview & Kontribusi Pribadi (%)
                             </h3>
                             <p class="text-[11px] opacity-80">Menampilkan perbandingan Qty Store, Total Qty Pribadi, dan rasio <b>Kontribusi Pribadi (%)</b> terhadap total unit toko per LOB.</p>
                         </div>
-                        <button type="button" onclick="exportOverviewExcel()" class="px-3 py-1.5 bg-sky-600 hover:bg-sky-500 text-white rounded text-xs font-bold transition flex items-center gap-1.5 shadow">
+                        <button type="button" onclick="exportOverviewExcel()" class="px-3 py-1.5 bg-gradient-to-r from-sky-600 via-indigo-600 to-purple-600 hover:opacity-95 text-white rounded text-xs font-bold transition flex items-center gap-1.5 shadow">
                             <i data-lucide="download" class="w-3.5 h-3.5"></i> Export to Excel
                         </button>
                     </div>
@@ -828,25 +828,25 @@
                                     <th class="p-2.5 text-center sticky-header-bg">Kontribusi Pribadi (%)</th>
                                 </tr>
                             </thead>
-                            <tbody id="overview-summary-body" class="divide-y divide-sky-200/60"></tbody>
+                            <tbody id="overview-summary-body" class="divide-y divide-purple-200/60"></tbody>
                         </table>
                     </div>
                 </div>
 
                 <!-- SUMMARY TARGET DEMO & KONVERSI PENJUALAN -->
-                <div class="glass-panel p-4 space-y-3 border-l-4 border-sky-500">
-                    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between pb-2 border-b border-sky-300/40 gap-2">
+                <div class="glass-panel p-4 space-y-3 border-l-4 border-purple-500">
+                    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between pb-2 border-b border-purple-300/45 gap-2">
                         <div>
-                            <h3 class="font-bold text-sm md:text-base flex items-center gap-2 text-sky-900">
-                                <i data-lucide="target" class="w-5 h-5 text-sky-700"></i> Summary Target Demo & Konversi Penjualan Pribadi per LOB
+                            <h3 class="font-bold text-sm md:text-base flex items-center gap-2 text-indigo-950">
+                                <i data-lucide="target" class="w-5 h-5 text-indigo-700"></i> Summary Target Demo & Konversi Penjualan Pribadi per LOB
                             </h3>
                             <p class="text-[11px] opacity-80" id="demo-summary-subtitle">
                                 Target harian/store: Mac (4), iPad (6), Watch (2), AirPods (6) • <b>% Capai Demo</b> = Demo Tercapai ÷ Target Demo • <b>Rasio Konversi (%)</b> = Qty Terjual (Pribadi) ÷ Demo Tercapai.
                             </p>
                         </div>
                         <div class="flex items-center gap-2">
-                            <span class="text-[10px] px-2 py-0.5 bg-white/75 text-sky-900 font-bold rounded border border-sky-300" id="demo-target-basis-badge">Basis: 104 Store</span>
-                            <button type="button" onclick="exportDemoSummaryExcel()" class="px-2.5 py-1 bg-sky-600 hover:bg-sky-500 text-white rounded text-[11px] font-bold transition flex items-center gap-1 shadow">
+                            <span class="text-[10px] px-2 py-0.5 bg-white/75 text-indigo-950 font-bold rounded border border-sky-300" id="demo-target-basis-badge">Basis: 104 Store</span>
+                            <button type="button" onclick="exportDemoSummaryExcel()" class="px-2.5 py-1 bg-gradient-to-r from-sky-600 via-indigo-600 to-purple-600 hover:opacity-95 text-white rounded text-[11px] font-bold transition flex items-center gap-1 shadow">
                                 <i data-lucide="download" class="w-3 h-3"></i> Excel
                             </button>
                         </div>
@@ -864,7 +864,7 @@
                                     <th class="p-2.5 text-center sticky-header-bg">Rasio Konversi (%)</th>
                                 </tr>
                             </thead>
-                            <tbody id="overview-demo-summary-body" class="divide-y divide-sky-200/60"></tbody>
+                            <tbody id="overview-demo-summary-body" class="divide-y divide-purple-200/60"></tbody>
                         </table>
                     </div>
                 </div>
@@ -873,9 +873,9 @@
                     <div class="glass-panel p-4 flex flex-col justify-between">
                         <div class="flex items-center justify-between mb-4">
                             <h3 class="font-bold text-sm flex items-center gap-2">
-                                <i data-lucide="smartphone" class="w-4 h-4 text-sky-700"></i> <span id="chart-lob-title">Total Penjualan per Kategori LOB (Store)</span>
+                                <i data-lucide="smartphone" class="w-4 h-4 text-indigo-700"></i> <span id="chart-lob-title">Total Penjualan per Kategori LOB (Store)</span>
                             </h3>
-                            <span class="text-[10px] px-2 py-0.5 rounded bg-white/75 text-sky-900 font-bold border border-sky-200" id="chart-lob-badge">Qty Store</span>
+                            <span class="text-[10px] px-2 py-0.5 rounded bg-white/75 text-indigo-950 font-bold border border-sky-200" id="chart-lob-badge">Qty Store</span>
                         </div>
                         <div class="h-64 relative flex items-center justify-center"><canvas id="chartLOB"></canvas></div>
                     </div>
@@ -883,9 +883,9 @@
                     <div class="glass-panel p-4 flex flex-col justify-between">
                         <div class="flex items-center justify-between mb-4">
                             <h3 class="font-bold text-sm flex items-center gap-2">
-                                <i data-lucide="calculator" class="w-4 h-4 text-sky-700"></i> <span id="chart-avg-title">Average / Hari / LOB (Store)</span>
+                                <i data-lucide="calculator" class="w-4 h-4 text-indigo-700"></i> <span id="chart-avg-title">Average / Hari / LOB (Store)</span>
                             </h3>
-                            <span class="text-[10px] px-2 py-0.5 rounded bg-white/75 text-sky-900 font-bold border border-sky-200" id="chart-avg-badge">Qty Store</span>
+                            <span class="text-[10px] px-2 py-0.5 rounded bg-white/75 text-indigo-950 font-bold border border-sky-200" id="chart-avg-badge">Qty Store</span>
                         </div>
                         <div class="h-64 relative flex items-center justify-center"><canvas id="chartAvgPerDay"></canvas></div>
                     </div>
@@ -897,7 +897,7 @@
                             <h3 class="font-bold text-sm flex items-center gap-2">
                                 <i data-lucide="trophy" class="w-4 h-4 text-amber-600"></i> <span>Top 10 Champion Sales</span>
                             </h3>
-                            <span class="text-[10px] px-2 py-0.5 rounded bg-white/75 text-sky-900 font-bold border border-sky-200">Qty Pribadi</span>
+                            <span class="text-[10px] px-2 py-0.5 rounded bg-white/75 text-indigo-950 font-bold border border-sky-200">Qty Pribadi</span>
                         </div>
                         <div class="overflow-x-auto max-h-[400px]">
                             <table class="w-full text-xs text-left border-collapse min-w-[500px]">
@@ -910,7 +910,7 @@
                                         <th class="p-2 text-center sticky-header-bg">Qty Pribadi</th>
                                     </tr>
                                 </thead>
-                                <tbody id="top10-sales-body" class="divide-y divide-sky-200/60"></tbody>
+                                <tbody id="top10-sales-body" class="divide-y divide-purple-200/60"></tbody>
                             </table>
                         </div>
                     </div>
@@ -920,7 +920,7 @@
                             <h3 class="font-bold text-sm flex items-center gap-2">
                                 <i data-lucide="building-2" class="w-4 h-4 text-emerald-700"></i> <span>Top 10 Store Performance</span>
                             </h3>
-                            <span class="text-[10px] px-2 py-0.5 rounded bg-white/75 text-sky-900 font-bold border border-sky-200">Qty Store</span>
+                            <span class="text-[10px] px-2 py-0.5 rounded bg-white/75 text-indigo-950 font-bold border border-sky-200">Qty Store</span>
                         </div>
                         <div class="overflow-x-auto max-h-[400px]">
                             <table class="w-full text-xs text-left border-collapse min-w-[550px]">
@@ -929,14 +929,13 @@
                                         <th class="p-2 sticky-header-bg">Rank</th>
                                         <th class="p-2 sticky-header-bg">Nama Store</th>
                                         <th class="p-2 text-center sticky-header-bg">Mac</th>
-                                        <th class="p-2 text-center sticky-header-bg">iPhone</th>
                                         <th class="p-2 text-center sticky-header-bg">iPad</th>
                                         <th class="p-2 text-center sticky-header-bg">Watch</th>
                                         <th class="p-2 text-center sticky-header-bg">AirPods</th>
                                         <th class="p-2 text-center sticky-header-bg">Total Store</th>
                                     </tr>
                                 </thead>
-                                <tbody id="top10-stores-body" class="divide-y divide-sky-200/60"></tbody>
+                                <tbody id="top10-stores-body" class="divide-y divide-purple-200/60"></tbody>
                             </table>
                         </div>
                     </div>
@@ -945,7 +944,7 @@
 
             <!-- Section 2: Performa MoM -->
             <div id="sec-mom-perf" class="content-section hidden space-y-4">
-                <div class="glass-panel p-3 grid grid-cols-1 sm:grid-cols-2 gap-3 border-l-4 border-sky-500">
+                <div class="glass-panel p-3 grid grid-cols-1 sm:grid-cols-2 gap-3 border-l-4 border-purple-500">
                     <div>
                         <label class="block opacity-90 mb-1 text-[10px] font-bold">Pilih Bulan Utama (Current Month / CM)</label>
                         <select id="mom-month-1" onchange="applyMoMFilters()" class="w-full bg-white/90 border border-sky-300/60 rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-1 focus:ring-sky-500 font-semibold text-xs">
@@ -959,7 +958,7 @@
                             <option value="08">Agustus</option>
                             <option value="09">September</option>
                             <option value="10">Oktober</option>
-                            <option value="11" selected>November</option>
+                            <option value="11">November</option>
                             <option value="12">Desember</option>
                         </select>
                     </div>
@@ -975,7 +974,7 @@
                             <option value="07">Juli</option>
                             <option value="08">Agustus</option>
                             <option value="09">September</option>
-                            <option value="10" selected>Oktober</option>
+                            <option value="10">Oktober</option>
                             <option value="11">November</option>
                             <option value="12">Desember</option>
                         </select>
@@ -986,47 +985,43 @@
                     <div class="glass-panel p-4 lg:col-span-2 flex flex-col justify-between">
                         <div class="flex items-center justify-between mb-4">
                             <h3 class="font-bold text-sm flex items-center gap-2">
-                                <i data-lucide="calendar-range" class="w-4 h-4 text-sky-700"></i> <span>Komparasi Global: Bulan Pilihan 1 vs Bulan Pilihan 2 (Per LOB)</span>
+                                <i data-lucide="calendar-range" class="w-4 h-4 text-indigo-700"></i> <span>Komparasi Global: Bulan Pilihan 1 vs Bulan Pilihan 2 (Per LOB)</span>
                             </h3>
-                            <span class="text-[10px] px-2 py-0.5 bg-white/75 text-sky-900 font-bold rounded border border-sky-300">MoM Analytics</span>
+                            <span class="text-[10px] px-2 py-0.5 bg-white/75 text-indigo-950 font-bold rounded border border-sky-300">MoM Analytics</span>
                         </div>
                         <div class="h-72 relative"><canvas id="chartMoMGlobal"></canvas></div>
                     </div>
 
-                    <div class="glass-panel p-4 flex flex-col justify-between border-l-4 border-sky-500">
+                    <div class="glass-panel p-4 flex flex-col justify-between border-l-4 border-purple-500">
                         <div>
-                            <div class="flex items-center justify-between pb-2 mb-3 border-b border-sky-300/40">
-                                <h3 class="font-bold text-sm text-sky-900 flex items-center gap-2">
+                            <div class="flex items-center justify-between pb-2 mb-3 border-b border-purple-300/45">
+                                <h3 class="font-bold text-sm text-indigo-950 flex items-center gap-2">
                                     <i data-lucide="pie-chart" class="w-4 h-4"></i> <span>Summary MoM</span>
                                 </h3>
                                 <span class="text-[10px] opacity-75 font-semibold">Per LOB Data</span>
                             </div>
 
                             <div class="space-y-2 text-xs" id="mom-summary-container">
-                                <div class="bg-white/65 p-2 rounded border border-sky-200/80 flex items-center justify-between">
+                                <div class="bg-white/65 p-2 rounded border border-purple-200/80 flex items-center justify-between">
                                     <span class="font-bold text-amber-600">Mac</span>
                                     <div class="text-right" id="mom-sum-mac"></div>
                                 </div>
-                                <div class="bg-white/65 p-2 rounded border border-sky-200/80 flex items-center justify-between">
-                                    <span class="font-bold text-rose-600">iPhone</span>
-                                    <div class="text-right" id="mom-sum-iphone"></div>
-                                </div>
-                                <div class="bg-white/65 p-2 rounded border border-sky-200/80 flex items-center justify-between">
+                                <div class="bg-white/65 p-2 rounded border border-purple-200/80 flex items-center justify-between">
                                     <span class="font-bold text-emerald-600">iPad</span>
                                     <div class="text-right" id="mom-sum-ipad"></div>
                                 </div>
-                                <div class="bg-white/65 p-2 rounded border border-sky-200/80 flex items-center justify-between">
+                                <div class="bg-white/65 p-2 rounded border border-purple-200/80 flex items-center justify-between">
                                     <span class="font-bold text-blue-600">Watch</span>
                                     <div class="text-right" id="mom-sum-watch"></div>
                                 </div>
-                                <div class="bg-white/65 p-2 rounded border border-sky-200/80 flex items-center justify-between">
+                                <div class="bg-white/65 p-2 rounded border border-purple-200/80 flex items-center justify-between">
                                     <span class="font-bold text-cyan-700">AirPods</span>
                                     <div class="text-right" id="mom-sum-airpods"></div>
                                 </div>
                             </div>
                         </div>
 
-                        <div class="mt-3 pt-3 border-t border-sky-300/40 bg-white/75 p-2.5 rounded-lg border border-sky-300">
+                        <div class="mt-3 pt-3 border-t border-purple-300/45 bg-white/75 p-2.5 rounded-lg border border-sky-300">
                             <div class="flex items-center justify-between text-xs">
                                 <span class="font-bold">Total Unit Global</span>
                                 <span class="font-bold text-emerald-700" id="mom-total-growth-val">0 Unit</span>
@@ -1038,9 +1033,9 @@
                 <div class="glass-panel p-4">
                     <div class="flex items-center justify-between mb-4">
                         <h3 class="font-bold text-sm flex items-center gap-2">
-                            <i data-lucide="store" class="w-4 h-4 text-sky-700"></i> <span>Detail Komparasi MoM per Store</span>
+                            <i data-lucide="store" class="w-4 h-4 text-indigo-700"></i> <span>Detail Komparasi MoM per Store</span>
                         </h3>
-                        <span class="text-xs px-2.5 py-1 bg-white/75 text-sky-900 font-bold rounded-full border border-sky-300" id="mom-store-total-badge">Total Store</span>
+                        <span class="text-xs px-2.5 py-1 bg-white/75 text-indigo-950 font-bold rounded-full border border-sky-300" id="mom-store-total-badge">Total Store</span>
                     </div>
                     <div class="overflow-x-auto max-h-[500px]">
                         <table class="w-full text-xs text-left border-collapse min-w-[950px]">
@@ -1049,14 +1044,13 @@
                                     <th class="p-2.5 w-10 text-center sticky-header-bg">No.</th>
                                     <th class="p-2.5 sticky-header-bg">Nama Store</th>
                                     <th class="p-2.5 text-center sticky-header-bg">Mac (LM / CM / Grw)</th>
-                                    <th class="p-2.5 text-center sticky-header-bg">iPhone (LM / CM / Grw)</th>
                                     <th class="p-2.5 text-center sticky-header-bg">iPad (LM / CM / Grw)</th>
                                     <th class="p-2.5 text-center sticky-header-bg">Watch (LM / CM / Grw)</th>
                                     <th class="p-2.5 text-center sticky-header-bg">AirPods (LM / CM / Grw)</th>
                                     <th class="p-2.5 text-center sticky-header-bg">Growth Total</th>
                                 </tr>
                             </thead>
-                            <tbody id="mom-store-table-body" class="divide-y divide-sky-200/60"></tbody>
+                            <tbody id="mom-store-table-body" class="divide-y divide-purple-200/60"></tbody>
                         </table>
                     </div>
                 </div>
@@ -1064,9 +1058,9 @@
 
             <!-- Section 3: Performa WoW -->
             <div id="sec-wow-perf" class="content-section hidden space-y-4">
-                <div class="glass-panel p-3 flex flex-col sm:flex-row items-center justify-between gap-3 border-l-4 border-sky-500">
+                <div class="glass-panel p-3 flex flex-col sm:flex-row items-center justify-between gap-3 border-l-4 border-purple-500">
                     <div class="flex items-center gap-2">
-                        <i data-lucide="filter" class="w-4 h-4 text-sky-700"></i>
+                        <i data-lucide="filter" class="w-4 h-4 text-indigo-700"></i>
                         <span class="text-xs font-bold">Filter Bulan Performa WoW:</span>
                     </div>
                     <div class="flex items-center gap-2 w-full sm:w-auto">
@@ -1081,7 +1075,7 @@
                             <option value="08">Agustus</option>
                             <option value="09">September</option>
                             <option value="10">Oktober</option>
-                            <option value="11" selected>November</option>
+                            <option value="11">November</option>
                             <option value="12">Desember</option>
                         </select>
                     </div>
@@ -1091,47 +1085,43 @@
                     <div class="glass-panel p-4 lg:col-span-2 flex flex-col justify-between">
                         <div class="flex items-center justify-between mb-4">
                             <h3 class="font-bold text-sm flex items-center gap-2">
-                                <i data-lucide="trending-up" class="w-4 h-4 text-sky-700"></i> <span>Komparasi Global WoW (Per LOB Bulan Terpilih)</span>
+                                <i data-lucide="trending-up" class="w-4 h-4 text-indigo-700"></i> <span>Komparasi Global WoW (Per LOB Bulan Terpilih)</span>
                             </h3>
-                            <span class="text-[10px] px-2 py-0.5 bg-white/75 text-sky-900 font-bold rounded border border-sky-300">Live WoW Chart</span>
+                            <span class="text-[10px] px-2 py-0.5 bg-white/75 text-indigo-950 font-bold rounded border border-sky-300">Live WoW Chart</span>
                         </div>
                         <div class="h-72 relative"><canvas id="chartWoWGlobal"></canvas></div>
                     </div>
 
-                    <div class="glass-panel p-4 flex flex-col justify-between border-l-4 border-sky-500">
+                    <div class="glass-panel p-4 flex flex-col justify-between border-l-4 border-purple-500">
                         <div>
-                            <div class="flex items-center justify-between pb-2 mb-3 border-b border-sky-300/40">
-                                <h3 class="font-bold text-sm text-sky-900 flex items-center gap-2">
+                            <div class="flex items-center justify-between pb-2 mb-3 border-b border-purple-300/45">
+                                <h3 class="font-bold text-sm text-indigo-950 flex items-center gap-2">
                                     <i data-lucide="pie-chart" class="w-4 h-4"></i> <span>Summary TW vs LW</span>
                                 </h3>
                                 <span class="text-[10px] opacity-75 font-semibold">Per LOB Data</span>
                             </div>
 
                             <div class="space-y-2 text-xs" id="wow-summary-container">
-                                <div class="bg-white/65 p-2 rounded border border-sky-200/80 flex items-center justify-between">
+                                <div class="bg-white/65 p-2 rounded border border-purple-200/80 flex items-center justify-between">
                                     <span class="font-bold text-amber-600">Mac</span>
                                     <div class="text-right" id="wow-sum-mac"></div>
                                 </div>
-                                <div class="bg-white/65 p-2 rounded border border-sky-200/80 flex items-center justify-between">
-                                    <span class="font-bold text-rose-600">iPhone</span>
-                                    <div class="text-right" id="wow-sum-iphone"></div>
-                                </div>
-                                <div class="bg-white/65 p-2 rounded border border-sky-200/80 flex items-center justify-between">
+                                <div class="bg-white/65 p-2 rounded border border-purple-200/80 flex items-center justify-between">
                                     <span class="font-bold text-emerald-600">iPad</span>
                                     <div class="text-right" id="wow-sum-ipad"></div>
                                 </div>
-                                <div class="bg-white/65 p-2 rounded border border-sky-200/80 flex items-center justify-between">
+                                <div class="bg-white/65 p-2 rounded border border-purple-200/80 flex items-center justify-between">
                                     <span class="font-bold text-blue-600">Watch</span>
                                     <div class="text-right" id="wow-sum-watch"></div>
                                 </div>
-                                <div class="bg-white/65 p-2 rounded border border-sky-200/80 flex items-center justify-between">
+                                <div class="bg-white/65 p-2 rounded border border-purple-200/80 flex items-center justify-between">
                                     <span class="font-bold text-cyan-700">AirPods</span>
                                     <div class="text-right" id="wow-sum-airpods"></div>
                                 </div>
                             </div>
                         </div>
 
-                        <div class="mt-3 pt-3 border-t border-sky-300/40 bg-white/75 p-2.5 rounded-lg border border-sky-300">
+                        <div class="mt-3 pt-3 border-t border-purple-300/45 bg-white/75 p-2.5 rounded-lg border border-sky-300">
                             <div class="flex items-center justify-between text-xs">
                                 <span class="font-bold">Total Unit Global</span>
                                 <span class="font-bold text-emerald-700" id="wow-total-growth-val">0 Unit</span>
@@ -1143,9 +1133,9 @@
                 <div class="glass-panel p-4">
                     <div class="flex items-center justify-between mb-4">
                         <h3 class="font-bold text-sm flex items-center gap-2">
-                            <i data-lucide="store" class="w-4 h-4 text-sky-700"></i> <span>Detail Komparasi per Store (This Week vs Last Week)</span>
+                            <i data-lucide="store" class="w-4 h-4 text-indigo-700"></i> <span>Detail Komparasi per Store (This Week vs Last Week)</span>
                         </h3>
-                        <span class="text-xs px-2.5 py-1 bg-white/75 text-sky-900 font-bold rounded-full border border-sky-300 neon-store-badge" id="wow-store-total-badge">Total Store</span>
+                        <span class="text-xs px-2.5 py-1 bg-white/75 text-indigo-950 font-bold rounded-full border border-sky-300 neon-store-badge" id="wow-store-total-badge">Total Store</span>
                     </div>
                     <div class="overflow-x-auto max-h-[500px]">
                         <table class="w-full text-xs text-left border-collapse min-w-[750px]">
@@ -1154,14 +1144,13 @@
                                     <th class="p-2.5 w-12 text-center sticky-header-bg">No.</th>
                                     <th class="p-2.5 sticky-header-bg">Nama Store</th>
                                     <th class="p-2.5 text-center sticky-header-bg">Mac (LW / TW)</th>
-                                    <th class="p-2.5 text-center sticky-header-bg">iPhone (LW / TW)</th>
                                     <th class="p-2.5 text-center sticky-header-bg">iPad (LW / TW)</th>
                                     <th class="p-2.5 text-center sticky-header-bg">Watch (LW / TW)</th>
                                     <th class="p-2.5 text-center sticky-header-bg">AirPods (LW / TW)</th>
                                     <th class="p-2.5 text-center sticky-header-bg">Growth Total</th>
                                 </tr>
                             </thead>
-                            <tbody id="wow-store-table-body" class="divide-y divide-sky-200/60"></tbody>
+                            <tbody id="wow-store-table-body" class="divide-y divide-purple-200/60"></tbody>
                         </table>
                     </div>
                 </div>
@@ -1175,7 +1164,7 @@
                         <select id="compliance-month-filter" onchange="renderComplianceFilters()" class="w-full bg-white/90 border border-sky-300/60 rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-1 focus:ring-sky-500 font-semibold text-xs">
                             <option value="09">September 2026</option>
                             <option value="10">Oktober 2026</option>
-                            <option value="11" selected>November 2026</option>
+                            <option value="11">November 2026</option>
                             <option value="12">Desember 2026</option>
                             <option value="ALL">Semua Bulan (Aktif)</option>
                         </select>
@@ -1204,7 +1193,7 @@
                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
                     <div class="glass-panel p-4 border-l-4 border-rose-500 flex flex-col justify-between">
                         <div>
-                            <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between pb-2 mb-3 border-b border-sky-300/40 gap-2">
+                            <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between pb-2 mb-3 border-b border-purple-300/45 gap-2">
                                 <div class="flex items-center gap-2">
                                     <i data-lucide="alert-circle" class="w-5 h-5 text-rose-600"></i>
                                     <h3 class="font-extrabold text-xs md:text-sm uppercase tracking-wide flex items-center gap-2 neon-red-title">
@@ -1212,7 +1201,7 @@
                                         <span id="unsubmitted-stores-count" class="px-2 py-0.5 bg-white/75 text-rose-800 rounded-full text-[10px] font-extrabold border border-rose-300">0 Toko</span>
                                     </h3>
                                 </div>
-                                <button onclick="copyUnsubmittedWaDraft()" class="px-2.5 py-1 bg-sky-600 hover:bg-sky-500 text-white rounded text-[11px] font-bold transition flex items-center gap-1.5 shadow">
+                                <button onclick="copyUnsubmittedWaDraft()" class="px-2.5 py-1 bg-gradient-to-r from-sky-600 via-indigo-600 to-purple-600 hover:opacity-95 text-white rounded text-[11px] font-bold transition flex items-center gap-1.5 shadow">
                                     <i data-lucide="message-square" class="w-3.5 h-3.5"></i> <span>Draft WA</span>
                                 </button>
                             </div>
@@ -1227,7 +1216,7 @@
                                             <th class="p-2 text-center w-20 sticky-header-bg">Total</th>
                                         </tr>
                                     </thead>
-                                    <tbody id="unsubmitted-stores-body" class="divide-y divide-sky-200/60"></tbody>
+                                    <tbody id="unsubmitted-stores-body" class="divide-y divide-purple-200/60"></tbody>
                                 </table>
                             </div>
                         </div>
@@ -1243,11 +1232,11 @@
                     </div>
                 </div>
 
-                <div class="glass-panel p-4 border-l-4 border-sky-500">
-                    <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-3 mb-4 pb-2 border-b border-sky-300/40">
+                <div class="glass-panel p-4 border-l-4 border-purple-500">
+                    <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-3 mb-4 pb-2 border-b border-purple-300/45">
                         <div>
-                            <h3 class="font-bold text-sm md:text-base flex items-center gap-2 text-sky-900" id="compliance-log-title">
-                                <i data-lucide="file-check-2" class="w-5 h-5 text-sky-700"></i> Tabel Log Submit Harian Champion (Periode November)
+                            <h3 class="font-bold text-sm md:text-base flex items-center gap-2 text-indigo-950" id="compliance-log-title">
+                                <i data-lucide="file-check-2" class="w-5 h-5 text-indigo-700"></i> Tabel Log Submit Harian Champion (Periode November)
                             </h3>
                         </div>
                         <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full md:w-auto">
@@ -1255,13 +1244,13 @@
                                 <input type="text" id="compliance-store-search" oninput="renderComplianceLogTable(rawCSVData)" placeholder="Cari Toko / Email..." class="w-full bg-white/90 border border-sky-300/60 rounded-lg px-2.5 py-1.5 text-xs font-semibold focus:outline-none focus:ring-1 focus:ring-sky-500">
                             </div>
                             <div class="relative">
-                                <button onclick="toggleDropdown('export-compliance-log')" class="px-3 py-1.5 bg-sky-600 hover:bg-sky-500 text-white rounded text-xs font-bold transition flex items-center gap-1 shadow w-full justify-center">
+                                <button onclick="toggleDropdown('export-compliance-log')" class="px-3 py-1.5 bg-gradient-to-r from-sky-600 via-indigo-600 to-purple-600 hover:opacity-95 text-white rounded text-xs font-bold transition flex items-center gap-1 shadow w-full justify-center">
                                     <i data-lucide="download" class="w-3.5 h-3.5"></i> Export Log Submit
                                 </button>
                                 <div id="export-compliance-log" class="hidden absolute right-0 mt-1 w-32 bg-white border border-sky-200 rounded shadow-lg z-50 overflow-hidden">
-                                    <button onclick="exportComplianceLog('excel')" class="w-full text-left px-3 py-1.5 text-xs text-sky-900 hover:bg-sky-100">Excel</button>
-                                    <button onclick="exportComplianceLog('csv')" class="w-full text-left px-3 py-1.5 text-xs text-sky-900 hover:bg-sky-100">CSV</button>
-                                    <button onclick="exportComplianceLog('pdf')" class="w-full text-left px-3 py-1.5 text-xs text-sky-900 hover:bg-sky-100">PDF</button>
+                                    <button onclick="exportComplianceLog('excel')" class="w-full text-left px-3 py-1.5 text-xs text-indigo-950 hover:bg-sky-100">Excel</button>
+                                    <button onclick="exportComplianceLog('csv')" class="w-full text-left px-3 py-1.5 text-xs text-indigo-950 hover:bg-sky-100">CSV</button>
+                                    <button onclick="exportComplianceLog('pdf')" class="w-full text-left px-3 py-1.5 text-xs text-indigo-950 hover:bg-sky-100">PDF</button>
                                 </div>
                             </div>
                         </div>
@@ -1271,7 +1260,7 @@
                         <table class="w-full text-xs text-left border-collapse" id="compliance-log-table">
                             <thead class="opacity-95 border-b border-sky-300/50 uppercase sticky top-0 z-10 sticky-header-bg font-bold" id="compliance-log-thead">
                             </thead>
-                            <tbody id="compliance-log-tbody" class="divide-y divide-sky-200/60"></tbody>
+                            <tbody id="compliance-log-tbody" class="divide-y divide-purple-200/60"></tbody>
                         </table>
                     </div>
                 </div>
@@ -1286,7 +1275,7 @@
                             <option value="ALL">Semua Bulan (Aktif)</option>
                             <option value="09">September 2026</option>
                             <option value="10">Oktober 2026</option>
-                            <option value="11" selected>November 2026</option>
+                            <option value="11">November 2026</option>
                             <option value="12">Desember 2026</option>
                         </select>
                     </div>
@@ -1295,7 +1284,6 @@
                         <select id="sales-lob-main-filter" onchange="renderAllSalesLobTable()" class="w-full bg-white/90 border border-sky-300/60 rounded-lg px-2.5 py-1.5 text-xs font-semibold focus:outline-none focus:ring-1 focus:ring-sky-500">
                             <option value="ALL">Semua LOB</option>
                             <option value="mac">Mac</option>
-                            <option value="iphone">iPhone</option>
                             <option value="ipad">iPad</option>
                             <option value="watch">Watch</option>
                             <option value="airpods">AirPods</option>
@@ -1307,7 +1295,7 @@
                     <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 mb-4">
                         <div>
                             <h3 class="font-bold text-sm md:text-base flex items-center gap-2">
-                                <i data-lucide="users" class="w-4 h-4 text-sky-700"></i> Direktori All Sales LOB Champion
+                                <i data-lucide="users" class="w-4 h-4 text-indigo-700"></i> Direktori All Sales LOB Champion
                             </h3>
                             <p class="text-xs opacity-80">Daftar lengkap store, email, dan LOB yang dipegang berdasarkan data masuk.</p>
                         </div>
@@ -1316,13 +1304,13 @@
                                 <input type="text" id="sales-lob-search" oninput="renderAllSalesLobTable()" placeholder="Cari Toko / Email..." class="w-full bg-white/90 border border-sky-300/60 rounded-lg px-2.5 py-1.5 text-xs font-semibold focus:outline-none focus:ring-1 focus:ring-sky-500">
                             </div>
                             <div class="relative">
-                                <button onclick="toggleDropdown('export-sales-lob')" class="px-2.5 py-1.5 bg-sky-600 hover:bg-sky-500 text-white rounded text-xs font-bold transition flex items-center gap-1 shadow">
+                                <button onclick="toggleDropdown('export-sales-lob')" class="px-2.5 py-1.5 bg-gradient-to-r from-sky-600 via-indigo-600 to-purple-600 hover:opacity-95 text-white rounded text-xs font-bold transition flex items-center gap-1 shadow">
                                     <i data-lucide="download" class="w-3.5 h-3.5"></i> Export
                                 </button>
                                 <div id="export-sales-lob" class="hidden absolute right-0 mt-1 w-32 bg-white border border-sky-200 rounded shadow-lg z-50 overflow-hidden">
-                                    <button onclick="exportSalesLob('excel')" class="w-full text-left px-3 py-1.5 text-xs text-sky-900 hover:bg-sky-100">Excel</button>
-                                    <button onclick="exportSalesLob('csv')" class="w-full text-left px-3 py-1.5 text-xs text-sky-900 hover:bg-sky-100">CSV</button>
-                                    <button onclick="exportSalesLob('pdf')" class="w-full text-left px-3 py-1.5 text-xs text-sky-900 hover:bg-sky-100">PDF</button>
+                                    <button onclick="exportSalesLob('excel')" class="w-full text-left px-3 py-1.5 text-xs text-indigo-950 hover:bg-sky-100">Excel</button>
+                                    <button onclick="exportSalesLob('csv')" class="w-full text-left px-3 py-1.5 text-xs text-indigo-950 hover:bg-sky-100">CSV</button>
+                                    <button onclick="exportSalesLob('pdf')" class="w-full text-left px-3 py-1.5 text-xs text-indigo-950 hover:bg-sky-100">PDF</button>
                                 </div>
                             </div>
                         </div>
@@ -1337,7 +1325,7 @@
                                     <th class="p-2.5 sticky-header-bg">LOB Apa</th>
                                 </tr>
                             </thead>
-                            <tbody id="all-sales-lob-body" class="divide-y divide-sky-200/60"></tbody>
+                            <tbody id="all-sales-lob-body" class="divide-y divide-purple-200/60"></tbody>
                         </table>
                     </div>
                 </div>
@@ -1346,7 +1334,7 @@
             <!-- Section 6: Trend Bulanan -->
             <div id="sec-trend-bulanan" class="content-section hidden space-y-4">
                 <div class="glass-panel p-4 space-y-4">
-                    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pb-3 border-b border-sky-300/40">
+                    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pb-3 border-b border-purple-300/45">
                         <div>
                             <h3 class="font-bold text-sm md:text-base flex items-center gap-2">Trend Performa Bulanan per LOB</h3>
                             <p class="text-xs opacity-80">Rekap historis unit terjual tiap bulan berdasarkan Store dan Nama Sales untuk melihat trend kenaikan/penurunan.</p>
@@ -1366,7 +1354,7 @@
                                     <option value="08">Agustus</option>
                                     <option value="09">September</option>
                                     <option value="10">Oktober</option>
-                                    <option value="11" selected>November</option>
+                                    <option value="11">November</option>
                                     <option value="12">Desember</option>
                                 </select>
                             </div>
@@ -1379,13 +1367,13 @@
                                 </select>
                             </div>
                             <div class="relative">
-                                <button onclick="toggleDropdown('export-trend-data')" class="px-3 py-1.5 bg-sky-600 hover:bg-sky-500 text-white rounded text-xs font-bold transition flex items-center gap-1 shadow">
+                                <button onclick="toggleDropdown('export-trend-data')" class="px-3 py-1.5 bg-gradient-to-r from-sky-600 via-indigo-600 to-purple-600 hover:opacity-95 text-white rounded text-xs font-bold transition flex items-center gap-1 shadow">
                                     <i data-lucide="download" class="w-3.5 h-3.5"></i> Export Excel
                                 </button>
                                 <div id="export-trend-data" class="hidden absolute right-0 mt-1 w-32 bg-white border border-sky-200 rounded shadow-lg z-50 overflow-hidden">
-                                    <button onclick="exportTrendData('excel')" class="w-full text-left px-3 py-1.5 text-xs text-sky-900 hover:bg-sky-100">Excel</button>
-                                    <button onclick="exportTrendData('csv')" class="w-full text-left px-3 py-1.5 text-xs text-sky-900 hover:bg-sky-100">CSV</button>
-                                    <button onclick="exportTrendData('pdf')" class="w-full text-left px-3 py-1.5 text-xs text-sky-900 hover:bg-sky-100">PDF</button>
+                                    <button onclick="exportTrendData('excel')" class="w-full text-left px-3 py-1.5 text-xs text-indigo-950 hover:bg-sky-100">Excel</button>
+                                    <button onclick="exportTrendData('csv')" class="w-full text-left px-3 py-1.5 text-xs text-indigo-950 hover:bg-sky-100">CSV</button>
+                                    <button onclick="exportTrendData('pdf')" class="w-full text-left px-3 py-1.5 text-xs text-indigo-950 hover:bg-sky-100">PDF</button>
                                 </div>
                             </div>
                         </div>
@@ -1394,7 +1382,6 @@
                     <div class="flex bg-white/65 p-1 rounded-lg border border-sky-300/60 text-xs font-bold gap-1 overflow-x-auto max-w-full" id="trend-lob-tabs">
                         <button onclick="switchTrendLob('all')" id="btn-trend-all" class="px-3 py-1.5 rounded bg-sky-600 text-white transition">Semua</button>
                         <button onclick="switchTrendLob('mac')" id="btn-trend-mac" class="px-3 py-1.5 rounded hover:bg-white/70 transition text-amber-700">Mac</button>
-                        <button onclick="switchTrendLob('iphone')" id="btn-trend-iphone" class="px-3 py-1.5 rounded hover:bg-white/70 transition text-rose-700">iPhone</button>
                         <button onclick="switchTrendLob('ipad')" id="btn-trend-ipad" class="px-3 py-1.5 rounded hover:bg-white/70 transition text-emerald-700">iPad</button>
                         <button onclick="switchTrendLob('watch')" id="btn-trend-watch" class="px-3 py-1.5 rounded hover:bg-white/70 transition text-blue-700">Watch</button>
                         <button onclick="switchTrendLob('airpods')" id="btn-trend-airpods" class="px-3 py-1.5 rounded hover:bg-white/70 transition text-cyan-800">AirPods</button>
@@ -1403,7 +1390,7 @@
                     <div class="overflow-x-auto max-h-[550px]">
                         <table class="w-full text-xs text-left border-collapse min-w-[850px]" id="trend-bulanan-table">
                             <thead class="opacity-95 border-b border-sky-300/50 uppercase sticky top-0 z-10 sticky-header-bg font-bold" id="trend-table-head"></thead>
-                            <tbody id="trend-table-body" class="divide-y divide-sky-200/60"></tbody>
+                            <tbody id="trend-table-body" class="divide-y divide-purple-200/60"></tbody>
                         </table>
                     </div>
                 </div>
@@ -1412,33 +1399,33 @@
             <!-- Section 7: Pengaturan -->
             <div id="sec-settings" class="content-section hidden space-y-4">
                 <div class="glass-panel p-6 max-w-2xl mx-auto space-y-6">
-                    <div class="flex items-center gap-3 pb-4 border-b border-sky-300/40">
+                    <div class="flex items-center gap-3 pb-4 border-b border-purple-300/45">
                         <div class="p-2.5 bg-sky-600 rounded-lg text-white">
                             <i data-lucide="settings" class="w-6 h-6"></i>
                         </div>
                         <div>
                             <h3 class="font-bold text-base leading-tight">Pengaturan Dashboard</h3>
-                            <p class="text-xs text-sky-800 font-medium">Kustomisasi preferensi tampilan</p>
+                            <p class="text-xs text-indigo-900 font-medium">Kustomisasi preferensi tampilan</p>
                         </div>
                     </div>
 
-                    <div class="flex items-center justify-between p-3 rounded-lg bg-white/65 border border-sky-200/80">
+                    <div class="flex items-center justify-between p-3 rounded-lg bg-white/65 border border-purple-200/80">
                         <div class="flex items-center gap-3">
-                            <i data-lucide="cloud-sun" id="setting-theme-icon" class="w-5 h-5 text-sky-700"></i>
+                            <i data-lucide="sparkles" id="setting-theme-icon" class="w-5 h-5 text-indigo-700"></i>
                             <div>
                                 <p class="text-xs font-bold">Mode Tampilan</p>
-                                <p class="text-[10px] opacity-75">Biru Awan Gradasi → Mode Terang → Mode Gelap</p>
+                                <p class="text-[10px] opacity-75">Biru Ungu Gradasi → Mode Terang → Mode Gelap</p>
                             </div>
                         </div>
-                        <button onclick="toggleTheme()" class="px-3 py-1.5 rounded-lg bg-white/90 text-sky-900 text-xs font-bold hover:bg-white transition border border-sky-300">
-                            <span id="theme-text">Biru Awan Gradasi</span>
+                        <button onclick="toggleTheme()" class="px-3 py-1.5 rounded-lg bg-white/90 text-indigo-950 text-xs font-bold hover:bg-white transition border border-sky-300">
+                            <span id="theme-text">Biru Ungu Gradasi</span>
                         </button>
                     </div>
 
-                    <div class="pt-4 border-t border-sky-300/40">
+                    <div class="pt-4 border-t border-purple-300/45">
                         <div class="p-4 rounded-xl bg-white/70 border border-sky-200 text-center space-y-1">
                             <p class="text-[10px] opacity-80 tracking-wide uppercase font-bold">Concept & Curation by</p>
-                            <p class="text-sm font-extrabold text-sky-800">Novi Riyanto</p>
+                            <p class="text-sm font-extrabold text-indigo-900">Novi Riyanto</p>
                         </div>
                     </div>
                 </div>
@@ -1456,11 +1443,24 @@
 
         const LOB_COLORS = {
             mac: '#f59e0b',
-            iphone: '#ef4444',
+            iphone: '#f43f5e',
             ipad: '#10b981',
             watch: '#3b82f6',
-            airpods: '#06b6d4'
+            airpods: '#a855f7'
         };
+
+        const RAINBOW_BAR_COLORS = ['#f59e0b', '#10b981', '#3b82f6', '#a855f7'];
+        const RAINBOW_PASTEL_COLORS = [
+            'rgba(245, 158, 11, 0.42)',
+            'rgba(16, 185, 129, 0.42)',
+            'rgba(59, 130, 246, 0.42)',
+            'rgba(168, 85, 247, 0.42)'
+        ];
+        const RAINBOW_12_MONTHS = [
+            '#ef4444', '#f97316', '#f59e0b', '#eab308',
+            '#84cc16', '#10b981', '#14b8a6', '#06b6d4',
+            '#3b82f6', '#6366f1', '#8b5cf6', '#ec4899'
+        ];
 
         const MASTER_STORES = [
             "M118 Digimap Pondok Indah Mall 3", "M119 Digimap Centrepoint Mall Medan", "M120 Digimap Sun Plaza Medan",
@@ -1513,40 +1513,101 @@
         let masterDataRequest = null;
         let currentStaffCalendarMap = {};
         let currentStaffMonthlyTransactions = [];
-        const MASTER_CACHE_KEY = 'lobChampionMasterCache_v1';
+        let filterDebounceTimer = null;
 
-        function isNovemberTransitionActive() {
-            const monthVal = String(document.getElementById('filter-month')?.value || '').trim().toLowerCase();
-            return monthVal === '11' || monthVal.endsWith('-11') || monthVal.includes('november') || monthVal.includes('nov');
+        const MASTER_CACHE_KEY = 'lobChampionMasterCache_v1';
+        const TX_CACHE_KEY = 'lobChampionTxCache_v1';
+        const loadedExternalScripts = {};
+
+        function loadExternalScript(src) {
+            if (loadedExternalScripts[src]) return loadedExternalScripts[src];
+            loadedExternalScripts[src] = new Promise((resolve, reject) => {
+                const s = document.createElement('script');
+                s.src = src;
+                s.async = true;
+                s.onload = resolve;
+                s.onerror = reject;
+                document.head.appendChild(s);
+            });
+            return loadedExternalScripts[src];
+        }
+
+        async function ensureXLSX() {
+            if (window.XLSX) return;
+            await loadExternalScript('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js');
+        }
+
+        async function ensureJsPDF() {
+            if (!window.jspdf) {
+                await loadExternalScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
+            }
+            if (!window.jspdf?.jsPDF?.API?.autoTable) {
+                await loadExternalScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.25/jspdf.plugin.autotable.min.js');
+            }
+        }
+
+        function debouncedApplyFilters() {
+            clearTimeout(filterDebounceTimer);
+            filterDebounceTimer = setTimeout(applyFilters, 140);
+        }
+
+        function getCurrentMonthStrings() {
+            const now = new Date();
+            const currentMonth = String(now.getMonth() + 1).padStart(2, '0');
+            const prevDate = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+            const prevMonth = String(prevDate.getMonth() + 1).padStart(2, '0');
+            return { currentMonth, prevMonth };
+        }
+
+        function setDefaultCurrentMonthFilters() {
+            const { currentMonth, prevMonth } = getCurrentMonthStrings();
+            const currentMonthIds = [
+                'filter-month',
+                'cal-filter-month',
+                'mom-month-1',
+                'wow-month-filter',
+                'compliance-month-filter',
+                'sales-lob-month-filter',
+                'trend-month-filter'
+            ];
+
+            currentMonthIds.forEach(id => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                const hasOpt = Array.from(el.options).some(opt => opt.value === currentMonth);
+                if (hasOpt) {
+                    el.value = currentMonth;
+                } else {
+                    const lastMonthOpt = Array.from(el.options).reverse().find(opt => opt.value !== 'ALL');
+                    if (lastMonthOpt) el.value = lastMonthOpt.value;
+                }
+            });
+
+            const mom2El = document.getElementById('mom-month-2');
+            if (mom2El) {
+                const hasPrevOpt = Array.from(mom2El.options).some(opt => opt.value === prevMonth);
+                if (hasPrevOpt) {
+                    mom2El.value = prevMonth;
+                }
+            }
         }
 
         function getActiveOverviewLobList() {
-            const baseLobs = [
+            return [
                 { key: 'Mac', lower: 'mac', color: 'text-amber-600', chartColor: LOB_COLORS.mac },
-                { key: 'iPhone', lower: 'iphone', color: 'text-rose-600', chartColor: LOB_COLORS.iphone },
                 { key: 'iPad', lower: 'ipad', color: 'text-emerald-600', chartColor: LOB_COLORS.ipad },
                 { key: 'Watch', lower: 'watch', color: 'text-blue-600', chartColor: LOB_COLORS.watch },
                 { key: 'AirPods', lower: 'airpods', color: 'text-cyan-700', chartColor: LOB_COLORS.airpods }
             ];
-
-            if (isNovemberTransitionActive()) {
-                return baseLobs.filter(lob => lob.key !== 'iPhone');
-            }
-            return baseLobs;
         }
 
         function syncOverviewLobVisibility() {
-            const hideIphone = isNovemberTransitionActive();
-            document.querySelectorAll('[data-overview-lob="iPhone"]').forEach(el => {
-                el.classList.toggle('hidden', hideIphone);
-            });
-
             const gridIds = ['kpi-unit-lob-grid', 'kpi-avg-lob-grid', 'kpi-personal-lob-grid'];
             gridIds.forEach(gridId => {
                 const grid = document.getElementById(gridId);
                 if (!grid) return;
-                grid.classList.remove('sm:grid-cols-4', 'sm:grid-cols-5');
-                grid.classList.add(hideIphone ? 'sm:grid-cols-4' : 'sm:grid-cols-5');
+                grid.classList.remove('sm:grid-cols-5');
+                grid.classList.add('sm:grid-cols-4');
             });
         }
 
@@ -1560,7 +1621,7 @@
             const storeTrxCounts = { Mac: 0, iPhone: 0, iPad: 0, Watch: 0, AirPods: 0 };
             const personalTrxCounts = { Mac: 0, iPhone: 0, iPad: 0, Watch: 0, AirPods: 0 };
 
-            const monthVal = document.getElementById('filter-month')?.value || '11';
+            const monthVal = document.getElementById('filter-month')?.value || getCurrentMonthStrings().currentMonth;
             const selectedMonthIdx = monthVal !== 'ALL' ? parseInt(monthVal, 10) - 1 : 10;
             const year = 2026;
             const now = new Date();
@@ -1616,21 +1677,42 @@
             };
         }
 
+        let syncResetTimer = null;
+
         function updateProgress(percent, text) {
-            const progressBar = document.getElementById('fetch-progress-bar');
-            const container = document.getElementById('fetch-progress-container');
-            const statusText = document.getElementById('fetch-status-text');
+            const syncButtons = document.querySelectorAll('.sync-btn-gauge');
+            if (!syncButtons.length) return;
 
-            if (container) container.classList.remove('hidden');
-            if (progressBar) progressBar.style.width = percent + '%';
-            if (statusText) statusText.innerText = `${text} (${percent}%)`;
-
-            if (percent >= 100) {
-                setTimeout(() => {
-                    if (container) container.classList.add('hidden');
-                    if (progressBar) progressBar.style.width = '0%';
-                }, 800);
+            if (syncResetTimer) {
+                clearTimeout(syncResetTimer);
+                syncResetTimer = null;
             }
+
+            const isError = String(text || '').toLowerCase().includes('gagal');
+
+            syncButtons.forEach(btn => {
+                const labelEl = btn.querySelector('.sync-btn-label');
+
+                if (percent < 100) {
+                    btn.classList.add('is-syncing');
+                    btn.style.setProperty('--sync-pct', `${percent}%`);
+                    if (labelEl) labelEl.textContent = `☁️ Sync ${percent}%`;
+                } else {
+                    btn.classList.add('is-syncing');
+                    btn.style.setProperty('--sync-pct', '100%');
+                    if (labelEl) labelEl.textContent = isError ? '⚠️ Gagal' : '✓ Selesai 100%';
+
+                    syncResetTimer = setTimeout(() => {
+                        syncButtons.forEach(b => {
+                            const lbl = b.querySelector('.sync-btn-label');
+                            const orig = b.getAttribute('data-sync-base-label') || '☁️ Sync';
+                            b.classList.remove('is-syncing');
+                            b.style.setProperty('--sync-pct', '0%');
+                            if (lbl) lbl.textContent = orig;
+                        });
+                    }, 1200);
+                }
+            });
         }
 
         function refreshData() {
@@ -1639,15 +1721,9 @@
 
         function syncData() {
             const syncButtons = document.querySelectorAll('button[onclick="syncData()"]');
-            syncButtons.forEach(btn => { btn.disabled = true; btn.classList.add('opacity-60', 'cursor-wait'); });
+            syncButtons.forEach(btn => { btn.disabled = true; btn.classList.add('cursor-wait'); });
             return Promise.allSettled([fetchLiveData(true), fetchMasterKaryawan(true)])
-                .then(results => {
-                    const failed = results.some(result => result.status === 'rejected');
-                    alert(failed
-                        ? "Sinkronisasi selesai dengan sebagian data gagal diperbarui. Periksa koneksi lalu coba lagi."
-                        : "Sinkronisasi data selesai. Data transaksi dan Master Karyawan sudah diperbarui.");
-                })
-                .finally(() => syncButtons.forEach(btn => { btn.disabled = false; btn.classList.remove('opacity-60', 'cursor-wait'); }));
+                .finally(() => syncButtons.forEach(btn => { btn.disabled = false; btn.classList.remove('cursor-wait'); }));
         }
 
         function detectDeviceAndApplyMode() {
@@ -2003,9 +2079,34 @@
                 'settings': 'Pengaturan'
             };
             document.getElementById('page-title').innerText = titles[sectionId] || 'Dashboard';
+            renderActiveSectionOnly();
         }
 
-        // Siklus 3 tema: Biru Awan Gradasi (default) -> Mode Terang -> Mode Gelap
+        function renderActiveSectionOnly() {
+            if (currentSec === 'overview') {
+                syncOverviewLobVisibility();
+                updateMetricsAndCharts(filteredData);
+                renderOverviewSummaryTable(filteredData);
+                renderDemoSummaryTable(filteredData);
+                renderTop10Tables(filteredData);
+                renderCharts(filteredData);
+            } else if (currentSec === 'mom-perf') {
+                renderMoMPerformance();
+                renderMoMStoreTable();
+            } else if (currentSec === 'wow-perf') {
+                renderWoWPerformance(rawCSVData);
+                renderWoWStoreTable(rawCSVData);
+            } else if (currentSec === 'compliance') {
+                renderUnsubmittedStoresTable(rawCSVData);
+                renderComplianceLogTable(rawCSVData);
+                renderMonthlyLateChart(rawCSVData);
+            } else if (currentSec === 'sales-lob') {
+                renderAllSalesLobTable();
+            } else if (currentSec === 'trend-bulanan') {
+                renderTrendBulananTable();
+            }
+        }
+
         function toggleTheme() {
             const body = document.body;
             const settingIcon = document.getElementById('setting-theme-icon');
@@ -2014,7 +2115,7 @@
             if (body.classList.contains('dark-mode')) {
                 body.classList.remove('dark-mode', 'light-mode');
                 if (settingIcon) settingIcon.setAttribute('data-lucide', 'cloud-sun');
-                if (themeText) themeText.innerText = 'Biru Awan Gradasi';
+                if (themeText) themeText.innerText = 'Biru Ungu Gradasi';
             } else if (body.classList.contains('light-mode')) {
                 body.classList.remove('light-mode');
                 body.classList.add('dark-mode');
@@ -2031,7 +2132,12 @@
         }
 
         function resetFilters() {
-            document.getElementById('filter-month').value = '11';
+            const { currentMonth } = getCurrentMonthStrings();
+            const filterMonthEl = document.getElementById('filter-month');
+            if (filterMonthEl) {
+                const hasOpt = Array.from(filterMonthEl.options).some(opt => opt.value === currentMonth);
+                filterMonthEl.value = hasOpt ? currentMonth : 'ALL';
+            }
             const modeSelect = document.getElementById('overview-qty-mode');
             if (modeSelect) modeSelect.value = 'store';
             const storeInput = document.getElementById('filter-store');
@@ -2041,7 +2147,28 @@
             applyFilters();
         }
 
+        function applyTxDataset(data) {
+            rawCSVData = data;
+            populateDropdownFilters(rawCSVData);
+            setDefaultSubmitDate();
+            applyFilters();
+            const activeName = document.getElementById('submit-name')?.value?.trim();
+            if (activeName) onChampionSelect(activeName);
+        }
+
         function fetchLiveData(forceRefresh = false) {
+            if (!forceRefresh && rawCSVData.length === 0) {
+                try {
+                    const cachedTx = localStorage.getItem(TX_CACHE_KEY);
+                    if (cachedTx) {
+                        const parsedTx = JSON.parse(cachedTx);
+                        if (Array.isArray(parsedTx) && parsedTx.length > 0) {
+                            applyTxDataset(parsedTx);
+                        }
+                    }
+                } catch (e) {}
+            }
+
             if (liveDataRequest) return liveDataRequest;
             const url = GAS_WEB_APP_URL + "?action=getDataTransaksi&t=" + Date.now();
             updateProgress(25, "Memuat data transaksi...");
@@ -2054,12 +2181,8 @@
                 })
                 .then(data => {
                     if (!Array.isArray(data)) throw new Error("Format data transaksi tidak sesuai (seharusnya array).");
-                    rawCSVData = data;
-                    populateDropdownFilters(rawCSVData);
-                    setDefaultSubmitDate();
-                    applyFilters();
-                    const activeName = document.getElementById('submit-name')?.value?.trim();
-                    if (activeName) onChampionSelect(activeName);
+                    applyTxDataset(data);
+                    try { localStorage.setItem(TX_CACHE_KEY, JSON.stringify(data)); } catch (e) {}
                     updateProgress(100, "Data transaksi siap");
                     return data;
                 })
@@ -2299,33 +2422,33 @@
                 return `
                     <div class="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/35 space-y-2">
                         <div class="flex items-center justify-between pb-1.5 border-b border-emerald-500/20">
-                            <span class="font-extrabold text-sky-900 text-xs">#${idx + 1} • LOB: <span class="text-emerald-700">${lob}</span></span>
+                            <span class="font-extrabold text-indigo-950 text-xs">#${idx + 1} • LOB: <span class="text-emerald-700">${lob}</span></span>
                             <span class="px-2 py-0.5 rounded bg-emerald-600 text-white text-[10px] font-bold">Submitted</span>
                         </div>
                         <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-[11px]">
-                            <div class="bg-white/80 p-2 rounded border border-sky-200/70">
+                            <div class="bg-white/80 p-2 rounded border border-purple-200/75">
                                 <span class="block text-[10px] opacity-75">Qty Pribadi</span>
-                                <b class="text-sm text-sky-900 font-mono">${qty} Unit</b>
+                                <b class="text-sm text-indigo-950 font-mono">${qty} Unit</b>
                             </div>
-                            <div class="bg-white/80 p-2 rounded border border-sky-200/70">
+                            <div class="bg-white/80 p-2 rounded border border-purple-200/75">
                                 <span class="block text-[10px] opacity-75">Qty Store</span>
                                 <b class="text-sm text-emerald-700 font-mono">${storeQty} Unit</b>
                             </div>
-                            <div class="bg-white/80 p-2 rounded border border-sky-200/70">
+                            <div class="bg-white/80 p-2 rounded border border-purple-200/75">
                                 <span class="block text-[10px] opacity-75">Target Demo</span>
                                 <b class="text-sm text-amber-700 font-mono">${demo}</b>
                             </div>
-                            <div class="bg-white/80 p-2 rounded border border-sky-200/70">
+                            <div class="bg-white/80 p-2 rounded border border-purple-200/75">
                                 <span class="block text-[10px] opacity-75">Position</span>
-                                <b class="text-sky-900">${pos}</b>
+                                <b class="text-indigo-950">${pos}</b>
                             </div>
-                            <div class="bg-white/80 p-2 rounded border border-sky-200/70">
+                            <div class="bg-white/80 p-2 rounded border border-purple-200/75">
                                 <span class="block text-[10px] opacity-75">Shift</span>
-                                <b class="text-sky-900">${shift}</b>
+                                <b class="text-indigo-950">${shift}</b>
                             </div>
-                            <div class="bg-white/80 p-2 rounded border border-sky-200/70">
+                            <div class="bg-white/80 p-2 rounded border border-purple-200/75">
                                 <span class="block text-[10px] opacity-75">Waktu Submit</span>
-                                <b class="text-[10px] font-mono text-sky-800">${ts}</b>
+                                <b class="text-[10px] font-mono text-indigo-900">${ts}</b>
                             </div>
                         </div>
                     </div>
@@ -2366,7 +2489,7 @@
             contentDiv.innerHTML = `
                 <div class="overflow-x-auto">
                     <table class="w-full text-[11px] text-left border-collapse">
-                        <thead class="bg-sky-100 text-sky-900 font-bold uppercase border-b border-sky-300">
+                        <thead class="bg-sky-100 text-indigo-950 font-bold uppercase border-b border-sky-300">
                             <tr>
                                 <th class="p-2">Tgl</th>
                                 <th class="p-2">LOB</th>
@@ -2383,8 +2506,8 @@
                                 return `
                                     <tr class="hover:bg-sky-50/70">
                                         <td class="p-2 font-mono font-bold">${dayLabel}</td>
-                                        <td class="p-2 font-bold text-sky-800">${extractLOB(item)}</td>
-                                        <td class="p-2 text-center font-mono font-bold text-sky-900">${extractQuantity(item)}</td>
+                                        <td class="p-2 font-bold text-indigo-900">${extractLOB(item)}</td>
+                                        <td class="p-2 text-center font-mono font-bold text-indigo-950">${extractQuantity(item)}</td>
                                         <td class="p-2 text-center font-mono font-bold text-emerald-700">${extractStoreQuantity(item)}</td>
                                         <td class="p-2 text-center font-mono">${extractDemoTarget(item)}</td>
                                         <td class="p-2 text-center text-[10px]">${extractPosition(item) || '-'} / ${extractShift(item)}</td>
@@ -2472,9 +2595,9 @@
                 if (sumQtyEl) sumQtyEl.innerText = `${totalPersonalQtyMonth} Unit`;
             }
 
-            calendarGrid.innerHTML = '';
+            const cells = [];
             for (let i = 0; i < firstDayIndex; i++) {
-                calendarGrid.innerHTML += `<div class="h-16 rounded-lg bg-white/30 opacity-30"></div>`;
+                cells.push(`<div class="h-16 rounded-lg bg-white/30 opacity-30"></div>`);
             }
 
             for (let day = 1; day <= totalDaysInMonth; day++) {
@@ -2486,7 +2609,7 @@
                     const dayPersonalQty = dayItems.reduce((acc, it) => acc + extractQuantity(it), 0);
                     const qtyBadge = dayPersonalQty > 0 ? `<span class="text-[8px] font-bold text-emerald-800 leading-none">P:${dayPersonalQty}</span>` : '';
 
-                    calendarGrid.innerHTML += `
+                    cells.push(`
                         <button type="button" onclick="openStaffSubmissionDetailModal(${day})" class="h-16 p-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-600/50 text-emerald-900 font-bold shadow-sm flex flex-col justify-between items-center text-xs transition hover:scale-105 cursor-pointer" title="Klik untuk melihat detail tanggal ${day}">
                             <div class="w-full flex items-center justify-between px-0.5">
                                 <span class="font-mono text-xs font-extrabold">${day}</span>
@@ -2495,16 +2618,17 @@
                             ${qtyBadge}
                             <span class="w-full text-center block text-[8.5px] py-0.5 bg-emerald-600 text-white font-extrabold rounded leading-none">Lihat</span>
                         </button>
-                    `;
+                    `);
                 } else {
-                    calendarGrid.innerHTML += `
+                    cells.push(`
                         <button type="button" onclick="selectDateFromCalendar('${isoDateStr}')" class="h-16 p-1.5 rounded-lg bg-white/50 hover:bg-sky-500/15 border border-transparent hover:border-sky-400/50 opacity-75 hover:opacity-100 flex flex-col justify-between items-center text-xs transition hover:scale-105 cursor-pointer" title="Klik untuk memilih tanggal ${day} di form">
                             <span class="font-mono text-xs font-extrabold">${day}</span>
                             <span class="block text-[9px] opacity-65 mt-0.5">Belum</span>
                         </button>
-                    `;
+                    `);
                 }
             }
+            calendarGrid.innerHTML = cells.join('');
             lucide.createIcons();
         }
 
@@ -2608,6 +2732,7 @@
                 };
 
                 rawCSVData.unshift(newRow);
+                try { localStorage.setItem(TX_CACHE_KEY, JSON.stringify(rawCSVData)); } catch (e) {}
                 applyFilters();
 
                 alert("✅ Laporan berhasil dikirim. Periksa kalender dengan merefresh halaman ini.");
@@ -2651,34 +2776,27 @@
                 const shift = extractShift(item);
 
                 if (store && store !== '-') stores.add(store);
-                if (lob && lob !== '-') lobs.add(lob);
+                if (lob && lob !== '-' && !lob.toLowerCase().includes('iphone')) lobs.add(lob);
                 if (shift && shift !== '-') shifts.add(shift);
             });
 
             if (storeDatalist) {
-                storeDatalist.innerHTML = '';
-                Array.from(stores).sort().forEach(store => {
-                    storeDatalist.innerHTML += `<option value="${store}">`;
-                });
+                storeDatalist.innerHTML = Array.from(stores).sort().map(store => `<option value="${store}">`).join('');
             }
 
             if (lobSelect) {
-                lobSelect.innerHTML = `<option value="ALL">Semua LOB</option>`;
-                Array.from(lobs).sort().forEach(lob => {
-                    lobSelect.innerHTML += `<option value="${lob}" ${lob === currentLOB ? 'selected' : ''}>${lob}</option>`;
-                });
+                lobSelect.innerHTML = `<option value="ALL">Semua LOB</option>` +
+                    Array.from(lobs).sort().map(lob => `<option value="${lob}" ${lob === currentLOB ? 'selected' : ''}>${lob}</option>`).join('');
             }
 
             if (shiftSelect) {
-                shiftSelect.innerHTML = `<option value="ALL">Semua Shift</option>`;
-                Array.from(shifts).sort().forEach(shift => {
-                    shiftSelect.innerHTML += `<option value="${shift}" ${shift === currentShift ? 'selected' : ''}>${shift}</option>`;
-                });
+                shiftSelect.innerHTML = `<option value="ALL">Semua Shift</option>` +
+                    Array.from(shifts).sort().map(shift => `<option value="${shift}" ${shift === currentShift ? 'selected' : ''}>${shift}</option>`).join('');
             }
         }
 
         function applyFilters() {
-            const monthVal = document.getElementById('filter-month')?.value || '11';
+            const monthVal = document.getElementById('filter-month')?.value || getCurrentMonthStrings().currentMonth;
             const storeInput = document.getElementById('filter-store');
             const storeVal = storeInput ? storeInput.value.toLowerCase().trim() : 'all';
             const lobVal = document.getElementById('filter-lob')?.value || 'ALL';
@@ -2708,21 +2826,7 @@
                 return matchMonth && matchStore && matchLOB && matchShift;
             });
 
-            syncOverviewLobVisibility();
-            updateMetricsAndCharts(filteredData);
-            renderOverviewSummaryTable(filteredData);
-            renderDemoSummaryTable(filteredData);
-            renderTop10Tables(filteredData);
-            renderUnsubmittedStoresTable(rawCSVData);
-            renderComplianceLogTable(rawCSVData);
-            renderMonthlyLateChart(rawCSVData);
-            renderMoMPerformance();
-            renderMoMStoreTable();
-            renderWoWPerformance(rawCSVData);
-            renderWoWStoreTable(rawCSVData);
-            renderAllSalesLobTable();
-            renderTrendBulananTable();
-            renderCharts(filteredData);
+            renderActiveSectionOnly();
         }
 
         function calcPersonalContributionPct(personalQty, storeQty) {
@@ -2756,31 +2860,26 @@
             }
 
             document.getElementById('kpi-total-mac').innerText = activeTotals.Mac;
-            document.getElementById('kpi-total-iphone').innerText = activeTotals.iPhone;
             document.getElementById('kpi-total-ipad').innerText = activeTotals.iPad;
             document.getElementById('kpi-total-watch').innerText = activeTotals.Watch;
             document.getElementById('kpi-total-airpods').innerText = activeTotals.AirPods;
 
             document.getElementById('kpi-avg-mac').innerText = (activeTotals.Mac / completedDays).toFixed(1);
-            document.getElementById('kpi-avg-iphone').innerText = (activeTotals.iPhone / completedDays).toFixed(1);
             document.getElementById('kpi-avg-ipad').innerText = (activeTotals.iPad / completedDays).toFixed(1);
             document.getElementById('kpi-avg-watch').innerText = (activeTotals.Watch / completedDays).toFixed(1);
             document.getElementById('kpi-avg-airpods').innerText = (activeTotals.AirPods / completedDays).toFixed(1);
 
             document.getElementById('kpi-trx-mac').innerText = activeTrx.Mac;
-            document.getElementById('kpi-trx-iphone').innerText = activeTrx.iPhone;
             document.getElementById('kpi-trx-ipad').innerText = activeTrx.iPad;
             document.getElementById('kpi-trx-watch').innerText = activeTrx.Watch;
             document.getElementById('kpi-trx-airpods').innerText = activeTrx.AirPods;
 
             document.getElementById('kpi-personal-mac').innerText = personalTotals.Mac;
-            document.getElementById('kpi-personal-iphone').innerText = personalTotals.iPhone;
             document.getElementById('kpi-personal-ipad').innerText = personalTotals.iPad;
             document.getElementById('kpi-personal-watch').innerText = personalTotals.Watch;
             document.getElementById('kpi-personal-airpods').innerText = personalTotals.AirPods;
 
             document.getElementById('kpi-share-mac').innerText = `${calcPersonalContributionPct(personalTotals.Mac, storeTotals.Mac)}%`;
-            document.getElementById('kpi-share-iphone').innerText = `${calcPersonalContributionPct(personalTotals.iPhone, storeTotals.iPhone)}%`;
             document.getElementById('kpi-share-ipad').innerText = `${calcPersonalContributionPct(personalTotals.iPad, storeTotals.iPad)}%`;
             document.getElementById('kpi-share-watch').innerText = `${calcPersonalContributionPct(personalTotals.Watch, storeTotals.Watch)}%`;
             document.getElementById('kpi-share-airpods').innerText = `${calcPersonalContributionPct(personalTotals.AirPods, storeTotals.AirPods)}%`;
@@ -2789,14 +2888,13 @@
         function renderOverviewSummaryTable(data) {
             const tbody = document.getElementById('overview-summary-body');
             if (!tbody) return;
-            tbody.innerHTML = '';
 
             const mode = getOverviewQtyMode();
             const { storeTotals, personalTotals, completedDays } = getOverviewTotalsByLob(data);
 
             const titleEl = document.getElementById('overview-summary-table-title');
             if (titleEl) {
-                titleEl.innerHTML = `<i data-lucide="table" class="w-4 h-4 text-sky-700"></i> Tabel Summary Overview & Kontribusi Pribadi (%) — Mode ${mode === 'personal' ? 'Pribadi' : 'Store'}`;
+                titleEl.innerHTML = `<i data-lucide="table" class="w-4 h-4 text-indigo-700"></i> Tabel Summary Overview & Kontribusi Pribadi (%) — Mode ${mode === 'personal' ? 'Pribadi' : 'Store'}`;
                 lucide.createIcons();
             }
 
@@ -2811,14 +2909,11 @@
             }
 
             const activeLobs = getActiveOverviewLobList();
-            const totalOverall = activeLobs.reduce((sum, lob) => {
-                const val = mode === 'personal' ? personalTotals[lob.key] : storeTotals[lob.key];
-                return sum + val;
-            }, 0);
+            const totalOverall = activeLobs.reduce((sum, lob) => sum + (mode === 'personal' ? personalTotals[lob.key] : storeTotals[lob.key]), 0);
             const totalStoreAll = activeLobs.reduce((sum, lob) => sum + storeTotals[lob.key], 0);
             const totalPersonalAll = activeLobs.reduce((sum, lob) => sum + personalTotals[lob.key], 0);
 
-            activeLobs.forEach((l, idx) => {
+            const rowsHtml = activeLobs.map((l, idx) => {
                 const sQty = storeTotals[l.key];
                 const pQty = personalTotals[l.key];
                 const activeQty = mode === 'personal' ? pQty : sQty;
@@ -2826,32 +2921,28 @@
                 const lobSharePct = totalOverall > 0 ? ((activeQty / totalOverall) * 100).toFixed(1) : '0.0';
                 const personalContribPct = calcPersonalContributionPct(pQty, sQty);
 
-                const tr = document.createElement('tr');
-                tr.className = 'hover:bg-white/50 transition';
-                tr.innerHTML = `
+                return `<tr class="hover:bg-white/50 transition">
                     <td class="p-2.5 text-center font-mono font-bold opacity-80">${idx + 1}</td>
                     <td class="p-2.5 font-bold ${l.color}">${l.key}</td>
                     <td class="p-2.5 text-center font-mono ${mode === 'store' ? 'font-extrabold text-emerald-700' : 'opacity-85'}">${sQty}</td>
-                    <td class="p-2.5 text-center font-mono ${mode === 'personal' ? 'font-extrabold text-sky-800' : 'opacity-85'}">${pQty}</td>
+                    <td class="p-2.5 text-center font-mono ${mode === 'personal' ? 'font-extrabold text-indigo-900' : 'opacity-85'}">${pQty}</td>
                     <td class="p-2.5 text-center font-mono">${avg}</td>
-                    <td class="p-2.5 text-center font-mono font-bold text-sky-800">${lobSharePct}%</td>
-                    <td class="p-2.5 text-center font-mono font-extrabold text-sky-900 bg-white/50">${personalContribPct}%</td>
-                `;
-                tbody.appendChild(tr);
+                    <td class="p-2.5 text-center font-mono font-bold text-indigo-900">${lobSharePct}%</td>
+                    <td class="p-2.5 text-center font-mono font-extrabold text-indigo-950 bg-white/50">${personalContribPct}%</td>
+                </tr>`;
             });
 
             const grandPersonalContribPct = calcPersonalContributionPct(totalPersonalAll, totalStoreAll);
-            const totalTr = document.createElement('tr');
-            totalTr.className = 'bg-white/70 font-bold';
-            totalTr.innerHTML = `
+            rowsHtml.push(`<tr class="bg-white/70 font-bold">
                 <td class="p-2.5 text-center" colspan="2">TOTAL KESELURUHAN</td>
                 <td class="p-2.5 text-center font-mono text-emerald-700">${totalStoreAll}</td>
-                <td class="p-2.5 text-center font-mono text-sky-800">${totalPersonalAll}</td>
+                <td class="p-2.5 text-center font-mono text-indigo-900">${totalPersonalAll}</td>
                 <td class="p-2.5 text-center font-mono">${(totalOverall / completedDays).toFixed(1)}</td>
                 <td class="p-2.5 text-center font-mono">100.0%</td>
-                <td class="p-2.5 text-center font-mono font-extrabold text-sky-900 bg-white/80">${grandPersonalContribPct}%</td>
-            `;
-            tbody.appendChild(totalTr);
+                <td class="p-2.5 text-center font-mono font-extrabold text-indigo-950 bg-white/80">${grandPersonalContribPct}%</td>
+            </tr>`);
+
+            tbody.innerHTML = rowsHtml.join('');
         }
 
         const DAILY_DEMO_TARGET_PER_STORE = {
@@ -2863,7 +2954,7 @@
         };
 
         function getDemoTargetMultiplier() {
-            const monthVal = document.getElementById('filter-month')?.value || '11';
+            const monthVal = document.getElementById('filter-month')?.value || getCurrentMonthStrings().currentMonth;
             const storeInput = document.getElementById('filter-store');
             const storeVal = storeInput ? storeInput.value.toLowerCase().trim() : '';
             const year = 2026;
@@ -2871,7 +2962,7 @@
 
             let activeDays = 1;
             if (monthVal === 'ALL') {
-                const startOfData = new Date(year, 8, 1); // Sep 2026
+                const startOfData = new Date(year, 8, 1);
                 const yesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
                 const diffDays = Math.floor((yesterday - startOfData) / (1000 * 60 * 60 * 24)) + 1;
                 activeDays = Math.max(1, diffDays);
@@ -2914,7 +3005,6 @@
         function renderDemoSummaryTable(data) {
             const tbody = document.getElementById('overview-demo-summary-body');
             if (!tbody) return;
-            tbody.innerHTML = '';
 
             const { multiplier, basisLabel } = getDemoTargetMultiplier();
             const basisBadge = document.getElementById('demo-target-basis-badge');
@@ -2935,7 +3025,6 @@
                 const keys = Object.keys(item || {});
                 const personalQty = extractQuantity(item);
 
-                // Kolom "Total Demo Target" di Google Sheet berisi input demo aktual harian Champion
                 const demoKey = keys.find(k => {
                     const key = k.trim().toLowerCase();
                     return key.includes('demo') && key.includes('target');
@@ -2960,7 +3049,7 @@
             let grandTotalActual = 0;
             let grandTotalPersonalQty = 0;
 
-            activeLobs.forEach((lob, idx) => {
+            const rowsHtml = activeLobs.map((lob, idx) => {
                 const stats = lobData[lob.key];
                 const dailyTarget = DAILY_DEMO_TARGET_PER_STORE[lob.key] || 0;
                 const totalTarget = dailyTarget * multiplier;
@@ -2976,18 +3065,15 @@
                     ? ((stats.personalQty / stats.demoActual) * 100).toFixed(1)
                     : '0.0';
 
-                const tr = document.createElement('tr');
-                tr.className = 'hover:bg-white/50 transition';
-                tr.innerHTML = `
+                return `<tr class="hover:bg-white/50 transition">
                     <td class="p-2.5 text-center font-mono font-bold opacity-80">${idx + 1}</td>
                     <td class="p-2.5 font-bold ${lob.color}">${lob.key}</td>
                     <td class="p-2.5 text-center font-mono font-bold text-amber-700">${totalTarget.toLocaleString('id-ID')}</td>
                     <td class="p-2.5 text-center font-mono font-bold text-indigo-700">${stats.demoActual.toLocaleString('id-ID')}</td>
                     <td class="p-2.5 text-center font-mono font-bold text-indigo-900">${demoAchPct}%</td>
-                    <td class="p-2.5 text-center font-mono font-bold text-sky-800">${stats.personalQty.toLocaleString('id-ID')}</td>
+                    <td class="p-2.5 text-center font-mono font-bold text-indigo-900">${stats.personalQty.toLocaleString('id-ID')}</td>
                     <td class="p-2.5 text-center font-mono font-extrabold text-emerald-700 bg-white/50">${conversionRate}%</td>
-                `;
-                tbody.appendChild(tr);
+                </tr>`;
             });
 
             const grandDemoAch = grandTotalTarget > 0
@@ -2997,30 +3083,32 @@
                 ? ((grandTotalPersonalQty / grandTotalActual) * 100).toFixed(1)
                 : '0.0';
 
-            const totalTr = document.createElement('tr');
-            totalTr.className = 'bg-white/70 font-bold';
-            totalTr.innerHTML = `
+            rowsHtml.push(`<tr class="bg-white/70 font-bold">
                 <td class="p-2.5 text-center" colspan="2">TOTAL KESELURUHAN</td>
                 <td class="p-2.5 text-center font-mono text-amber-700">${grandTotalTarget.toLocaleString('id-ID')}</td>
                 <td class="p-2.5 text-center font-mono text-indigo-700">${grandTotalActual.toLocaleString('id-ID')}</td>
                 <td class="p-2.5 text-center font-mono text-indigo-900">${grandDemoAch}%</td>
-                <td class="p-2.5 text-center font-mono text-sky-800">${grandTotalPersonalQty.toLocaleString('id-ID')}</td>
+                <td class="p-2.5 text-center font-mono text-indigo-900">${grandTotalPersonalQty.toLocaleString('id-ID')}</td>
                 <td class="p-2.5 text-center font-mono font-extrabold text-emerald-700 bg-white/80">${grandConversion}%</td>
-            `;
-            tbody.appendChild(totalTr);
+            </tr>`);
+
+            tbody.innerHTML = rowsHtml.join('');
         }
 
-        function exportDemoSummaryExcel() {
+        async function exportDemoSummaryExcel() {
             const table = document.getElementById("demoSummaryTable");
             if (!table) return;
+            await ensureXLSX();
             const ws = XLSX.utils.table_to_sheet(table);
             const wb = XLSX.utils.book_new();
             XLSX.utils.book_append_sheet(wb, ws, "Target Demo & Konversi");
             XLSX.writeFile(wb, "Summary_Target_Demo_Konversi_LOB.xlsx");
         }
 
-        function exportOverviewExcel() {
+        async function exportOverviewExcel() {
             const table = document.getElementById("overviewSummaryTable");
+            if (!table) return;
+            await ensureXLSX();
             let ws = XLSX.utils.table_to_sheet(table);
             let wb = XLSX.utils.book_new();
             XLSX.utils.book_append_sheet(wb, ws, "Summary & Kontribusi Pribadi");
@@ -3038,8 +3126,8 @@
             const lobVal = document.getElementById('filter-lob')?.value || 'ALL';
             const shiftVal = document.getElementById('filter-shift')?.value || 'ALL';
 
-            const m1Val = document.getElementById('mom-month-1')?.value || '11';
-            const m2Val = document.getElementById('mom-month-2')?.value || '10';
+            const m1Val = document.getElementById('mom-month-1')?.value || getCurrentMonthStrings().currentMonth;
+            const m2Val = document.getElementById('mom-month-2')?.value || getCurrentMonthStrings().prevMonth;
 
             const month1Idx = parseInt(m1Val, 10) - 1;
             const month2Idx = parseInt(m2Val, 10) - 1;
@@ -3082,7 +3170,7 @@
                 }
             });
 
-            const lobs = ['mac', 'iphone', 'ipad', 'watch', 'airpods'];
+            const lobs = ['mac', 'ipad', 'watch', 'airpods'];
             let totalLM = 0, totalCM = 0;
 
             lobs.forEach(lob => {
@@ -3126,19 +3214,21 @@
                 chartInstances.momGlobal = new Chart(ctxMoM, {
                     type: 'bar',
                     data: {
-                        labels: ['Mac', 'iPhone', 'iPad', 'Watch', 'AirPods'],
+                        labels: ['Mac', 'iPad', 'Watch', 'AirPods'],
                         datasets: [
                             {
                                 label: `Bulan Pembanding (${m2Val})`,
-                                data: [lmData.mac, lmData.iphone, lmData.ipad, lmData.watch, lmData.airpods],
-                                backgroundColor: '#7dd3fc',
-                                borderRadius: 4
+                                data: [lmData.mac, lmData.ipad, lmData.watch, lmData.airpods],
+                                backgroundColor: RAINBOW_PASTEL_COLORS,
+                                borderColor: RAINBOW_BAR_COLORS,
+                                borderWidth: 1.5,
+                                borderRadius: 6
                             },
                             {
                                 label: `Bulan Utama (${m1Val})`,
-                                data: [cmData.mac, cmData.iphone, cmData.ipad, cmData.watch, cmData.airpods],
-                                backgroundColor: '#0284c7',
-                                borderRadius: 4
+                                data: [cmData.mac, cmData.ipad, cmData.watch, cmData.airpods],
+                                backgroundColor: RAINBOW_BAR_COLORS,
+                                borderRadius: 6
                             }
                         ]
                     },
@@ -3167,10 +3257,9 @@
         function renderMoMStoreTable() {
             const tbody = document.getElementById('mom-store-table-body');
             if (!tbody) return;
-            tbody.innerHTML = '';
 
-            const m1Val = document.getElementById('mom-month-1')?.value || '11';
-            const m2Val = document.getElementById('mom-month-2')?.value || '10';
+            const m1Val = document.getElementById('mom-month-1')?.value || getCurrentMonthStrings().currentMonth;
+            const m2Val = document.getElementById('mom-month-2')?.value || getCurrentMonthStrings().prevMonth;
 
             const currentMonthIdx = parseInt(m1Val, 10) - 1;
             const lastMonthIdx = parseInt(m2Val, 10) - 1;
@@ -3225,13 +3314,12 @@
                 };
             };
 
-            Object.keys(storeMap).forEach(store => {
+            const rowsHtml = Object.keys(storeMap).map(store => {
                 const s = storeMap[store];
-                const totalLM = s.mac.lm + s.iphone.lm + s.ipad.lm + s.watch.lm + s.airpods.lm;
-                const totalCM = s.mac.cm + s.iphone.cm + s.ipad.cm + s.watch.cm + s.airpods.cm;
+                const totalLM = s.mac.lm + s.ipad.lm + s.watch.lm + s.airpods.lm;
+                const totalCM = s.mac.cm + s.ipad.cm + s.watch.cm + s.airpods.cm;
 
                 const macGrw = calcLobGrowth(s.mac.lm, s.mac.cm);
-                const iphoneGrw = calcLobGrowth(s.iphone.lm, s.iphone.cm);
                 const ipadGrw = calcLobGrowth(s.ipad.lm, s.ipad.cm);
                 const watchGrw = calcLobGrowth(s.watch.lm, s.watch.cm);
                 const airpodsGrw = calcLobGrowth(s.airpods.lm, s.airpods.cm);
@@ -3249,25 +3337,18 @@
                 momStoresDataList.push({
                     store,
                     macLM: s.mac.lm, macCM: s.mac.cm, macGrw: macGrw.str,
-                    iphoneLM: s.iphone.lm, iphoneCM: s.iphone.cm, iphoneGrw: iphoneGrw.str,
                     ipadLM: s.ipad.lm, ipadCM: s.ipad.cm, ipadGrw: ipadGrw.str,
                     watchLM: s.watch.lm, watchCM: s.watch.cm, watchGrw: watchGrw.str,
                     airpodsLM: s.airpods.lm, airpodsCM: s.airpods.cm, airpodsGrw: airpodsGrw.str,
                     totalLM, totalCM, totalGrowthPct: `${totalSign}${totalGrowthPct}%`
                 });
 
-                const tr = document.createElement('tr');
-                tr.className = 'hover:bg-white/50 transition';
-                tr.innerHTML = `
+                return `<tr class="hover:bg-white/50 transition">
                     <td class="p-2.5 text-center font-mono opacity-80 font-bold">${index++}</td>
                     <td class="p-2.5 font-bold">${store}</td>
                     <td class="p-2.5 text-center font-mono">
                         ${s.mac.lm} / <b>${s.mac.cm}</b> 
                         <span class="block text-[10px] font-bold ${macGrw.isPositive ? 'text-emerald-700' : 'text-rose-700'}">(${macGrw.str})</span>
-                    </td>
-                    <td class="p-2.5 text-center font-mono">
-                        ${s.iphone.lm} / <b>${s.iphone.cm}</b> 
-                        <span class="block text-[10px] font-bold ${iphoneGrw.isPositive ? 'text-emerald-700' : 'text-rose-700'}">(${iphoneGrw.str})</span>
                     </td>
                     <td class="p-2.5 text-center font-mono">
                         ${s.ipad.lm} / <b>${s.ipad.cm}</b> 
@@ -3282,10 +3363,10 @@
                         <span class="block text-[10px] font-bold ${airpodsGrw.isPositive ? 'text-emerald-700' : 'text-rose-700'}">(${airpodsGrw.str})</span>
                     </td>
                     <td class="p-2.5 text-center font-bold ${totalColorClass}">${totalCM} (${totalSign}${totalGrowthPct}%)</td>
-                `;
-                tbody.appendChild(tr);
+                </tr>`;
             });
 
+            tbody.innerHTML = rowsHtml.join('');
             const badge = document.getElementById('mom-store-total-badge');
             if (badge) badge.innerText = `Total ${MASTER_STORES.length} Store`;
         }
@@ -3293,7 +3374,6 @@
         function renderTop10Tables(data) {
             const salesBody = document.getElementById('top10-sales-body');
             if (salesBody) {
-                salesBody.innerHTML = '';
                 const salesMap = {};
                 data.forEach(item => {
                     const name = extractName(item);
@@ -3314,24 +3394,18 @@
                 if (sortedSales.length === 0) {
                     salesBody.innerHTML = '<tr><td colspan="5" class="p-3 text-center opacity-80 text-xs">Data tidak tersedia</td></tr>';
                 } else {
-                    sortedSales.forEach((s, idx) => {
-                        const tr = document.createElement('tr');
-                        tr.className = 'hover:bg-white/50 transition';
-                        tr.innerHTML = `
-                            <td class="p-2 font-mono font-bold text-center">${idx + 1}</td>
-                            <td class="p-2 font-bold">${s.name}</td>
-                            <td class="p-2 opacity-80">${s.store}</td>
-                            <td class="p-2 font-semibold text-sky-800">${s.lob}</td>
-                            <td class="p-2 text-center font-bold text-sky-900">${s.total}</td>
-                        `;
-                        salesBody.appendChild(tr);
-                    });
+                    salesBody.innerHTML = sortedSales.map((s, idx) => `<tr class="hover:bg-white/50 transition">
+                        <td class="p-2 font-mono font-bold text-center">${idx + 1}</td>
+                        <td class="p-2 font-bold">${s.name}</td>
+                        <td class="p-2 opacity-80">${s.store}</td>
+                        <td class="p-2 font-semibold text-indigo-900">${s.lob}</td>
+                        <td class="p-2 text-center font-bold text-indigo-950">${s.total}</td>
+                    </tr>`).join('');
                 }
             }
 
             const storeBody = document.getElementById('top10-stores-body');
             if (storeBody) {
-                storeBody.innerHTML = '';
                 const storePerfMap = {};
 
                 getStoreQuantityRecords(data).forEach(({ item, qty }) => {
@@ -3342,13 +3416,10 @@
                         if (!storePerfMap[store]) {
                             storePerfMap[store] = { mac: 0, iphone: 0, ipad: 0, watch: 0, airpods: 0, total: 0 };
                         }
-                        if (lob.includes('mac')) storePerfMap[store].mac += qty;
-                        else if (lob.includes('iphone')) storePerfMap[store].iphone += qty;
-                        else if (lob.includes('ipad')) storePerfMap[store].ipad += qty;
-                        else if (lob.includes('watch')) storePerfMap[store].watch += qty;
-                        else if (lob.includes('airpods') || lob.includes('airpod')) storePerfMap[store].airpods += qty;
-
-                        storePerfMap[store].total += qty;
+                        if (lob.includes('mac')) { storePerfMap[store].mac += qty; storePerfMap[store].total += qty; }
+                        else if (lob.includes('ipad')) { storePerfMap[store].ipad += qty; storePerfMap[store].total += qty; }
+                        else if (lob.includes('watch')) { storePerfMap[store].watch += qty; storePerfMap[store].total += qty; }
+                        else if (lob.includes('airpods') || lob.includes('airpod')) { storePerfMap[store].airpods += qty; storePerfMap[store].total += qty; }
                     }
                 });
 
@@ -3360,21 +3431,15 @@
                 if (sortedStores.length === 0) {
                     storeBody.innerHTML = '<tr><td colspan="8" class="p-3 text-center opacity-80 text-xs">Data tidak tersedia</td></tr>';
                 } else {
-                    sortedStores.forEach((s, idx) => {
-                        const tr = document.createElement('tr');
-                        tr.className = 'hover:bg-white/50 transition';
-                        tr.innerHTML = `
-                            <td class="p-2 font-mono font-bold text-center">${idx + 1}</td>
-                            <td class="p-2 font-bold">${s.store}</td>
-                            <td class="p-2 text-center font-mono text-amber-600">${s.mac}</td>
-                            <td class="p-2 text-center font-mono text-rose-600">${s.iphone}</td>
-                            <td class="p-2 text-center font-mono text-emerald-600">${s.ipad}</td>
-                            <td class="p-2 text-center font-mono text-blue-600">${s.watch}</td>
-                            <td class="p-2 text-center font-mono text-cyan-700">${s.airpods}</td>
-                            <td class="p-2 text-center font-bold text-emerald-700">${s.total}</td>
-                        `;
-                        storeBody.appendChild(tr);
-                    });
+                    storeBody.innerHTML = sortedStores.map((s, idx) => `<tr class="hover:bg-white/50 transition">
+                        <td class="p-2 font-mono font-bold text-center">${idx + 1}</td>
+                        <td class="p-2 font-bold">${s.store}</td>
+                        <td class="p-2 text-center font-mono text-amber-600">${s.mac}</td>
+                        <td class="p-2 text-center font-mono text-emerald-600">${s.ipad}</td>
+                        <td class="p-2 text-center font-mono text-blue-600">${s.watch}</td>
+                        <td class="p-2 text-center font-mono text-cyan-700">${s.airpods}</td>
+                        <td class="p-2 text-center font-bold text-emerald-700">${s.total}</td>
+                    </tr>`).join('');
                 }
             }
         }
@@ -3387,7 +3452,7 @@
             
             if (!thead || !tbody) return;
 
-            const selectedMonth = document.getElementById('compliance-month-filter')?.value || '11';
+            const selectedMonth = document.getElementById('compliance-month-filter')?.value || getCurrentMonthStrings().currentMonth;
             const year = 2026;
 
             const monthNames = {
@@ -3398,7 +3463,7 @@
             };
 
             if (titleEl) {
-                titleEl.innerHTML = `<i data-lucide="file-check-2" class="w-5 h-5 text-sky-700"></i> Tabel Log Submit Harian Champion (Periode ${monthNames[selectedMonth] || selectedMonth})`;
+                titleEl.innerHTML = `<i data-lucide="file-check-2" class="w-5 h-5 text-indigo-700"></i> Tabel Log Submit Harian Champion (Periode ${monthNames[selectedMonth] || selectedMonth})`;
                 lucide.createIcons();
             }
 
@@ -3415,19 +3480,19 @@
             const todayMonthStr = String(today.getMonth() + 1).padStart(2, '0');
             const todayDateNum = today.getDate();
 
-            let headHTML = `<tr>
+            const headCells = [`<tr>
                 <th class="p-2 text-center w-10 sticky-header-bg">No</th>
                 <th class="p-2 sticky-header-bg">Toko (Store)</th>
                 <th class="p-2 sticky-header-bg">Email Champion</th>
-                <th class="p-2 sticky-header-bg">LOB</th>`;
+                <th class="p-2 sticky-header-bg">LOB</th>`];
 
             for (let d = 1; d <= totalDays; d++) {
                 const isTodayCol = (selectedMonth !== 'ALL' && selectedMonth === todayMonthStr && year === todayYear && d === todayDateNum);
                 const bgToday = isTodayCol ? 'bg-amber-300/60 text-sky-950 font-extrabold border border-amber-500/50' : 'sticky-header-bg';
-                headHTML += `<th class="p-1.5 text-center font-mono ${bgToday}">${d}</th>`;
+                headCells.push(`<th class="p-1.5 text-center font-mono ${bgToday}">${d}</th>`);
             }
-            headHTML += `<th class="p-2 text-center sticky-header-bg">Total Submit</th></tr>`;
-            thead.innerHTML = headHTML;
+            headCells.push(`<th class="p-2 text-center sticky-header-bg">Total Submit</th></tr>`);
+            thead.innerHTML = headCells.join('');
 
             const submitMap = {};
             allData.forEach(item => {
@@ -3470,22 +3535,19 @@
             }
 
             complianceLogExportData = [];
-            tbody.innerHTML = '';
             if (rowsData.length === 0) {
                 tbody.innerHTML = `<tr><td colspan="${5 + totalDays}" class="p-4 text-center opacity-80 text-xs">Tidak ada log submit transaksi pada periode bulan ini.</td></tr>`;
                 return;
             }
 
-            rowsData.forEach((row, idx) => {
-                const tr = document.createElement('tr');
-                tr.className = 'hover:bg-white/50 transition';
-
-                let html = `
-                    <td class="p-2 text-center font-mono opacity-80 font-bold">${idx + 1}</td>
-                    <td class="p-2 font-bold">${row.store}</td>
-                    <td class="p-2 font-mono opacity-90">${row.email}</td>
-                    <td class="p-2 font-semibold text-sky-800">${row.lob}</td>
-                `;
+            const rowsHtml = rowsData.map((row, idx) => {
+                const cells = [
+                    `<tr class="hover:bg-white/50 transition">`,
+                    `<td class="p-2 text-center font-mono opacity-80 font-bold">${idx + 1}</td>`,
+                    `<td class="p-2 font-bold">${row.store}</td>`,
+                    `<td class="p-2 font-mono opacity-90">${row.email}</td>`,
+                    `<td class="p-2 font-semibold text-indigo-900">${row.lob}</td>`
+                ];
 
                 const exportDayStatus = [];
 
@@ -3494,17 +3556,15 @@
                     const bgToday = isTodayCol ? 'border border-amber-500/50' : '';
 
                     if (row.days[d]) {
-                        html += `<td class="p-1.5 text-center font-extrabold text-emerald-700 text-sm ${bgToday}">✓</td>`;
+                        cells.push(`<td class="p-1.5 text-center font-extrabold text-emerald-700 text-sm ${bgToday}">✓</td>`);
                         exportDayStatus.push('✓');
                     } else {
-                        html += `<td class="p-1.5 text-center font-bold text-rose-500/50 text-xs ${bgToday}">-</td>`;
+                        cells.push(`<td class="p-1.5 text-center font-bold text-rose-500/50 text-xs ${bgToday}">-</td>`);
                         exportDayStatus.push('-');
                     }
                 }
 
-                html += `<td class="p-2 text-center font-mono font-bold text-emerald-700">${row.totalSubmitCount} Hari</td>`;
-                tr.innerHTML = html;
-                tbody.appendChild(tr);
+                cells.push(`<td class="p-2 text-center font-mono font-bold text-emerald-700">${row.totalSubmitCount} Hari</td></tr>`);
 
                 complianceLogExportData.push([
                     idx + 1,
@@ -3514,7 +3574,11 @@
                     ...exportDayStatus,
                     `${row.totalSubmitCount} Hari`
                 ]);
+
+                return cells.join('');
             });
+
+            tbody.innerHTML = rowsHtml.join('');
         }
 
         function renderMonthlyLateChart(allData) {
@@ -3550,6 +3614,20 @@
             const isDark = document.body.classList.contains('dark-mode');
             const textColor = isDark ? '#f8fafc' : '#0c4a6e';
 
+            const rainbowLineGradient = ctxMonthly.createLinearGradient(0, 0, ctxMonthly.canvas.width || 600, 0);
+            rainbowLineGradient.addColorStop(0, '#ef4444');
+            rainbowLineGradient.addColorStop(0.25, '#f59e0b');
+            rainbowLineGradient.addColorStop(0.5, '#10b981');
+            rainbowLineGradient.addColorStop(0.75, '#3b82f6');
+            rainbowLineGradient.addColorStop(1, '#a855f7');
+
+            const rainbowFillGradient = ctxMonthly.createLinearGradient(0, 0, ctxMonthly.canvas.width || 600, 0);
+            rainbowFillGradient.addColorStop(0, 'rgba(239, 68, 68, 0.22)');
+            rainbowFillGradient.addColorStop(0.25, 'rgba(245, 158, 11, 0.22)');
+            rainbowFillGradient.addColorStop(0.5, 'rgba(16, 185, 129, 0.22)');
+            rainbowFillGradient.addColorStop(0.75, 'rgba(59, 130, 246, 0.22)');
+            rainbowFillGradient.addColorStop(1, 'rgba(168, 85, 247, 0.22)');
+
             chartInstances.monthlyLate = new Chart(ctxMonthly, {
                 type: 'line',
                 data: {
@@ -3557,12 +3635,16 @@
                     datasets: [{
                         label: 'Total Keterlambatan Submit',
                         data: monthlyLateCounts,
-                        borderColor: '#e11d48',
-                        backgroundColor: 'rgba(225, 29, 72, 0.18)',
+                        borderColor: rainbowLineGradient,
+                        backgroundColor: rainbowFillGradient,
                         fill: true,
-                        tension: 0.3,
-                        pointBackgroundColor: '#e11d48',
-                        pointRadius: 4
+                        tension: 0.35,
+                        borderWidth: 3,
+                        pointBackgroundColor: RAINBOW_12_MONTHS,
+                        pointBorderColor: '#ffffff',
+                        pointBorderWidth: 1.5,
+                        pointRadius: 5,
+                        pointHoverRadius: 7
                     }]
                 },
                 options: {
@@ -3586,7 +3668,8 @@
         }
 
         function exportComplianceLog(type) {
-            const selectedMonth = document.getElementById('compliance-month-filter')?.value || '11';
+            if (complianceLogExportData.length === 0) renderComplianceLogTable(rawCSVData);
+            const selectedMonth = document.getElementById('compliance-month-filter')?.value || getCurrentMonthStrings().currentMonth;
             const year = 2026;
             
             let totalDays = 31;
@@ -3610,7 +3693,6 @@
         function renderAllSalesLobTable() {
             const tbody = document.getElementById('all-sales-lob-body');
             if (!tbody) return;
-            tbody.innerHTML = '';
 
             const searchInput = document.getElementById('sales-lob-search');
             const searchVal = searchInput ? searchInput.value.toLowerCase().trim() : '';
@@ -3636,7 +3718,7 @@
                     if (!mappingMap[key]) {
                         mappingMap[key] = { store, email, lobs: new Set() };
                     }
-                    if (lob && lob !== '-') {
+                    if (lob && lob !== '-' && !lob.toLowerCase().includes('iphone')) {
                         mappingMap[key].lobs.add(lob);
                     }
                 }
@@ -3662,17 +3744,12 @@
                 return;
             }
 
-            filteredRows.forEach((row, idx) => {
-                const tr = document.createElement('tr');
-                tr.className = 'hover:bg-white/50 transition';
-                tr.innerHTML = `
-                    <td class="p-2.5 text-center font-mono opacity-80 font-bold">${idx + 1}</td>
-                    <td class="p-2.5 font-bold">${row.store}</td>
-                    <td class="p-2.5 font-mono opacity-90">${row.email}</td>
-                    <td class="p-2.5 font-semibold text-sky-800">${row.lob || '-'}</td>
-                `;
-                tbody.appendChild(tr);
-            });
+            tbody.innerHTML = filteredRows.map((row, idx) => `<tr class="hover:bg-white/50 transition">
+                <td class="p-2.5 text-center font-mono opacity-80 font-bold">${idx + 1}</td>
+                <td class="p-2.5 font-bold">${row.store}</td>
+                <td class="p-2.5 font-mono opacity-90">${row.email}</td>
+                <td class="p-2.5 font-semibold text-indigo-900">${row.lob || '-'}</td>
+            </tr>`).join('');
         }
 
         function applyWoWFilters() {
@@ -3681,7 +3758,7 @@
         }
 
         function renderWoWPerformance(data) {
-            const selectedMonth = document.getElementById('wow-month-filter')?.value || '11';
+            const selectedMonth = document.getElementById('wow-month-filter')?.value || getCurrentMonthStrings().currentMonth;
             const selectedMonthIdx = parseInt(selectedMonth, 10) - 1;
             const year = 2026;
 
@@ -3709,7 +3786,7 @@
                 }
             });
 
-            const lobs = ['mac', 'iphone', 'ipad', 'watch', 'airpods'];
+            const lobs = ['mac', 'ipad', 'watch', 'airpods'];
             let totalLW = 0, totalTW = 0;
 
             lobs.forEach(lob => {
@@ -3753,19 +3830,21 @@
                 chartInstances.wowGlobal = new Chart(ctxWoW, {
                     type: 'bar',
                     data: {
-                        labels: ['Mac', 'iPhone', 'iPad', 'Watch', 'AirPods'],
+                        labels: ['Mac', 'iPad', 'Watch', 'AirPods'],
                         datasets: [
                             {
                                 label: `Awal Bulan (W1-W2)`,
-                                data: [lwData.mac, lwData.iphone, lwData.ipad, lwData.watch, lwData.airpods],
-                                backgroundColor: '#7dd3fc',
-                                borderRadius: 4
+                                data: [lwData.mac, lwData.ipad, lwData.watch, lwData.airpods],
+                                backgroundColor: RAINBOW_PASTEL_COLORS,
+                                borderColor: RAINBOW_BAR_COLORS,
+                                borderWidth: 1.5,
+                                borderRadius: 6
                             },
                             {
                                 label: `Akhir Bulan (W3-W4)`,
-                                data: [twData.mac, twData.iphone, twData.ipad, twData.watch, twData.airpods],
-                                backgroundColor: '#0284c7',
-                                borderRadius: 4
+                                data: [twData.mac, twData.ipad, twData.watch, twData.airpods],
+                                backgroundColor: RAINBOW_BAR_COLORS,
+                                borderRadius: 6
                             }
                         ]
                     },
@@ -3794,9 +3873,8 @@
         function renderWoWStoreTable(data) {
             const tbody = document.getElementById('wow-store-table-body');
             if (!tbody) return;
-            tbody.innerHTML = '';
 
-            const selectedMonth = document.getElementById('wow-month-filter')?.value || '11';
+            const selectedMonth = document.getElementById('wow-month-filter')?.value || getCurrentMonthStrings().currentMonth;
             const selectedMonthIdx = parseInt(selectedMonth, 10) - 1;
             const year = 2026;
 
@@ -3831,10 +3909,10 @@
             });
 
             let index = 1;
-            Object.keys(storeMap).forEach(store => {
+            tbody.innerHTML = Object.keys(storeMap).map(store => {
                 const s = storeMap[store];
-                const totalLW = s.mac.lw + s.iphone.lw + s.ipad.lw + s.watch.lw + s.airpods.lw;
-                const totalTW = s.mac.tw + s.iphone.tw + s.ipad.tw + s.watch.tw + s.airpods.tw;
+                const totalLW = s.mac.lw + s.ipad.lw + s.watch.lw + s.airpods.lw;
+                const totalTW = s.mac.tw + s.ipad.tw + s.watch.tw + s.airpods.tw;
 
                 let growthPct = 0;
                 if (totalLW > 0) {
@@ -3846,20 +3924,16 @@
                 const colorClass = growthPct >= 0 ? 'text-emerald-700' : 'text-rose-700';
                 const sign = growthPct >= 0 ? '+' : '';
 
-                const tr = document.createElement('tr');
-                tr.className = 'hover:bg-white/50 transition';
-                tr.innerHTML = `
+                return `<tr class="hover:bg-white/50 transition">
                     <td class="p-2.5 text-center font-mono opacity-80 font-bold">${index++}</td>
                     <td class="p-2.5 font-bold">${store}</td>
                     <td class="p-2.5 text-center font-mono">${s.mac.lw} / <b>${s.mac.tw}</b></td>
-                    <td class="p-2.5 text-center font-mono">${s.iphone.lw} / <b>${s.iphone.tw}</b></td>
                     <td class="p-2.5 text-center font-mono">${s.ipad.lw} / <b>${s.ipad.tw}</b></td>
                     <td class="p-2.5 text-center font-mono">${s.watch.lw} / <b>${s.watch.tw}</b></td>
                     <td class="p-2.5 text-center font-mono">${s.airpods.lw} / <b>${s.airpods.tw}</b></td>
                     <td class="p-2.5 text-center font-bold ${colorClass}">${totalTW} (${sign}${growthPct}%)</td>
-                `;
-                tbody.appendChild(tr);
-            });
+                </tr>`;
+            }).join('');
 
             const badge = document.getElementById('wow-store-total-badge');
             if (badge) badge.innerText = `Total ${MASTER_STORES.length} Store`;
@@ -3874,10 +3948,9 @@
         function renderUnsubmittedStoresTable(allData) {
             const tbody = document.getElementById('unsubmitted-stores-body');
             if (!tbody) return;
-            tbody.innerHTML = '';
 
             const statusFilter = document.getElementById('compliance-status-filter')?.value || 'ALL';
-            const complianceMonth = document.getElementById('compliance-month-filter')?.value || '11';
+            const complianceMonth = document.getElementById('compliance-month-filter')?.value || getCurrentMonthStrings().currentMonth;
 
             if (statusFilter === 'late') {
                 document.getElementById('summary-unsubmitted-count').innerText = `0 Store`;
@@ -3959,24 +4032,21 @@
             if (unsubmittedStoresList.length === 0) {
                 tbody.innerHTML = '<tr><td colspan="4" class="p-3 text-center opacity-80 text-xs">Semua toko sudah submit lengkap!</td></tr>';
             } else {
-                unsubmittedStoresList.forEach((item, idx) => {
+                tbody.innerHTML = unsubmittedStoresList.map((item, idx) => {
                     const escapedDates = encodeURIComponent(JSON.stringify(item.missingDates));
                     const escapedStore = encodeURIComponent(item.store);
 
-                    const tr = document.createElement('tr');
-                    tr.className = 'hover:bg-white/50 transition';
-                    tr.innerHTML = `
+                    return `<tr class="hover:bg-white/50 transition">
                         <td class="p-2 text-center font-mono opacity-80 font-bold">${idx + 1}</td>
                         <td class="p-2 font-bold">${item.store}</td>
                         <td class="p-2 text-center">
-                            <button onclick="openMissingDatesModal('${escapedStore}', '${escapedDates}')" class="px-2.5 py-1 bg-sky-600/15 hover:bg-sky-600/25 text-sky-900 border border-sky-400/50 rounded text-[11px] font-bold transition flex items-center gap-1 mx-auto">
+                            <button onclick="openMissingDatesModal('${escapedStore}', '${escapedDates}')" class="px-2.5 py-1 bg-sky-600/15 hover:bg-sky-600/25 text-indigo-950 border border-sky-400/50 rounded text-[11px] font-bold transition flex items-center gap-1 mx-auto">
                                 <i data-lucide="eye" class="w-3 h-3"></i> Lihat Tanggal (${item.totalDays})
                             </button>
                         </td>
                         <td class="p-2 text-center font-bold text-rose-700">${item.totalDays} Hari</td>
-                    `;
-                    tbody.appendChild(tr);
-                });
+                    </tr>`;
+                }).join('');
                 lucide.createIcons();
             }
         }
@@ -3988,14 +4058,10 @@
             document.getElementById('missing-modal-store-title').innerText = `Rincian Tanggal Belum Submit: ${store}`;
             const contentDiv = document.getElementById('missing-dates-modal-content');
             
-            let html = `<p class="opacity-80 mb-2">Total <b>${dates.length} hari</b> belum melakukan submit laporan transaksi:</p>`;
-            html += `<div class="flex flex-wrap gap-1.5">`;
-            dates.forEach(d => {
-                html += `<span class="px-2 py-1 bg-rose-500/15 border border-rose-500/40 text-rose-800 rounded font-mono text-[11px] font-bold">${d}</span>`;
-            });
-            html += `</div>`;
-
-            contentDiv.innerHTML = html;
+            contentDiv.innerHTML = `<p class="opacity-80 mb-2">Total <b>${dates.length} hari</b> belum melakukan submit laporan transaksi:</p>` +
+                `<div class="flex flex-wrap gap-1.5">` +
+                dates.map(d => `<span class="px-2 py-1 bg-rose-500/15 border border-rose-500/40 text-rose-800 rounded font-mono text-[11px] font-bold">${d}</span>`).join('') +
+                `</div>`;
             document.getElementById('missing-dates-modal').classList.remove('hidden');
         }
 
@@ -4095,7 +4161,7 @@
 
         function switchTrendLob(lob) {
             currentTrendLob = lob;
-            ['all', 'mac', 'iphone', 'ipad', 'watch', 'airpods'].forEach(l => {
+            ['all', 'mac', 'ipad', 'watch', 'airpods'].forEach(l => {
                 const btn = document.getElementById(`btn-trend-${l}`);
                 if (btn) {
                     if (l === lob) {
@@ -4122,6 +4188,7 @@
 
             const filteredRaw = rawCSVData.filter(item => {
                 const lob = extractLOB(item).toLowerCase();
+                if (lob.includes('iphone')) return false;
                 if (currentTrendLob !== 'all' && !lob.includes(currentTrendLob)) return false;
 
                 const parsed = parseCustomDate(extractDate(item));
@@ -4206,53 +4273,43 @@
                 grandStoreMonths
             } = buildTrendBulananDataset();
 
-            let headHTML = '';
             if (qtyMode === 'both') {
-                headHTML = `<tr>
+                const topCols = sortedMonths.map(m => `<th colspan="3" class="p-2 text-center sticky-header-bg border-l border-sky-300/50">${monthNames[m] || m}</th>`).join('');
+                const subCols = sortedMonths.map(() => `
+                    <th class="p-1.5 text-center text-[10px] sticky-header-bg border-l border-sky-300/50">Pribadi</th>
+                    <th class="p-1.5 text-center text-[10px] sticky-header-bg">Store</th>
+                    <th class="p-1.5 text-center text-[10px] sticky-header-bg">% Share</th>
+                `).join('');
+                thead.innerHTML = `<tr>
                     <th rowspan="2" class="p-2.5 text-center w-12 sticky-header-bg align-middle">No.</th>
                     <th rowspan="2" class="p-2.5 sticky-header-bg align-middle">Store</th>
-                    <th rowspan="2" class="p-2.5 sticky-header-bg align-middle">Nama Sales</th>`;
-                sortedMonths.forEach(m => {
-                    headHTML += `<th colspan="3" class="p-2 text-center sticky-header-bg border-l border-sky-300/50">${monthNames[m] || m}</th>`;
-                });
-                headHTML += `</tr><tr>`;
-                sortedMonths.forEach(() => {
-                    headHTML += `
-                        <th class="p-1.5 text-center text-[10px] sticky-header-bg border-l border-sky-300/50">Pribadi</th>
-                        <th class="p-1.5 text-center text-[10px] sticky-header-bg">Store</th>
-                        <th class="p-1.5 text-center text-[10px] sticky-header-bg">% Share</th>
-                    `;
-                });
-                headHTML += `</tr>`;
+                    <th rowspan="2" class="p-2.5 sticky-header-bg align-middle">Nama Sales</th>
+                    ${topCols}
+                </tr><tr>${subCols}</tr>`;
             } else {
                 const modeSuffix = qtyMode === 'personal' ? 'Pribadi' : 'Store';
-                headHTML = `<tr>
+                const cols = sortedMonths.map(m => `<th class="p-2.5 text-center sticky-header-bg">${monthNames[m] || m} (${modeSuffix})</th>`).join('');
+                thead.innerHTML = `<tr>
                     <th class="p-2.5 text-center w-12 sticky-header-bg">No.</th>
                     <th class="p-2.5 sticky-header-bg">Store</th>
-                    <th class="p-2.5 sticky-header-bg">Nama Sales</th>`;
-                sortedMonths.forEach(m => {
-                    headHTML += `<th class="p-2.5 text-center sticky-header-bg">${monthNames[m] || m} (${modeSuffix})</th>`;
-                });
-                headHTML += `</tr>`;
+                    <th class="p-2.5 sticky-header-bg">Nama Sales</th>
+                    ${cols}
+                </tr>`;
             }
-            thead.innerHTML = headHTML;
 
-            tbody.innerHTML = '';
             const totalCols = 3 + (qtyMode === 'both' ? sortedMonths.length * 3 : sortedMonths.length);
             if (rowsData.length === 0) {
                 tbody.innerHTML = `<tr><td colspan="${totalCols}" class="p-4 text-center opacity-80 text-xs">Tidak ada data trend bulanan untuk filter ini.</td></tr>`;
                 return;
             }
 
-            rowsData.forEach((row, idx) => {
-                const tr = document.createElement('tr');
-                tr.className = 'hover:bg-white/50 transition';
-
-                let html = `
-                    <td class="p-2.5 text-center font-mono opacity-80 font-bold">${idx + 1}</td>
-                    <td class="p-2.5 font-bold">${row.store}</td>
-                    <td class="p-2.5">${row.name}</td>
-                `;
+            const bodyRows = rowsData.map((row, idx) => {
+                const cells = [
+                    `<tr class="hover:bg-white/50 transition">`,
+                    `<td class="p-2.5 text-center font-mono opacity-80 font-bold">${idx + 1}</td>`,
+                    `<td class="p-2.5 font-bold">${row.store}</td>`,
+                    `<td class="p-2.5">${row.name}</td>`
+                ];
 
                 sortedMonths.forEach(m => {
                     const pVal = row.personalMonths[m] || 0;
@@ -4260,63 +4317,68 @@
                     const sharePct = sVal > 0 ? ((pVal / sVal) * 100).toFixed(1) + '%' : '0.0%';
 
                     if (qtyMode === 'both') {
-                        html += `
-                            <td class="p-2 text-center font-mono border-l border-sky-200/60">${pVal > 0 ? `<b class="text-sky-800">${pVal}</b>` : '<span class="opacity-40">0</span>'}</td>
+                        cells.push(`
+                            <td class="p-2 text-center font-mono border-l border-sky-200/60">${pVal > 0 ? `<b class="text-indigo-900">${pVal}</b>` : '<span class="opacity-40">0</span>'}</td>
                             <td class="p-2 text-center font-mono">${sVal > 0 ? `<b class="text-emerald-700">${sVal}</b>` : '<span class="opacity-40">0</span>'}</td>
-                            <td class="p-2 text-center font-mono text-[11px] font-semibold text-sky-900">${sharePct}</td>
-                        `;
+                            <td class="p-2 text-center font-mono text-[11px] font-semibold text-indigo-950">${sharePct}</td>
+                        `);
                     } else if (qtyMode === 'personal') {
-                        html += `<td class="p-2.5 text-center font-mono">${pVal > 0 ? `<b class="text-sky-800">${pVal}</b>` : '<span class="opacity-40">0</span>'}</td>`;
+                        cells.push(`<td class="p-2.5 text-center font-mono">${pVal > 0 ? `<b class="text-indigo-900">${pVal}</b>` : '<span class="opacity-40">0</span>'}</td>`);
                     } else {
-                        html += `<td class="p-2.5 text-center font-mono">${sVal > 0 ? `<b class="text-emerald-700">${sVal}</b>` : '<span class="opacity-40">0</span>'}</td>`;
+                        cells.push(`<td class="p-2.5 text-center font-mono">${sVal > 0 ? `<b class="text-emerald-700">${sVal}</b>` : '<span class="opacity-40">0</span>'}</td>`);
                     }
                 });
 
-                tr.innerHTML = html;
-                tbody.appendChild(tr);
+                cells.push(`</tr>`);
+                return cells.join('');
             });
 
-            const grandTr = document.createElement('tr');
-            grandTr.className = 'bg-sky-100/90 font-extrabold border-t-2 border-sky-400';
-            let grandHTML = `<td colspan="3" class="p-2.5 text-center uppercase tracking-wider text-sky-950">GRAND TOTAL</td>`;
-
+            const grandCells = [`<tr class="bg-sky-100/90 font-extrabold border-t-2 border-sky-400"><td colspan="3" class="p-2.5 text-center uppercase tracking-wider text-sky-950">GRAND TOTAL</td>`];
             sortedMonths.forEach(m => {
                 const gP = grandPersonalMonths[m] || 0;
                 const gS = grandStoreMonths[m] || 0;
                 const gShare = gS > 0 ? ((gP / gS) * 100).toFixed(1) + '%' : '0.0%';
 
                 if (qtyMode === 'both') {
-                    grandHTML += `
-                        <td class="p-2 text-center font-mono text-sky-900 border-l border-sky-300/60">${gP}</td>
+                    grandCells.push(`
+                        <td class="p-2 text-center font-mono text-indigo-950 border-l border-sky-300/60">${gP}</td>
                         <td class="p-2 text-center font-mono text-emerald-800">${gS}</td>
                         <td class="p-2 text-center font-mono text-sky-950">${gShare}</td>
-                    `;
+                    `);
                 } else if (qtyMode === 'personal') {
-                    grandHTML += `<td class="p-2.5 text-center font-mono text-sky-900">${gP}</td>`;
+                    grandCells.push(`<td class="p-2.5 text-center font-mono text-indigo-950">${gP}</td>`);
                 } else {
-                    grandHTML += `<td class="p-2.5 text-center font-mono text-emerald-800">${gS}</td>`;
+                    grandCells.push(`<td class="p-2.5 text-center font-mono text-emerald-800">${gS}</td>`);
                 }
             });
+            grandCells.push(`</tr>`);
+            bodyRows.push(grandCells.join(''));
 
-            grandTr.innerHTML = grandHTML;
-            tbody.appendChild(grandTr);
+            tbody.innerHTML = bodyRows.join('');
         }
 
-        function downloadCSV(filename, headers, rows) {
-            let csvContent = "data:text/csv;charset=utf-8," + headers.join(",") + "\n";
-            rows.forEach(row => {
-                csvContent += row.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",") + "\n";
-            });
-            const encodedUri = encodeURI(csvContent);
+        function triggerBlobDownload(blob, filename) {
+            const url = URL.createObjectURL(blob);
             const link = document.createElement("a");
-            link.setAttribute("href", encodedUri);
-            link.setAttribute("download", filename);
+            link.href = url;
+            link.download = filename;
             document.body.appendChild(link);
             link.click();
             document.body.removeChild(link);
+            setTimeout(() => URL.revokeObjectURL(url), 1500);
         }
 
-        function downloadExcel(filename, headers, rows) {
+        function downloadCSV(filename, headers, rows) {
+            const lines = [headers.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")];
+            rows.forEach(row => {
+                lines.push(row.map(v => `"${String(v).replace(/"/g, '""')}"`).join(","));
+            });
+            const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+            triggerBlobDownload(blob, filename);
+        }
+
+        async function downloadExcel(filename, headers, rows) {
+            await ensureXLSX();
             const data = [headers, ...rows];
             const ws = XLSX.utils.aoa_to_sheet(data);
             const wb = XLSX.utils.book_new();
@@ -4324,7 +4386,8 @@
             XLSX.writeFile(wb, filename);
         }
 
-        function downloadPDF(title, headers, rows) {
+        async function downloadPDF(title, headers, rows) {
+            await ensureJsPDF();
             const { jsPDF } = window.jspdf;
             const doc = new jsPDF('landscape');
             doc.text(title, 14, 15);
@@ -4339,16 +4402,17 @@
         }
 
         function exportSalesLob(type) {
+            if (allSalesLobList.length === 0) renderAllSalesLobTable();
             const headers = ["No", "Toko", "Email", "LOB Apa"];
             const rows = allSalesLobList.map((r, i) => [i + 1, r.store, r.email, r.lob]);
-            const filename = "direktori_all_sales_lob";
-            if (type === 'csv') downloadCSV(`${filename}.csv`, headers, rows);
-            else if (type === 'excel') downloadExcel(`${filename}.xlsx`, headers, rows);
-            else if (type === 'pdf') downloadPDF("Direktori All Sales LOB", headers, rows);
+            if (type === 'csv') downloadCSV('direktori_sales_lob.csv', headers, rows);
+            else if (type === 'excel') downloadExcel('direktori_sales_lob.xlsx', headers, rows);
+            else if (type === 'pdf') downloadPDF('Direktori All Sales LOB Champion', headers, rows);
         }
 
         function exportTrendData(type) {
             const {
+                trendMonthFilter,
                 qtyMode,
                 monthNames,
                 sortedMonths,
@@ -4357,76 +4421,82 @@
                 grandStoreMonths
             } = buildTrendBulananDataset();
 
-            const headers = ["No", "Store", "Nama Sales"];
+            const headers = ["No.", "Store", "Nama Sales"];
             sortedMonths.forEach(m => {
-                const mLabel = monthNames[m] || m;
+                const mName = monthNames[m] || m;
                 if (qtyMode === 'both') {
-                    headers.push(`${mLabel} (Pribadi)`, `${mLabel} (Store)`, `${mLabel} (% Share)`);
+                    headers.push(`${mName} (Pribadi)`, `${mName} (Store)`, `${mName} (% Share)`);
                 } else if (qtyMode === 'personal') {
-                    headers.push(`${mLabel} (Pribadi)`);
+                    headers.push(`${mName} (Pribadi)`);
                 } else {
-                    headers.push(`${mLabel} (Store)`);
+                    headers.push(`${mName} (Store)`);
                 }
             });
 
             const rows = rowsData.map((r, i) => {
-                const baseRow = [i + 1, r.store, r.name];
+                const line = [i + 1, r.store, r.name];
                 sortedMonths.forEach(m => {
                     const pVal = r.personalMonths[m] || 0;
                     const sVal = r.storeMonths[m] || 0;
                     const sharePct = sVal > 0 ? ((pVal / sVal) * 100).toFixed(1) + '%' : '0.0%';
 
                     if (qtyMode === 'both') {
-                        baseRow.push(pVal, sVal, sharePct);
+                        line.push(pVal, sVal, sharePct);
                     } else if (qtyMode === 'personal') {
-                        baseRow.push(pVal);
+                        line.push(pVal);
                     } else {
-                        baseRow.push(sVal);
+                        line.push(sVal);
                     }
                 });
-                return baseRow;
+                return line;
             });
 
-            const grandRow = ["", "GRAND TOTAL", ""];
-            sortedMonths.forEach(m => {
-                const gP = grandPersonalMonths[m] || 0;
-                const gS = grandStoreMonths[m] || 0;
-                const gShare = gS > 0 ? ((gP / gS) * 100).toFixed(1) + '%' : '0.0%';
+            if (rowsData.length > 0) {
+                const grandLine = ["", "GRAND TOTAL", ""];
+                sortedMonths.forEach(m => {
+                    const gP = grandPersonalMonths[m] || 0;
+                    const gS = grandStoreMonths[m] || 0;
+                    const gShare = gS > 0 ? ((gP / gS) * 100).toFixed(1) + '%' : '0.0%';
 
-                if (qtyMode === 'both') {
-                    grandRow.push(gP, gS, gShare);
-                } else if (qtyMode === 'personal') {
-                    grandRow.push(gP);
-                } else {
-                    grandRow.push(gS);
-                }
-            });
-            rows.push(grandRow);
+                    if (qtyMode === 'both') {
+                        grandLine.push(gP, gS, gShare);
+                    } else if (qtyMode === 'personal') {
+                        grandLine.push(gP);
+                    } else {
+                        grandLine.push(gS);
+                    }
+                });
+                rows.push(grandLine);
+            }
 
-            const filename = `trend_bulanan_${currentTrendLob}_${qtyMode}`;
+            const filename = `trend_bulanan_${currentTrendLob}_bulan_${trendMonthFilter}_${qtyMode}`;
             if (type === 'csv') downloadCSV(`${filename}.csv`, headers, rows);
             else if (type === 'excel') downloadExcel(`${filename}.xlsx`, headers, rows);
-            else if (type === 'pdf') downloadPDF(`Trend Bulanan (${currentTrendLob.toUpperCase()} - ${qtyMode.toUpperCase()})`, headers, rows);
+            else if (type === 'pdf') downloadPDF(`Trend Bulanan (${currentTrendLob.toUpperCase()})`, headers, rows);
         }
 
         function copyUnsubmittedWaDraft() {
             if (unsubmittedStoresList.length === 0) {
-                alert("Semua toko sudah submit!");
+                alert("Tidak ada toko yang belum submit.");
                 return;
             }
-            let text = "*REMINDER TOKO BELUM SUBMIT LAPORAN*\n\nMohon ingatkan Championnya Store berikut segera melakukan submit laporan transaksi harian:\n";
-            unsubmittedStoresList.forEach((s, i) => {
-                text += `${i + 1}. ${s.store} (Belum submit ${s.totalDays} hari: ${s.missingDates.join(', ')})\n`;
+            const dateStr = new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+            let msg = `*REMINDER BELUM SUBMIT LAPORAN LOB CHAMPION*\nPeriode s.d. ${dateStr}\n\nMohon segera melengkapi laporan penjualan harian untuk toko berikut:\n`;
+            unsubmittedStoresList.forEach((item, i) => {
+                msg += `${i + 1}. *${item.store}* (${item.totalDays} Hari: ${item.missingDates.slice(0, 5).join(', ')}${item.missingDates.length > 5 ? ', dll' : ''})\n`;
             });
-            text += "\nTerima kasih atas kerjasamanya!";
-            navigator.clipboard.writeText(text);
-            alert("Draft WA Toko Belum Submit berhasil disalin ke clipboard!");
+            msg += `\nTerima kasih atas kerjasamanya! 🙏`;
+
+            navigator.clipboard.writeText(msg).then(() => {
+                alert("Draft pesan WhatsApp berhasil disalin ke clipboard!");
+            });
         }
 
-        window.onload = function() {
+        window.addEventListener('DOMContentLoaded', () => {
+            setDefaultCurrentMonthFilters();
             detectDeviceAndApplyMode();
-            Promise.allSettled([fetchLiveData(), fetchMasterKaryawan()]);
-        };
+            refreshData();
+        });
     </script>
 </body>
 </html>
