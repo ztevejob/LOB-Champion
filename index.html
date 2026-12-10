@@ -52,6 +52,53 @@
             --header-bg: #ffffff;
         }
 
+        /* Splash Screen Pembuka */
+        #app-splash-screen {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+            background:
+                radial-gradient(circle at 18% 20%, rgba(56, 189, 248, 0.35) 0%, transparent 45%),
+                radial-gradient(circle at 82% 80%, rgba(168, 85, 247, 0.38) 0%, transparent 50%),
+                linear-gradient(135deg, #0f172a 0%, #1e1b4b 48%, #311042 100%);
+            transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.55s ease, transform 0.55s ease;
+        }
+        #app-splash-screen.splash-hidden {
+            opacity: 0;
+            visibility: hidden;
+            transform: scale(1.03);
+            pointer-events: none;
+        }
+        .splash-card {
+            background: rgba(255, 255, 255, 0.10);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            box-shadow: 0 25px 60px -15px rgba(15, 23, 42, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+        }
+        @keyframes splashFloat {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-6px); }
+        }
+        .splash-icon-float {
+            animation: splashFloat 2.8s ease-in-out infinite;
+        }
+        @keyframes shimmerSweep {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(200%); }
+        }
+        .splash-bar-shimmer::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+            animation: shimmerSweep 1.6s infinite;
+        }
+
         /* Biru Ungu Gradasi (Default) & Light Mode readability */
         body:not(.dark-mode) .text-slate-300,
         body:not(.dark-mode) .text-slate-400,
@@ -214,6 +261,42 @@
     </style>
 </head>
 <body class="flex flex-col min-h-screen p-2 md:p-4 pb-28 lg:pb-4 gap-4">
+
+    <!-- SPLASH SCREEN PEMBUKA DENGAN NATURAL LOADING BAR & PERSENTASE -->
+    <div id="app-splash-screen" role="status" aria-live="polite">
+        <div class="splash-card rounded-3xl p-7 sm:p-9 max-w-md w-full text-center text-white space-y-6">
+            <div class="mx-auto w-16 h-16 rounded-2xl bg-gradient-to-br from-sky-400 via-indigo-500 to-purple-600 flex items-center justify-center shadow-lg shadow-indigo-500/40 border border-white/30 splash-icon-float">
+                <i data-lucide="sparkles" class="w-8 h-8 text-white"></i>
+            </div>
+
+            <div class="space-y-1.5">
+                <span class="inline-block px-3 py-0.5 rounded-full bg-white/10 border border-white/20 text-[10px] font-bold uppercase tracking-widest text-sky-200">
+                    Monitoring & Reporting System
+                </span>
+                <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-white">
+                    LOB Champion
+                </h1>
+                <p class="text-xs sm:text-sm font-medium text-indigo-200/90">
+                    Dashboard Analytics
+                </p>
+            </div>
+
+            <div class="space-y-2.5 pt-1">
+                <div class="flex items-center justify-between text-xs font-bold">
+                    <span id="splash-status-text" class="text-sky-200 truncate pr-2">Menyiapkan antarmuka...</span>
+                    <span id="splash-percent-text" class="font-mono text-sm font-extrabold text-emerald-300 shrink-0">0%</span>
+                </div>
+
+                <div class="w-full h-3 rounded-full bg-slate-950/60 p-0.5 border border-white/15 overflow-hidden shadow-inner">
+                    <div id="splash-progress-fill" class="relative h-full rounded-full bg-gradient-to-r from-sky-400 via-indigo-400 to-emerald-400 splash-bar-shimmer transition-[width] duration-150 ease-out" style="width: 0%;"></div>
+                </div>
+
+                <p class="text-[10px] text-indigo-200/70 pt-1">
+                    Sinkronisasi otomatis data transaksi & master karyawan
+                </p>
+            </div>
+        </div>
+    </div>
 
     <!-- Mobile Sticky Floating Action Bar -->
     <div id="mobile-sticky-action-bar" class="fixed bottom-0 left-0 right-0 z-40 bg-indigo-950/90 backdrop-blur-md border-t border-white/20 p-2.5 px-4 flex items-center justify-center gap-3 lg:hidden hidden shadow-[0_-4px_20px_rgba(2,132,199,0.35)]">
@@ -1527,6 +1610,80 @@
         const TX_CACHE_KEY = 'lobChampionTxCache_v1';
         const loadedExternalScripts = {};
 
+        /* =========================================================
+           SPLASH SCREEN CONTROLLER (NATURAL PROGRESS + PERSENTASE)
+           ========================================================= */
+        let splashCurrentPct = 0;
+        let splashTargetPct = 28;
+        let splashStatusMsg = 'Menghubungkan ke server...';
+        let splashAnimFrame = null;
+        let splashDismissed = false;
+        const splashMountTime = Date.now();
+
+        function setSplashTarget(pct, statusText) {
+            if (splashDismissed) return;
+            splashTargetPct = Math.max(splashTargetPct, Math.min(100, pct));
+            if (statusText) splashStatusMsg = statusText;
+        }
+
+        function startSplashLoop() {
+            const fillEl = document.getElementById('splash-progress-fill');
+            const pctEl = document.getElementById('splash-percent-text');
+            const statusEl = document.getElementById('splash-status-text');
+            if (!fillEl || !pctEl) return;
+
+            const tick = () => {
+                if (splashDismissed) return;
+
+                // Percepatan & perlambatan natural mendekati target
+                const diff = splashTargetPct - splashCurrentPct;
+                if (diff > 0.05) {
+                    const speed = splashTargetPct >= 100 ? 0.18 : 0.065;
+                    splashCurrentPct += Math.max(0.18, diff * speed);
+                    if (splashCurrentPct > splashTargetPct) splashCurrentPct = splashTargetPct;
+                } else if (splashTargetPct < 92) {
+                    // Creep natural halus saat menunggu respon server GAS
+                    splashTargetPct = Math.min(92, splashTargetPct + 0.08);
+                }
+
+                const displayPct = Math.min(100, Math.round(splashCurrentPct));
+                fillEl.style.width = `${splashCurrentPct.toFixed(1)}%`;
+                pctEl.textContent = `${displayPct}%`;
+                if (statusEl && statusEl.textContent !== splashStatusMsg) {
+                    statusEl.textContent = splashStatusMsg;
+                }
+
+                if (displayPct >= 100 && splashTargetPct >= 100) {
+                    dismissSplashScreen();
+                    return;
+                }
+
+                splashAnimFrame = requestAnimationFrame(tick);
+            };
+
+            splashAnimFrame = requestAnimationFrame(tick);
+        }
+
+        function dismissSplashScreen() {
+            if (splashDismissed) return;
+            splashDismissed = true;
+            if (splashAnimFrame) cancelAnimationFrame(splashAnimFrame);
+
+            const splashEl = document.getElementById('app-splash-screen');
+            if (!splashEl) return;
+
+            const elapsed = Date.now() - splashMountTime;
+            const minDisplayMs = 650;
+            const delay = Math.max(220, minDisplayMs - elapsed);
+
+            setTimeout(() => {
+                splashEl.classList.add('splash-hidden');
+                setTimeout(() => {
+                    if (splashEl.parentNode) splashEl.remove();
+                }, 600);
+            }, delay);
+        }
+
         function loadExternalScript(src) {
             if (loadedExternalScripts[src]) return loadedExternalScripts[src];
             loadedExternalScripts[src] = new Promise((resolve, reject) => {
@@ -1698,14 +1855,13 @@
                 const saved = parseInt(localStorage.getItem(SYNC_AVG_DURATION_KEY) || '0', 10);
                 if (saved >= 1500 && saved <= 60000) return saved;
             } catch (e) {}
-            return 8000; // Default estimasi awal 8 detik
+            return 8000;
         }
 
         function saveAvgSyncMs(actualMs) {
             if (actualMs < 800 || actualMs > 120000) return;
             try {
                 const prev = getSavedAvgSyncMs();
-                // Exponential Moving Average agar adaptif dengan kecepatan jaringan saat ini
                 const updated = Math.round(prev * 0.6 + actualMs * 0.4);
                 localStorage.setItem(SYNC_AVG_DURATION_KEY, String(updated));
             } catch (e) {}
@@ -1762,13 +1918,13 @@
                     const step = Math.max(0.25, remaining * 0.045);
                     currentSyncPct = Math.min(targetSyncPct, currentSyncPct + step);
                 }
-                // Update stopwatch setiap 100ms agar detik berjalan real-time & presisi
                 renderSyncButtonsUI(currentSyncPct);
             }, 100);
         }
 
         function updateProgress(percent, text) {
             const isError = String(text || '').toLowerCase().includes('gagal');
+            setSplashTarget(percent, text || 'Memuat data...');
 
             if (percent < 100) {
                 if (!syncSmoothTimer) {
@@ -1801,6 +1957,7 @@
             currentSyncPct = 100;
             targetSyncPct = 100;
             renderSyncButtonsUI(100, isError ? '⚠️ Gagal' : '✓ 100%', doneSubText);
+            setSplashTarget(100, isError ? 'Siap (Mode Offline / Cache)' : 'Dashboard siap digunakan!');
 
             syncResetTimer = setTimeout(() => {
                 const syncButtons = document.querySelectorAll('.sync-btn-gauge');
@@ -1821,6 +1978,7 @@
 
         function refreshData() {
             startSmoothProgress(4);
+            setSplashTarget(18, 'Menghubungkan server & membaca cache...');
             return Promise.allSettled([fetchLiveData(false, true), fetchMasterKaryawan(false, true)])
                 .then(results => {
                     const anyFailed = results.some(r => r.status === 'rejected');
@@ -2277,8 +2435,7 @@
             const response = await fetch(url, { cache: 'no-store' });
             if (!response.ok) throw new Error(`HTTP ${response.status}`);
 
-            // Server GAS sudah merespons, naikkan target ke startPct
-            updateProgress(startPct, "Mengunduh data...");
+            updateProgress(startPct, "Mengunduh data transaksi...");
 
             if (!response.body || !response.body.getReader) {
                 const json = await response.json();
@@ -2300,12 +2457,11 @@
                 if (contentLength > 0) {
                     const ratio = Math.min(1, receivedBytes / contentLength);
                     const pct = startPct + ratio * (endPct - startPct);
-                    updateProgress(pct, "Mengunduh data...");
+                    updateProgress(pct, "Mengunduh data transaksi...");
                 } else {
-                    // Estimasi bertahap berdasarkan KB yang sudah masuk jika Content-Length tidak dikirim GAS
                     const estRatio = 1 - Math.exp(-receivedBytes / 350000);
                     const pct = startPct + estRatio * (endPct - startPct);
-                    updateProgress(pct, "Mengunduh data...");
+                    updateProgress(pct, "Mengunduh data transaksi...");
                 }
             }
 
@@ -2327,6 +2483,7 @@
                         const parsedTx = JSON.parse(cachedTx);
                         if (Array.isArray(parsedTx) && parsedTx.length > 0) {
                             applyTxDataset(parsedTx);
+                            setSplashTarget(38, 'Memuat data transaksi dari cache...');
                         }
                     }
                 } catch (e) {}
@@ -2364,6 +2521,7 @@
                         const parsedCache = JSON.parse(cached);
                         if (Array.isArray(parsedCache) && parsedCache.length) {
                             window.masterKaryawanData = parsedCache;
+                            setSplashTarget(45, 'Master karyawan siap...');
                         }
                     }
                 } catch (cacheError) {
@@ -2448,8 +2606,42 @@
             return exactMatch ? exactMatch.value : '';
         }
 
+        /* =========================================================
+           PERBAIKAN AUTO-SUGGEST NAMA CHAMPION / SA
+           - Event mousedown & touchstart dengan preventDefault() agar
+             input tidak kehilangan fokus / tertutup sebelum pilihan
+             diproses.
+           - Penyimpanan nama aman di atribut data-nama (tanpa inline
+             quote escaping yang rentan rusak).
+           - Fallback daftar karyawan dari rawCSVData jika master belum
+             termuat.
+           ========================================================= */
         let activeSuggestIndex = -1;
         let currentSuggestions = [];
+
+        function getChampionDirectoryPool() {
+            if (Array.isArray(window.masterKaryawanData) && window.masterKaryawanData.length > 0) {
+                return window.masterKaryawanData;
+            }
+            if (!Array.isArray(rawCSVData) || rawCSVData.length === 0) return [];
+
+            const fallbackMap = new Map();
+            rawCSVData.forEach(row => {
+                const nama = extractName(row);
+                if (!nama || nama === '-') return;
+                const key = nama.toLowerCase();
+                if (!fallbackMap.has(key)) {
+                    fallbackMap.set(key, {
+                        nama: nama,
+                        email: extractEmail(row),
+                        store: extractStore(row),
+                        lob: extractLOB(row),
+                        position: extractPosition(row)
+                    });
+                }
+            });
+            return Array.from(fallbackMap.values());
+        }
 
         function hideChampionSuggestions() {
             const listEl = document.getElementById('champion-suggest-list');
@@ -2458,10 +2650,19 @@
         }
 
         function selectChampionSuggestion(nama) {
+            const cleanName = String(nama || '').trim();
             const inputEl = document.getElementById('submit-name');
-            if (inputEl) inputEl.value = nama;
+            if (inputEl) inputEl.value = cleanName;
             hideChampionSuggestions();
-            onChampionSelect(nama);
+            onChampionSelect(cleanName);
+        }
+
+        function escapeHtmlText(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
         }
 
         function handleChampionInput(val) {
@@ -2470,12 +2671,14 @@
             if (!listEl) return;
 
             const query = String(val || '').trim().toLowerCase();
-            if (!query || !Array.isArray(window.masterKaryawanData) || window.masterKaryawanData.length === 0) {
+            const pool = getChampionDirectoryPool();
+
+            if (!query || pool.length === 0) {
                 hideChampionSuggestions();
                 return;
             }
 
-            currentSuggestions = window.masterKaryawanData
+            currentSuggestions = pool
                 .filter(item => String(item.nama || '').toLowerCase().includes(query))
                 .slice(0, 15);
 
@@ -2494,16 +2697,35 @@
             listEl.innerHTML = currentSuggestions.map((item, idx) => {
                 const nama = String(item.nama || '').trim();
                 const store = String(item.store || '').trim();
-                const safeNamaAttr = nama.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
                 return `
-                    <button type="button" data-idx="${idx}" onclick="selectChampionSuggestion('${safeNamaAttr}')" class="champion-suggest-item w-full text-left px-3 py-2 hover:bg-sky-100/90 transition flex flex-col gap-0.5 cursor-pointer">
-                        <span class="font-bold text-indigo-950">${nama}</span>
-                        ${store ? `<span class="text-[10px] text-indigo-700/80">${store}</span>` : ''}
-                    </button>
+                    <div role="option" data-idx="${idx}" data-nama="${escapeHtmlText(nama)}" class="champion-suggest-item w-full text-left px-3 py-2.5 hover:bg-sky-100/95 active:bg-sky-200 transition flex flex-col gap-0.5 cursor-pointer select-none">
+                        <span class="font-bold text-indigo-950">${escapeHtmlText(nama)}</span>
+                        ${store ? `<span class="text-[10px] text-indigo-700/80">${escapeHtmlText(store)}</span>` : ''}
+                    </div>
                 `;
             }).join('');
             listEl.classList.remove('hidden');
         }
+
+        // Delegasi event mousedown & click pada daftar saran agar 100% responsif di Desktop & Mobile
+        (function bindChampionSuggestEvents() {
+            const listEl = document.getElementById('champion-suggest-list');
+            if (!listEl) return;
+
+            const handlePick = (e) => {
+                const itemEl = e.target.closest('.champion-suggest-item');
+                if (!itemEl) return;
+                e.preventDefault();
+                e.stopPropagation();
+                const chosenName = itemEl.getAttribute('data-nama');
+                if (chosenName) {
+                    selectChampionSuggestion(chosenName);
+                }
+            };
+
+            listEl.addEventListener('mousedown', handlePick);
+            listEl.addEventListener('click', handlePick);
+        })();
 
         function handleChampionKeydown(e) {
             const listEl = document.getElementById('champion-suggest-list');
@@ -2530,7 +2752,7 @@
             }
         }
 
-        document.addEventListener('click', function(e) {
+        document.addEventListener('pointerdown', function(e) {
             const wrapper = document.getElementById('champion-autocomplete-wrapper');
             if (wrapper && !wrapper.contains(e.target)) {
                 hideChampionSuggestions();
@@ -2554,13 +2776,14 @@
                 if (posSelect) posSelect.value = '';
             };
 
-            if (!window.masterKaryawanData || !namaInput) {
+            const pool = getChampionDirectoryPool();
+            if (!pool.length || !namaInput) {
                 resetAutoFields();
                 renderStaffCalendar();
                 return;
             }
 
-            const matched = window.masterKaryawanData.find(
+            const matched = pool.find(
                 item => String(item.nama || '').trim().toLowerCase() === namaInput.trim().toLowerCase()
             );
 
@@ -4248,63 +4471,84 @@
                 while (curr <= endDate) {
                     const dateKey = `${curr.getFullYear()}-${String(curr.getMonth() + 1).padStart(2, '0')}-${String(curr.getDate()).padStart(2, '0')}`;
                     if (!submittedDatesByStore[store].has(dateKey)) {
-                        const dayFormatted = `${curr.getDate()} ${curr.toLocaleString('id-ID', { month: 'short' })}`;
-                        missingDates.push(dayFormatted);
+                        const formattedDate = `${String(curr.getDate()).padStart(2, '0')}/${String(curr.getMonth() + 1).padStart(2, '0')}/${curr.getFullYear()}`;
+                        missingDates.push(formattedDate);
                     }
                     curr.setDate(curr.getDate() + 1);
                 }
 
                 if (missingDates.length > 0) {
                     unsubmittedStoresList.push({
-                        store,
-                        missingDates,
-                        totalDays: missingDates.length
+                        store: store,
+                        missingCount: missingDates.length,
+                        missingDates: missingDates
                     });
                 }
             });
 
-            unsubmittedStoresList.sort((a, b) => b.totalDays - a.totalDays);
+            unsubmittedStoresList.sort((a, b) => b.missingCount - a.missingCount);
 
             document.getElementById('unsubmitted-stores-count').innerText = `${unsubmittedStoresList.length} Toko`;
 
             if (unsubmittedStoresList.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="4" class="p-3 text-center opacity-80 text-xs">Semua toko sudah submit lengkap!</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="4" class="p-3 text-center text-emerald-700 font-bold text-xs">Semua toko telah melakukan submit pada periode ini.</td></tr>';
             } else {
-                tbody.innerHTML = unsubmittedStoresList.map((item, idx) => {
-                    const escapedDates = encodeURIComponent(JSON.stringify(item.missingDates));
-                    const escapedStore = encodeURIComponent(item.store);
-
-                    return `<tr class="hover:bg-white/50 transition">
-                        <td class="p-2 text-center font-mono opacity-80 font-bold">${idx + 1}</td>
-                        <td class="p-2 font-bold">${item.store}</td>
-                        <td class="p-2 text-center">
-                            <button onclick="openMissingDatesModal('${escapedStore}', '${escapedDates}')" class="px-2.5 py-1 bg-sky-600/15 hover:bg-sky-600/25 text-indigo-950 border border-sky-400/50 rounded text-[11px] font-bold transition flex items-center gap-1 mx-auto">
-                                <i data-lucide="eye" class="w-3 h-3"></i> Lihat Tanggal (${item.totalDays})
-                            </button>
-                        </td>
-                        <td class="p-2 text-center font-bold text-rose-700">${item.totalDays} Hari</td>
-                    </tr>`;
-                }).join('');
-                lucide.createIcons();
+                tbody.innerHTML = unsubmittedStoresList.map((item, idx) => `<tr class="hover:bg-white/50 transition">
+                    <td class="p-2 text-center font-mono opacity-80 font-bold">${idx + 1}</td>
+                    <td class="p-2 font-bold">${item.store}</td>
+                    <td class="p-2 text-center">
+                        <button onclick="openMissingDatesModal(${idx})" class="px-2 py-0.5 bg-rose-600 hover:bg-rose-500 text-white rounded text-[10px] font-bold transition shadow">
+                            Lihat
+                        </button>
+                    </td>
+                    <td class="p-2 text-center font-bold text-rose-700">${item.missingCount} Hari</td>
+                </tr>`).join('');
             }
         }
 
-        function openMissingDatesModal(encodedStore, encodedDates) {
-            const store = decodeURIComponent(encodedStore);
-            const dates = JSON.parse(decodeURIComponent(encodedDates));
+        function openMissingDatesModal(idx) {
+            const item = unsubmittedStoresList[idx];
+            if (!item) return;
 
-            document.getElementById('missing-modal-store-title').innerText = `Rincian Tanggal Belum Submit: ${store}`;
+            document.getElementById('missing-modal-store-title').innerText = `${item.store} (${item.missingCount} Hari)`;
             const contentDiv = document.getElementById('missing-dates-modal-content');
-            
-            contentDiv.innerHTML = `<p class="opacity-80 mb-2">Total <b>${dates.length} hari</b> belum melakukan submit laporan transaksi:</p>` +
-                `<div class="flex flex-wrap gap-1.5">` +
-                dates.map(d => `<span class="px-2 py-1 bg-rose-500/15 border border-rose-500/40 text-rose-800 rounded font-mono text-[11px] font-bold">${d}</span>`).join('') +
-                `</div>`;
+            contentDiv.innerHTML = item.missingDates.map((d, i) => `
+                <div class="flex items-center justify-between p-2 rounded bg-rose-500/10 border border-rose-500/25">
+                    <span class="font-mono font-bold text-rose-800">#${i + 1}</span>
+                    <span class="font-semibold text-indigo-950">${d}</span>
+                    <span class="text-[10px] text-rose-700 font-bold uppercase">Belum Submit</span>
+                </div>
+            `).join('');
+
             document.getElementById('missing-dates-modal').classList.remove('hidden');
         }
 
         function closeMissingDatesModal() {
-            document.getElementById('missing-dates-modal').classList.add('hidden');
+            const modal = document.getElementById('missing-dates-modal');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        function copyUnsubmittedWaDraft() {
+            if (unsubmittedStoresList.length === 0) {
+                alert("Tidak ada data toko belum submit untuk disalin.");
+                return;
+            }
+            const lines = unsubmittedStoresList.map((item, idx) => `${idx + 1}. *${item.store}* - Belum submit ${item.missingCount} hari`);
+            const message = `🚨 *REMINDER BELUM SUBMIT LAPORAN HARIAN LOB CHAMPION*\n\nMohon segera melengkapi laporan penjualan LOB untuk toko berikut:\n\n${lines.join('\n')}\n\nTerima kasih.`;
+
+            if (navigator.clipboard) {
+                navigator.clipboard.writeText(message).then(() => {
+                    alert("Draft reminder WhatsApp berhasil disalin ke clipboard!");
+                });
+            } else {
+                const textArea = document.createElement("textarea");
+                textArea.value = message;
+                document.body.appendChild(textArea);
+                textArea.select();
+                document.execCommand("copy");
+                document.body.removeChild(textArea);
+                alert("Draft reminder WhatsApp berhasil disalin!");
+            }
         }
 
         function renderCharts(data) {
@@ -4317,184 +4561,113 @@
             const activeLobs = getActiveOverviewLobList();
 
             const lobTitleEl = document.getElementById('chart-lob-title');
-            if (lobTitleEl) lobTitleEl.innerText = `Total Penjualan per Kategori LOB (${modeLabel})`;
+            if (lobTitleEl) lobTitleEl.innerText = `Total Penjualan per Kategori LOB (${mode === 'personal' ? 'Pribadi' : 'Store'})`;
             const lobBadgeEl = document.getElementById('chart-lob-badge');
             if (lobBadgeEl) lobBadgeEl.innerText = modeLabel;
 
             const avgTitleEl = document.getElementById('chart-avg-title');
-            if (avgTitleEl) avgTitleEl.innerText = `Average / Hari / LOB (${modeLabel})`;
+            if (avgTitleEl) avgTitleEl.innerText = `Average / Hari / LOB (${mode === 'personal' ? 'Pribadi' : 'Store'})`;
             const avgBadgeEl = document.getElementById('chart-avg-badge');
             if (avgBadgeEl) avgBadgeEl.innerText = modeLabel;
 
+            const labels = activeLobs.map(l => l.key);
+            const totalsSeries = activeLobs.map(l => activeTotals[l.key]);
+            const averagesSeries = activeLobs.map(l => parseFloat((activeTotals[l.key] / completedDays).toFixed(1)));
+            const colorsSeries = activeLobs.map(l => l.chartColor);
+
             if (chartInstances.lob) chartInstances.lob.destroy();
-            const ctxLOB = document.getElementById('chartLOB')?.getContext('2d');
-            if (ctxLOB) {
-                chartInstances.lob = new Chart(ctxLOB, {
-                    type: 'doughnut',
-                    data: {
-                        labels: activeLobs.map(l => l.key),
-                        datasets: [{
-                            label: `Total Sales (${modeLabel})`,
-                            data: activeLobs.map(l => activeTotals[l.key]),
-                            backgroundColor: activeLobs.map(l => l.chartColor),
-                            borderWidth: 2,
-                            borderColor: '#ffffff'
-                        }]
-                    },
-                    options: {
-                        responsive: true,
-                        maintainAspectRatio: false,
-                        plugins: {
-                            legend: { 
-                                position: 'bottom',
-                                labels: { color: textColor, font: { weight: 'bold', size: 11 }, boxWidth: 12 } 
-                            },
-                            datalabels: {
-                                color: '#ffffff',
-                                font: { weight: 'bold', size: 11 },
-                                formatter: (val) => val > 0 ? val : ''
-                            }
+            const ctxLob = document.getElementById('chartLOB').getContext('2d');
+            chartInstances.lob = new Chart(ctxLob, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: `Unit Terjual (${modeLabel})`,
+                        data: totalsSeries,
+                        backgroundColor: colorsSeries,
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        datalabels: {
+                            anchor: 'center',
+                            align: 'center',
+                            color: '#ffffff',
+                            font: { weight: 'bold', size: 11 },
+                            formatter: Math.round
                         }
+                    },
+                    scales: {
+                        x: { ticks: { color: textColor, font: { weight: 'bold' } } },
+                        y: { ticks: { color: textColor, font: { weight: 'bold' } } }
                     }
-                });
-            }
+                }
+            });
 
             if (chartInstances.avgPerDay) chartInstances.avgPerDay.destroy();
-            const ctxAvg = document.getElementById('chartAvgPerDay')?.getContext('2d');
-            if (ctxAvg) {
-                const avgData = activeLobs.map(l => (activeTotals[l.key] / completedDays).toFixed(1));
-
-                chartInstances.avgPerDay = new Chart(ctxAvg, {
-                    type: 'doughnut',
-                    data: {
-                        labels: activeLobs.map(l => l.key),
-                        datasets: [{
-                            label: `Average / Hari (${modeLabel})`,
-                            data: avgData,
-                            backgroundColor: activeLobs.map(l => l.chartColor),
-                            borderWidth: 2,
-                            borderColor: '#ffffff'
-                        }]
-                    },
-                    options: {
-                        responsive: true,
-                        maintainAspectRatio: false,
-                        plugins: {
-                            legend: { 
-                                position: 'bottom',
-                                labels: { color: textColor, font: { weight: 'bold', size: 11 }, boxWidth: 12 } 
-                            },
-                            datalabels: {
-                                color: '#ffffff',
-                                font: { weight: 'bold', size: 11 },
-                                formatter: (val) => parseFloat(val) > 0 ? val : ''
-                            }
+            const ctxAvg = document.getElementById('chartAvgPerDay').getContext('2d');
+            chartInstances.avgPerDay = new Chart(ctxAvg, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: `Average / Hari (${modeLabel})`,
+                        data: averagesSeries,
+                        backgroundColor: colorsSeries,
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        datalabels: {
+                            anchor: 'center',
+                            align: 'center',
+                            color: '#ffffff',
+                            font: { weight: 'bold', size: 11 },
+                            formatter: (val) => val.toFixed(1)
                         }
+                    },
+                    scales: {
+                        x: { ticks: { color: textColor, font: { weight: 'bold' } } },
+                        y: { ticks: { color: textColor, font: { weight: 'bold' } }, beginAtZero: true }
                     }
-                });
-            }
+                }
+            });
+        }
+
+        function exportSalesLob(type) {
+            if (allSalesLobList.length === 0) renderAllSalesLobTable();
+            const headers = ["No", "Toko", "Email", "LOB Apa"];
+            const rows = allSalesLobList.map((item, idx) => [idx + 1, item.store, item.email, item.lob]);
+            if (type === 'csv') downloadCSV('direktori_sales_lob.csv', headers, rows);
+            else if (type === 'excel') downloadExcel('direktori_sales_lob.xlsx', headers, rows);
+            else if (type === 'pdf') downloadPDF('Direktori All Sales LOB Champion', headers, rows);
         }
 
         let currentTrendLob = 'all';
+        let trendExportData = [];
 
         function switchTrendLob(lob) {
             currentTrendLob = lob;
-            ['all', 'mac', 'ipad', 'watch', 'airpods'].forEach(l => {
-                const btn = document.getElementById(`btn-trend-${l}`);
+            const buttons = ['all', 'mac', 'ipad', 'watch', 'airpods'];
+            buttons.forEach(b => {
+                const btn = document.getElementById(`btn-trend-${b}`);
                 if (btn) {
-                    if (l === lob) {
-                        btn.className = 'px-3 py-1.5 rounded bg-sky-600 text-white transition font-bold';
+                    if (b === lob) {
+                        btn.classList.add('bg-sky-600', 'text-white');
                     } else {
-                        btn.className = 'px-3 py-1.5 rounded hover:bg-white/70 transition font-semibold';
+                        btn.classList.remove('bg-sky-600', 'text-white');
                     }
                 }
             });
             renderTrendBulananTable();
-        }
-
-        function buildTrendBulananDataset() {
-            const trendMonthFilter = document.getElementById('trend-month-filter')?.value || 'ALL';
-            const qtyMode = document.getElementById('trend-qty-mode')?.value || 'both';
-            const monthNames = {
-                '09': 'September', '10': 'Oktober', '11': 'November', '12': 'Desember',
-                '01': 'Januari', '02': 'Februari', '03': 'Maret', '04': 'April',
-                '05': 'Mei', '06': 'Juni', '07': 'Juli', '08': 'Agustus'
-            };
-
-            const fixedMonthKeys = ['09', '10', '11', '12', '01', '02', '03', '04', '05', '06', '07', '08'];
-            const sortedMonths = trendMonthFilter !== 'ALL' ? [trendMonthFilter] : fixedMonthKeys;
-
-            const filteredRaw = rawCSVData.filter(item => {
-                const lob = extractLOB(item).toLowerCase();
-                if (lob.includes('iphone')) return false;
-                if (currentTrendLob !== 'all' && !lob.includes(currentTrendLob)) return false;
-
-                const parsed = parseCustomDate(extractDate(item));
-                if (!parsed || parsed.getFullYear() !== 2026) return false;
-                const mKey = String(parsed.getMonth() + 1).padStart(2, '0');
-                return trendMonthFilter === 'ALL' || trendMonthFilter === mKey;
-            });
-
-            const personalMap = {};
-            filteredRaw.forEach(item => {
-                const store = extractStore(item);
-                const name = extractName(item);
-                const qty = extractQuantity(item);
-                const parsed = parseCustomDate(extractDate(item));
-
-                if (store && store !== '-' && name && name !== '-' && parsed && parsed.getFullYear() === 2026) {
-                    const mKey = String(parsed.getMonth() + 1).padStart(2, '0');
-                    const key = `${store}___${name}`;
-                    if (!personalMap[key]) {
-                        personalMap[key] = { store, name, personalMonths: {}, sumPersonal: 0 };
-                    }
-                    personalMap[key].personalMonths[mKey] = (personalMap[key].personalMonths[mKey] || 0) + qty;
-                    personalMap[key].sumPersonal += qty;
-                }
-            });
-
-            const storeMonthlyUnique = {};
-            const grandStoreMonths = {};
-            getStoreQuantityRecords(filteredRaw).forEach(({ item, qty }) => {
-                const store = extractStore(item);
-                const parsed = parseCustomDate(extractDate(item));
-                if (store && store !== '-' && parsed && parsed.getFullYear() === 2026) {
-                    const mKey = String(parsed.getMonth() + 1).padStart(2, '0');
-                    const storeKey = store.toLowerCase().trim();
-                    if (!storeMonthlyUnique[storeKey]) storeMonthlyUnique[storeKey] = {};
-                    storeMonthlyUnique[storeKey][mKey] = (storeMonthlyUnique[storeKey][mKey] || 0) + qty;
-                    grandStoreMonths[mKey] = (grandStoreMonths[mKey] || 0) + qty;
-                }
-            });
-
-            const grandPersonalMonths = {};
-            const rowsData = Object.values(personalMap).map(row => {
-                const storeKey = row.store.toLowerCase().trim();
-                const storeMonths = storeMonthlyUnique[storeKey] || {};
-                let sumStore = 0;
-                sortedMonths.forEach(m => {
-                    sumStore += (storeMonths[m] || 0);
-                    grandPersonalMonths[m] = (grandPersonalMonths[m] || 0) + (row.personalMonths[m] || 0);
-                });
-                return {
-                    ...row,
-                    storeMonths,
-                    sumStore
-                };
-            }).sort((a, b) => {
-                if (qtyMode === 'store') return b.sumStore - a.sumStore || b.sumPersonal - a.sumPersonal;
-                return b.sumPersonal - a.sumPersonal || b.sumStore - a.sumStore;
-            });
-
-            return {
-                trendMonthFilter,
-                qtyMode,
-                monthNames,
-                sortedMonths,
-                rowsData,
-                grandPersonalMonths,
-                grandStoreMonths
-            };
         }
 
         function renderTrendBulananTable() {
@@ -4502,126 +4675,183 @@
             const tbody = document.getElementById('trend-table-body');
             if (!thead || !tbody) return;
 
-            const {
-                qtyMode,
-                monthNames,
-                sortedMonths,
-                rowsData,
-                grandPersonalMonths,
-                grandStoreMonths
-            } = buildTrendBulananDataset();
+            const monthFilter = document.getElementById('trend-month-filter')?.value || 'ALL';
+            const qtyMode = document.getElementById('trend-qty-mode')?.value || 'both';
+            const allMonths = [
+                { val: '01', label: 'Jan' },
+                { val: '02', label: 'Feb' },
+                { val: '03', label: 'Mar' },
+                { val: '04', label: 'Apr' },
+                { val: '05', label: 'Mei' },
+                { val: '06', label: 'Jun' },
+                { val: '07', label: 'Jul' },
+                { val: '08', label: 'Agu' },
+                { val: '09', label: 'Sep' },
+                { val: '10', label: 'Okt' },
+                { val: '11', label: 'Nov' },
+                { val: '12', label: 'Des' }
+            ];
 
-            if (qtyMode === 'both') {
-                const topCols = sortedMonths.map(m => `<th colspan="3" class="p-2 text-center sticky-header-bg border-l border-sky-300/50">${monthNames[m] || m}</th>`).join('');
-                const subCols = sortedMonths.map(() => `
-                    <th class="p-1.5 text-center text-[10px] sticky-header-bg border-l border-sky-300/50">Pribadi</th>
-                    <th class="p-1.5 text-center text-[10px] sticky-header-bg">Store</th>
-                    <th class="p-1.5 text-center text-[10px] sticky-header-bg">% Share</th>
-                `).join('');
-                thead.innerHTML = `<tr>
-                    <th rowspan="2" class="p-2.5 text-center w-12 sticky-header-bg align-middle">No.</th>
-                    <th rowspan="2" class="p-2.5 sticky-header-bg align-middle">Store</th>
-                    <th rowspan="2" class="p-2.5 sticky-header-bg align-middle">Nama Sales</th>
-                    ${topCols}
-                </tr><tr>${subCols}</tr>`;
-            } else {
-                const modeSuffix = qtyMode === 'personal' ? 'Pribadi' : 'Store';
-                const cols = sortedMonths.map(m => `<th class="p-2.5 text-center sticky-header-bg">${monthNames[m] || m} (${modeSuffix})</th>`).join('');
-                thead.innerHTML = `<tr>
-                    <th class="p-2.5 text-center w-12 sticky-header-bg">No.</th>
-                    <th class="p-2.5 sticky-header-bg">Store</th>
-                    <th class="p-2.5 sticky-header-bg">Nama Sales</th>
-                    ${cols}
-                </tr>`;
-            }
+            const activeMonths = monthFilter === 'ALL' ? allMonths : allMonths.filter(m => m.val === monthFilter);
 
-            const totalCols = 3 + (qtyMode === 'both' ? sortedMonths.length * 3 : sortedMonths.length);
-            if (rowsData.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="${totalCols}" class="p-4 text-center opacity-80 text-xs">Tidak ada data trend bulanan untuk filter ini.</td></tr>`;
+            const modeSubLabel = qtyMode === 'personal' ? ' (Pribadi)' : (qtyMode === 'store' ? ' (Store)' : ' (Pribadi / Store)');
+            const headRow = [`<tr>
+                <th class="p-2.5 text-center w-12 sticky-header-bg">No</th>
+                <th class="p-2.5 sticky-header-bg">Store</th>
+                <th class="p-2.5 sticky-header-bg">Nama</th>
+                <th class="p-2.5 sticky-header-bg">LOB</th>`];
+
+            activeMonths.forEach(m => {
+                headRow.push(`<th class="p-2.5 text-center sticky-header-bg">${m.label}${modeSubLabel}</th>`);
+            });
+            headRow.push(`<th class="p-2.5 text-center sticky-header-bg">Total${modeSubLabel}</th></tr>`);
+            thead.innerHTML = headRow.join('');
+
+            const trendMap = {};
+            const deduplicatedStorePairs = new Set();
+
+            rawCSVData.forEach(item => {
+                const rawLob = extractLOB(item);
+                const lob = rawLob.toLowerCase();
+                if (lob.includes('iphone')) return;
+
+                let lobCategory = null;
+                if (lob.includes('mac')) lobCategory = 'mac';
+                else if (lob.includes('ipad')) lobCategory = 'ipad';
+                else if (lob.includes('watch')) lobCategory = 'watch';
+                else if (lob.includes('airpods') || lob.includes('airpod')) lobCategory = 'airpods';
+
+                if (!lobCategory) return;
+                if (currentTrendLob !== 'all' && lobCategory !== currentTrendLob) return;
+
+                const store = extractStore(item);
+                const name = extractName(item);
+                const personalQty = extractQuantity(item);
+                const dateStr = extractDate(item);
+                const parsed = parseCustomDate(dateStr);
+
+                if (parsed && parsed.getFullYear() === 2026) {
+                    const mStr = String(parsed.getMonth() + 1).padStart(2, '0');
+                    const isStoreQtyPeriod = parsed.getMonth() >= 10;
+                    const rawStoreQty = isStoreQtyPeriod ? extractStoreQuantity(item) : personalQty;
+
+                    let storeQtyContribution = rawStoreQty;
+                    if (isStoreQtyPeriod) {
+                        const dateKey = `${parsed.getFullYear()}-${mStr}-${String(parsed.getDate()).padStart(2, '0')}`;
+                        const dedupKey = `${store.toLowerCase().trim()}___${dateKey}___${lobCategory}`;
+                        if (deduplicatedStorePairs.has(dedupKey)) {
+                            storeQtyContribution = 0;
+                        } else {
+                            deduplicatedStorePairs.add(dedupKey);
+                        }
+                    }
+
+                    const key = `${store}___${name}___${lobCategory}`;
+                    if (!trendMap[key]) {
+                        trendMap[key] = {
+                            store,
+                            name,
+                            lob: rawLob,
+                            personalMonths: { '01': 0, '02': 0, '03': 0, '04': 0, '05': 0, '06': 0, '07': 0, '08': 0, '09': 0, '10': 0, '11': 0, '12': 0 },
+                            storeMonths: { '01': 0, '02': 0, '03': 0, '04': 0, '05': 0, '06': 0, '07': 0, '08': 0, '09': 0, '10': 0, '11': 0, '12': 0 }
+                        };
+                    }
+                    if (trendMap[key].personalMonths[mStr] !== undefined) {
+                        trendMap[key].personalMonths[mStr] += personalQty;
+                        trendMap[key].storeMonths[mStr] += storeQtyContribution;
+                    }
+                }
+            });
+
+            const rowsList = Object.values(trendMap).sort((a, b) => a.store.localeCompare(b.store));
+            trendExportData = [];
+
+            if (rowsList.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="${5 + activeMonths.length}" class="p-4 text-center opacity-80 text-xs">Tidak ada data trend bulanan untuk kategori ini.</td></tr>`;
                 return;
             }
 
-            const bodyRows = rowsData.map((row, idx) => {
-                const cells = [
-                    `<tr class="hover:bg-white/50 transition">`,
-                    `<td class="p-2.5 text-center font-mono opacity-80 font-bold">${idx + 1}</td>`,
-                    `<td class="p-2.5 font-bold">${row.store}</td>`,
-                    `<td class="p-2.5">${row.name}</td>`
-                ];
+            const formatTrendCell = (pVal, sVal, isTotalCol = false) => {
+                if (qtyMode === 'personal') {
+                    return `<span class="font-mono ${isTotalCol ? 'font-bold text-indigo-900' : ''}">${pVal}</span>`;
+                }
+                if (qtyMode === 'store') {
+                    return `<span class="font-mono ${isTotalCol ? 'font-bold text-emerald-700' : 'text-emerald-800'}">${sVal}</span>`;
+                }
+                return `<span class="font-mono ${isTotalCol ? 'font-bold text-indigo-900' : ''}">${pVal}</span> <span class="opacity-45 mx-0.5">/</span> <span class="font-mono font-semibold text-emerald-700">${sVal}</span>`;
+            };
 
-                sortedMonths.forEach(m => {
-                    const pVal = row.personalMonths[m] || 0;
-                    const sVal = row.storeMonths[m] || 0;
-                    const sharePct = sVal > 0 ? ((pVal / sVal) * 100).toFixed(1) + '%' : '0.0%';
+            const formatTrendExportVal = (pVal, sVal) => {
+                if (qtyMode === 'personal') return pVal;
+                if (qtyMode === 'store') return sVal;
+                return `${pVal} / ${sVal}`;
+            };
 
-                    if (qtyMode === 'both') {
-                        cells.push(`
-                            <td class="p-2 text-center font-mono border-l border-sky-200/60">${pVal > 0 ? `<b class="text-indigo-900">${pVal}</b>` : '<span class="opacity-40">0</span>'}</td>
-                            <td class="p-2 text-center font-mono">${sVal > 0 ? `<b class="text-emerald-700">${sVal}</b>` : '<span class="opacity-40">0</span>'}</td>
-                            <td class="p-2 text-center font-mono text-[11px] font-semibold text-indigo-950">${sharePct}</td>
-                        `);
-                    } else if (qtyMode === 'personal') {
-                        cells.push(`<td class="p-2.5 text-center font-mono">${pVal > 0 ? `<b class="text-indigo-900">${pVal}</b>` : '<span class="opacity-40">0</span>'}</td>`);
-                    } else {
-                        cells.push(`<td class="p-2.5 text-center font-mono">${sVal > 0 ? `<b class="text-emerald-700">${sVal}</b>` : '<span class="opacity-40">0</span>'}</td>`);
-                    }
+            tbody.innerHTML = rowsList.map((row, idx) => {
+                let totalPersonal = 0;
+                let totalStore = 0;
+                const monthCells = [];
+                const exportMonths = [];
+
+                activeMonths.forEach(m => {
+                    const pVal = row.personalMonths[m.val] || 0;
+                    const sVal = row.storeMonths[m.val] || 0;
+                    totalPersonal += pVal;
+                    totalStore += sVal;
+                    monthCells.push(`<td class="p-2.5 text-center">${formatTrendCell(pVal, sVal, false)}</td>`);
+                    exportMonths.push(formatTrendExportVal(pVal, sVal));
                 });
 
-                cells.push(`</tr>`);
-                return cells.join('');
-            });
+                trendExportData.push([idx + 1, row.store, row.name, row.lob, ...exportMonths, formatTrendExportVal(totalPersonal, totalStore)]);
 
-            const grandCells = [`<tr class="bg-sky-100/90 font-extrabold border-t-2 border-sky-400"><td colspan="3" class="p-2.5 text-center uppercase tracking-wider text-sky-950">GRAND TOTAL</td>`];
-            sortedMonths.forEach(m => {
-                const gP = grandPersonalMonths[m] || 0;
-                const gS = grandStoreMonths[m] || 0;
-                const gShare = gS > 0 ? ((gP / gS) * 100).toFixed(1) + '%' : '0.0%';
-
-                if (qtyMode === 'both') {
-                    grandCells.push(`
-                        <td class="p-2 text-center font-mono text-indigo-950 border-l border-sky-300/60">${gP}</td>
-                        <td class="p-2 text-center font-mono text-emerald-800">${gS}</td>
-                        <td class="p-2 text-center font-mono text-sky-950">${gShare}</td>
-                    `);
-                } else if (qtyMode === 'personal') {
-                    grandCells.push(`<td class="p-2.5 text-center font-mono text-indigo-950">${gP}</td>`);
-                } else {
-                    grandCells.push(`<td class="p-2.5 text-center font-mono text-emerald-800">${gS}</td>`);
-                }
-            });
-            grandCells.push(`</tr>`);
-            bodyRows.push(grandCells.join(''));
-
-            tbody.innerHTML = bodyRows.join('');
+                return `<tr class="hover:bg-white/50 transition">
+                    <td class="p-2.5 text-center font-mono opacity-80 font-bold">${idx + 1}</td>
+                    <td class="p-2.5 font-bold">${row.store}</td>
+                    <td class="p-2.5">${row.name}</td>
+                    <td class="p-2.5 font-semibold text-indigo-900">${row.lob}</td>
+                    ${monthCells.join('')}
+                    <td class="p-2.5 text-center">${formatTrendCell(totalPersonal, totalStore, true)}</td>
+                </tr>`;
+            }).join('');
         }
 
-        function triggerBlobDownload(blob, filename) {
-            const url = URL.createObjectURL(blob);
-            const link = document.createElement("a");
-            link.href = url;
-            link.download = filename;
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
-            setTimeout(() => URL.revokeObjectURL(url), 1500);
+        function exportTrendData(type) {
+            if (trendExportData.length === 0) renderTrendBulananTable();
+            const monthFilter = document.getElementById('trend-month-filter')?.value || 'ALL';
+            const qtyMode = document.getElementById('trend-qty-mode')?.value || 'both';
+            const allMonths = [
+                { val: '01', label: 'Jan' }, { val: '02', label: 'Feb' }, { val: '03', label: 'Mar' },
+                { val: '04', label: 'Apr' }, { val: '05', label: 'Mei' }, { val: '06', label: 'Jun' },
+                { val: '07', label: 'Jul' }, { val: '08', label: 'Agu' }, { val: '09', label: 'Sep' },
+                { val: '10', label: 'Okt' }, { val: '11', label: 'Nov' }, { val: '12', label: 'Des' }
+            ];
+            const activeMonths = monthFilter === 'ALL' ? allMonths : allMonths.filter(m => m.val === monthFilter);
+            const modeSuffix = qtyMode === 'personal' ? ' (Pribadi)' : (qtyMode === 'store' ? ' (Store)' : ' (Pribadi/Store)');
+
+            const headers = ["No", "Store", "Nama", "LOB", ...activeMonths.map(m => `${m.label}${modeSuffix}`), `Total${modeSuffix}`];
+            const filename = `trend_bulanan_${currentTrendLob}_${qtyMode}_${monthFilter}`;
+            if (type === 'csv') downloadCSV(`${filename}.csv`, headers, trendExportData);
+            else if (type === 'excel') downloadExcel(`${filename}.xlsx`, headers, trendExportData);
+            else if (type === 'pdf') downloadPDF(`Trend Performa Bulanan LOB (${currentTrendLob.toUpperCase()}${modeSuffix})`, headers, trendExportData);
         }
 
         function downloadCSV(filename, headers, rows) {
-            const lines = [headers.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")];
-            rows.forEach(row => {
-                lines.push(row.map(v => `"${String(v).replace(/"/g, '""')}"`).join(","));
-            });
-            const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
-            triggerBlobDownload(blob, filename);
+            const csvContent = [headers.join(','), ...rows.map(r => r.map(v => `"${v}"`).join(','))].join('\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.setAttribute('download', filename);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
         }
 
         async function downloadExcel(filename, headers, rows) {
             await ensureXLSX();
-            const data = [headers, ...rows];
-            const ws = XLSX.utils.aoa_to_sheet(data);
-            const wb = XLSX.utils.book_new();
-            XLSX.utils.book_append_sheet(wb, ws, "Data");
-            XLSX.writeFile(wb, filename);
+            const worksheet = XLSX.utils.aoa_to_sheet([headers, ...rows]);
+            const workbook = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(workbook, worksheet, "Data");
+            XLSX.writeFile(workbook, filename);
         }
 
         async function downloadPDF(title, headers, rows) {
@@ -4633,108 +4863,18 @@
                 head: [headers],
                 body: rows,
                 startY: 20,
-                theme: 'striped',
-                styles: { fontSize: 7 }
+                styles: { fontSize: 6.5 }
             });
             doc.save(`${title.toLowerCase().replace(/\s+/g, '_')}.pdf`);
         }
 
-        function exportSalesLob(type) {
-            if (allSalesLobList.length === 0) renderAllSalesLobTable();
-            const headers = ["No", "Toko", "Email", "LOB Apa"];
-            const rows = allSalesLobList.map((r, i) => [i + 1, r.store, r.email, r.lob]);
-            if (type === 'csv') downloadCSV('direktori_sales_lob.csv', headers, rows);
-            else if (type === 'excel') downloadExcel('direktori_sales_lob.xlsx', headers, rows);
-            else if (type === 'pdf') downloadPDF('Direktori All Sales LOB Champion', headers, rows);
-        }
-
-        function exportTrendData(type) {
-            const {
-                trendMonthFilter,
-                qtyMode,
-                monthNames,
-                sortedMonths,
-                rowsData,
-                grandPersonalMonths,
-                grandStoreMonths
-            } = buildTrendBulananDataset();
-
-            const headers = ["No.", "Store", "Nama Sales"];
-            sortedMonths.forEach(m => {
-                const mName = monthNames[m] || m;
-                if (qtyMode === 'both') {
-                    headers.push(`${mName} (Pribadi)`, `${mName} (Store)`, `${mName} (% Share)`);
-                } else if (qtyMode === 'personal') {
-                    headers.push(`${mName} (Pribadi)`);
-                } else {
-                    headers.push(`${mName} (Store)`);
-                }
-            });
-
-            const rows = rowsData.map((r, i) => {
-                const line = [i + 1, r.store, r.name];
-                sortedMonths.forEach(m => {
-                    const pVal = r.personalMonths[m] || 0;
-                    const sVal = r.storeMonths[m] || 0;
-                    const sharePct = sVal > 0 ? ((pVal / sVal) * 100).toFixed(1) + '%' : '0.0%';
-
-                    if (qtyMode === 'both') {
-                        line.push(pVal, sVal, sharePct);
-                    } else if (qtyMode === 'personal') {
-                        line.push(pVal);
-                    } else {
-                        line.push(sVal);
-                    }
-                });
-                return line;
-            });
-
-            if (rowsData.length > 0) {
-                const grandLine = ["", "GRAND TOTAL", ""];
-                sortedMonths.forEach(m => {
-                    const gP = grandPersonalMonths[m] || 0;
-                    const gS = grandStoreMonths[m] || 0;
-                    const gShare = gS > 0 ? ((gP / gS) * 100).toFixed(1) + '%' : '0.0%';
-
-                    if (qtyMode === 'both') {
-                        grandLine.push(gP, gS, gShare);
-                    } else if (qtyMode === 'personal') {
-                        grandLine.push(gP);
-                    } else {
-                        grandLine.push(gS);
-                    }
-                });
-                rows.push(grandLine);
-            }
-
-            const filename = `trend_bulanan_${currentTrendLob}_bulan_${trendMonthFilter}_${qtyMode}`;
-            if (type === 'csv') downloadCSV(`${filename}.csv`, headers, rows);
-            else if (type === 'excel') downloadExcel(`${filename}.xlsx`, headers, rows);
-            else if (type === 'pdf') downloadPDF(`Trend Bulanan (${currentTrendLob.toUpperCase()})`, headers, rows);
-        }
-
-        function copyUnsubmittedWaDraft() {
-            if (unsubmittedStoresList.length === 0) {
-                alert("Tidak ada toko yang belum submit.");
-                return;
-            }
-            const dateStr = new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
-            let msg = `*REMINDER BELUM SUBMIT LAPORAN LOB CHAMPION*\nPeriode s.d. ${dateStr}\n\nMohon segera melengkapi laporan penjualan harian untuk toko berikut:\n`;
-            unsubmittedStoresList.forEach((item, i) => {
-                msg += `${i + 1}. *${item.store}* (${item.totalDays} Hari: ${item.missingDates.slice(0, 5).join(', ')}${item.missingDates.length > 5 ? ', dll' : ''})\n`;
-            });
-            msg += `\nTerima kasih atas kerjasamanya! 🙏`;
-
-            navigator.clipboard.writeText(msg).then(() => {
-                alert("Draft pesan WhatsApp berhasil disalin ke clipboard!");
-            });
-        }
-
-        window.addEventListener('DOMContentLoaded', () => {
+        window.onload = function() {
+            startSplashLoop();
+            setSplashTarget(14, 'Menginisialisasi dashboard...');
             setDefaultCurrentMonthFilters();
             detectDeviceAndApplyMode();
             refreshData();
-        });
+        };
     </script>
 </body>
 </html>
