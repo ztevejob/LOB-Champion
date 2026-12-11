@@ -767,7 +767,7 @@
                             </div>
                             <div>
                                 <h3 class="font-bold text-base">Form Submit Laporan Transaksi Harian</h3>
-                                <p class="text-xs opacity-80">Pilih Nama Champion / SA untuk memuat profil otomatis, ringkasan efektivitas LOB, dan detail transaksi.</p>
+                                <p class="text-xs opacity-80">Pilih Nama Champion / SA untuk memuat profil otomatis, ringkasan efektivitas LOB bulan berjalan, dan detail transaksi.</p>
                             </div>
                         </div>
                     </div>
@@ -812,7 +812,7 @@
                                         </div>
                                     </div>
 
-                                    <!-- SUMMARY EFEKTIVITAS & MOTIVASI LOB CHAMPION (Dinamis saat nama terpilih) -->
+                                    <!-- SUMMARY EFEKTIVITAS & MOTIVASI LOB CHAMPION (Strict Bulan Berjalan / Terpilih) -->
                                     <div id="champion-lob-summary-card" class="hidden rounded-xl bg-gradient-to-br from-indigo-600/10 via-sky-500/10 to-purple-600/15 border border-indigo-400/40 p-3.5 space-y-3 shadow-inner transition-all">
                                         <div class="flex items-center justify-between gap-2 pb-2 border-b border-indigo-300/40">
                                             <div class="flex items-center gap-1.5">
@@ -821,7 +821,7 @@
                                                 </span>
                                                 <div>
                                                     <h5 class="font-extrabold text-[11px] uppercase tracking-wide text-indigo-950">Summary Efektivitas LOB</h5>
-                                                    <p class="text-[10px] opacity-80 font-semibold" id="champ-sum-period-label">Periode Bulan Aktif</p>
+                                                    <p class="text-[10px] opacity-80 font-semibold" id="champ-sum-period-label">Periode Bulan Berjalan</p>
                                                 </div>
                                             </div>
                                             <span id="champ-sum-tier-badge" class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-600 text-white shadow-sm">
@@ -864,7 +864,7 @@
                                 </div>
 
                                 <div class="text-[10px] opacity-75 italic pt-2.5 border-t border-sky-200">
-                                    *Profil & summary efektivitas otomatis mencocokkan email, LOB master, dan histori penjualan Champion.
+                                    *Profil & summary efektivitas dihitung khusus sesuai bulan berjalan (atau bulan kalender yang dipilih).
                                 </div>
                             </div>
 
@@ -2836,6 +2836,7 @@
 
         /* =========================================================
            SUMMARY EFEKTIVITAS & MOTIVASI LOB CHAMPION
+           Strict menghitung hanya data bulan berjalan / bulan terpilih
            ========================================================= */
         function renderChampionLobSummaryCard(matchedProfile) {
             const cardEl = document.getElementById('champion-lob-summary-card');
@@ -2856,23 +2857,24 @@
                 '09': 'September', '10': 'Oktober', '11': 'November', '12': 'Desember'
             };
 
-            const allChampRows = (rawCSVData || []).filter(row => {
+            const monthLabel = monthNames[selectedMonth] || selectedMonth;
+
+            // Strict filter khusus bulan berjalan / bulan terpilih (tanpa fallback akumulasi tahunan)
+            const monthChampRows = (rawCSVData || []).filter(row => {
                 const rEmail = extractEmail(row);
                 const rName = extractName(row).toLowerCase();
-                return (emailClean && rEmail === emailClean) || (nameClean && rName === nameClean);
-            });
+                const matchPerson = (emailClean && rEmail === emailClean) || (nameClean && rName === nameClean);
+                if (!matchPerson) return false;
 
-            const monthChampRows = allChampRows.filter(row => {
                 const parsed = parseCustomDate(extractDate(row));
                 if (!parsed || parsed.getFullYear() !== 2026) return false;
                 return String(parsed.getMonth() + 1).padStart(2, '0') === selectedMonth;
             });
 
-            const useMonthData = monthChampRows.length > 0;
-            const targetRows = useMonthData ? monthChampRows : allChampRows;
-            const periodLabelText = useMonthData
-                ? `Periode ${monthNames[selectedMonth] || selectedMonth} 2026`
-                : (allChampRows.length > 0 ? `Akumulasi Tahun 2026 (Belum ada submit di ${monthNames[selectedMonth] || selectedMonth})` : `Periode ${monthNames[selectedMonth] || selectedMonth} 2026 • Siap Cetak Rekor Pertama!`);
+            const targetRows = monthChampRows;
+            const periodLabelText = monthChampRows.length > 0
+                ? `Periode ${monthLabel} 2026`
+                : `Periode ${monthLabel} 2026 (Belum ada submit di ${monthLabel})`;
 
             let totalPersonalQty = 0;
             let totalDemoCount = 0;
@@ -2950,7 +2952,7 @@
                 const masterLobText = matchedProfile.lob || matchedProfile.LOB || matchedProfile['Champion LOB'] || '-';
                 breakdownEl.innerHTML = `
                     <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-white/80 border border-indigo-200 text-[10px] font-semibold text-indigo-900">
-                        Fokus LOB Master: <b>${escapeHtmlText(masterLobText)}</b> • Belum ada histori transaksi tercatat.
+                        Fokus LOB Master: <b>${escapeHtmlText(masterLobText)}</b> • Belum ada submit di ${escapeHtmlText(monthLabel)}.
                     </span>
                 `;
             }
@@ -2966,31 +2968,31 @@
             let borderClass = 'border-sky-500';
             let messageHtml = '';
 
-            if (targetRows.length === 0 || totalPersonalQty === 0 && totalDemoCount === 0) {
+            if (targetRows.length === 0 || (totalPersonalQty === 0 && totalDemoCount === 0)) {
                 badgeLabel = 'Fresh Start 🚀';
                 badgeClass = 'px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-indigo-600 text-white shadow-sm';
                 borderClass = 'border-indigo-500';
-                messageHtml = `Halo <b>${escapeHtmlText(firstName)}</b>! Hari ini adalah peluang emas untuk mencetak closing pertama. Mulai dengan proaktif menawarkan <b>live demo</b> ke setiap pengunjung yang melirik area <b>${escapeHtmlText(matchedProfile.lob || 'LOB Anda')}</b>—setiap demo adalah pintu menuju penjualan!`;
+                messageHtml = `Halo <b>${escapeHtmlText(firstName)}</b>! Belum ada submit tercatat di bulan <b>${escapeHtmlText(monthLabel)}</b>. Mulai dengan proaktif menawarkan <b>live demo</b> ke pengunjung di area <b>${escapeHtmlText(matchedProfile.lob || 'LOB Anda')}</b> lalu kirim laporan harian Anda!`;
             } else if (convPctNum >= 35 || sharePctNum >= 45) {
                 badgeLabel = 'Elite Closer 🏆';
                 badgeClass = 'px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-600 text-white shadow-sm';
                 borderClass = 'border-emerald-500';
-                messageHtml = `Luar biasa, <b>${escapeHtmlText(firstName)}</b>! Efektivitas closing-mu mencapai <b>${convPctNum.toFixed(1)}%</b> dengan kontribusi <b>${sharePctNum.toFixed(1)}%</b> dari total penjualan toko. Kamu menjadi motor utama di store—pertahankan konsistensi demo & closing hari ini!`;
+                messageHtml = `Luar biasa, <b>${escapeHtmlText(firstName)}</b>! Di bulan <b>${escapeHtmlText(monthLabel)}</b>, efektivitas closing-mu mencapai <b>${convPctNum.toFixed(1)}%</b> dengan kontribusi <b>${sharePctNum.toFixed(1)}%</b> dari total penjualan toko. Pertahankan konsistensinya!`;
             } else if (totalDemoCount > 0 && convPctNum >= 20) {
                 badgeLabel = 'Consistent Driver ⚡';
                 badgeClass = 'px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-purple-600 text-white shadow-sm';
                 borderClass = 'border-purple-500';
-                messageHtml = `Performa solid, <b>${escapeHtmlText(firstName)}</b>! Dari <b>${totalDemoCount} demo</b>, kamu sudah mengamankan <b>${totalPersonalQty} unit</b> (${convPctNum.toFixed(1)}% konversi). Sedikit dorongan pada <em>product bundling</em> & rekomendasi aksesoris akan membawamu ke level Elite Closer!`;
+                messageHtml = `Performa solid, <b>${escapeHtmlText(firstName)}</b>! Dari <b>${totalDemoCount} demo</b> di <b>${escapeHtmlText(monthLabel)}</b>, kamu sudah mengamankan <b>${totalPersonalQty} unit</b> (${convPctNum.toFixed(1)}% konversi). Teruskan momentum closing-nya!`;
             } else if (totalDemoCount > 0 && convPctNum < 20) {
                 badgeLabel = 'High Effort Demo 💪';
                 badgeClass = 'px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-600 text-white shadow-sm';
                 borderClass = 'border-amber-500';
-                messageHtml = `Semangat terus, <b>${escapeHtmlText(firstName)}</b>! Aktivitas demo-mu sudah berjalan (<b>${totalDemoCount} demo</b>). Fokus gali kebutuhan utama pelanggan saat demo berlangsung dan tutup dengan <em>trial call-to-action</em> agar konversi closing melonjak hari ini!`;
+                messageHtml = `Semangat terus, <b>${escapeHtmlText(firstName)}</b>! Aktivitas demo di <b>${escapeHtmlText(monthLabel)}</b> sudah berjalan (<b>${totalDemoCount} demo</b>). Fokus arahkan demo ke kebutuhan utama pelanggan agar konversi closing meningkat!`;
             } else {
                 badgeLabel = 'Active Contributor 🌟';
                 badgeClass = 'px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-teal-600 text-white shadow-sm';
                 borderClass = 'border-teal-500';
-                messageHtml = `Kerja bagus, <b>${escapeHtmlText(firstName)}</b>! Kamu sudah menyumbang <b>${totalPersonalQty} unit</b> dalam <b>${activeDaysCount} hari</b> aktif. Jangan lupa catat jumlah <b>Demo Tercapai</b> di setiap laporan agar efektivitas konversimu terukur maksimal!`;
+                messageHtml = `Kerja bagus, <b>${escapeHtmlText(firstName)}</b>! Kamu sudah menyumbang <b>${totalPersonalQty} unit</b> dalam <b>${activeDaysCount} hari</b> di <b>${escapeHtmlText(monthLabel)}</b>. Jangan lupa catat juga jumlah <b>Demo Tercapai</b> di setiap submit!`;
             }
 
             tierBadge.className = badgeClass;
@@ -4350,153 +4352,269 @@
             });
 
             if (chartInstances.monthlyLate) chartInstances.monthlyLate.destroy();
-
             const isDark = document.body.classList.contains('dark-mode');
             const textColor = isDark ? '#f8fafc' : '#0c4a6e';
 
-            const rainbowLineGradient = ctxMonthly.createLinearGradient(0, 0, ctxMonthly.canvas.width || 600, 0);
-            rainbowLineGradient.addColorStop(0, '#ef4444');
-            rainbowLineGradient.addColorStop(0.25, '#f59e0b');
-            rainbowLineGradient.addColorStop(0.5, '#10b981');
-            rainbowLineGradient.addColorStop(0.75, '#3b82f6');
-            rainbowLineGradient.addColorStop(1, '#a855f7');
-
-            const rainbowFillGradient = ctxMonthly.createLinearGradient(0, 0, ctxMonthly.canvas.width || 600, 0);
-            rainbowFillGradient.addColorStop(0, 'rgba(239, 68, 68, 0.22)');
-            rainbowFillGradient.addColorStop(0.25, 'rgba(245, 158, 11, 0.22)');
-            rainbowFillGradient.addColorStop(0.5, 'rgba(16, 185, 129, 0.22)');
-            rainbowFillGradient.addColorStop(0.75, 'rgba(59, 130, 246, 0.22)');
-            rainbowFillGradient.addColorStop(1, 'rgba(168, 85, 247, 0.22)');
-
             chartInstances.monthlyLate = new Chart(ctxMonthly, {
-                type: 'line',
+                type: 'bar',
                 data: {
                     labels: months,
                     datasets: [{
-                        label: 'Jumlah Laporan Terlambat (> H+1 12:00)',
+                        label: 'Total Keterlambatan Submit',
                         data: monthlyLateCounts,
-                        borderColor: rainbowLineGradient,
-                        backgroundColor: rainbowFillGradient,
-                        borderWidth: 3,
-                        tension: 0.35,
-                        fill: true,
-                        pointBackgroundColor: RAINBOW_12_MONTHS,
-                        pointBorderColor: '#ffffff',
-                        pointBorderWidth: 1.5,
-                        pointRadius: 5,
-                        pointHoverRadius: 7
+                        backgroundColor: RAINBOW_12_MONTHS,
+                        borderRadius: 6
                     }]
                 },
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
                     plugins: {
-                        legend: { labels: { color: textColor, font: { weight: 'bold' } } },
+                        legend: { display: false },
                         datalabels: {
-                            align: 'top',
-                            color: textColor,
+                            anchor: 'center',
+                            align: 'center',
+                            color: '#ffffff',
                             font: { weight: 'bold', size: 10 },
-                            formatter: v => v > 0 ? v : ''
+                            formatter: (val) => val > 0 ? val : ''
                         }
                     },
                     scales: {
                         x: { ticks: { color: textColor, font: { weight: 'bold' } } },
-                        y: { ticks: { color: textColor, font: { weight: 'bold' }, precision: 0 }, beginAtZero: true }
+                        y: { ticks: { color: textColor, font: { weight: 'bold' }, stepSize: 1 } }
                     }
                 }
             });
         }
 
-        function renderCharts(data) {
-            const isDark = document.body.classList.contains('dark-mode');
-            const textColor = isDark ? '#f8fafc' : '#0c4a6e';
-            const mode = getOverviewQtyMode();
-            const modeLabel = mode === 'personal' ? 'Pribadi' : 'Store';
-            const { storeTotals, personalTotals, completedDays } = getOverviewTotalsByLob(data);
-            const activeTotals = mode === 'personal' ? personalTotals : storeTotals;
+        function renderComplianceFilters() {
+            renderUnsubmittedStoresTable(rawCSVData);
+            renderComplianceLogTable(rawCSVData);
+        }
 
-            const activeLobs = getActiveOverviewLobList();
-            const chartLabels = activeLobs.map(l => l.key);
-            const chartTotalsData = activeLobs.map(l => activeTotals[l.key]);
-            const chartColors = activeLobs.map(l => l.chartColor);
+        function showMissingDatesModal(storeName, missingDatesArr) {
+            const modal = document.getElementById('missing-dates-modal');
+            const titleEl = document.getElementById('missing-modal-store-title');
+            const contentEl = document.getElementById('missing-dates-modal-content');
+            if (!modal || !titleEl || !contentEl) return;
 
-            const lobTitleEl = document.getElementById('chart-lob-title');
-            const lobBadgeEl = document.getElementById('chart-lob-badge');
-            const avgTitleEl = document.getElementById('chart-avg-title');
-            const avgBadgeEl = document.getElementById('chart-avg-badge');
-            if (lobTitleEl) lobTitleEl.innerText = `Total Penjualan per Kategori LOB (${modeLabel})`;
-            if (lobBadgeEl) lobBadgeEl.innerText = `Qty ${modeLabel}`;
-            if (avgTitleEl) avgTitleEl.innerText = `Average / Hari / LOB (${modeLabel})`;
-            if (avgBadgeEl) avgBadgeEl.innerText = `Qty ${modeLabel}`;
+            titleEl.innerText = storeName;
+            contentEl.innerHTML = missingDatesArr.map((d, idx) => `
+                <div class="p-2 rounded bg-rose-500/10 border border-rose-500/25 flex items-center justify-between">
+                    <span class="font-mono font-bold text-rose-700">${idx + 1}. ${d}</span>
+                    <span class="text-[10px] px-2 py-0.5 bg-rose-500/20 text-rose-800 rounded font-bold">Belum Submit</span>
+                </div>
+            `).join('');
 
-            if (chartInstances.lob) chartInstances.lob.destroy();
-            const ctxLOB = document.getElementById('chartLOB').getContext('2d');
-            chartInstances.lob = new Chart(ctxLOB, {
-                type: 'bar',
-                data: {
-                    labels: chartLabels,
-                    datasets: [{
-                        label: `Unit Terjual (${modeLabel})`,
-                        data: chartTotalsData,
-                        backgroundColor: chartColors,
-                        borderRadius: 6
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {
-                        legend: { display: false },
-                        datalabels: {
-                            anchor: 'center',
-                            align: 'center',
-                            color: '#ffffff',
-                            font: { weight: 'bold', size: 12 },
-                            formatter: Math.round
+            modal.classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeMissingDatesModal() {
+            const modal = document.getElementById('missing-dates-modal');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        function renderUnsubmittedStoresTable(allData) {
+            const tbody = document.getElementById('unsubmitted-stores-body');
+            const countBadge = document.getElementById('unsubmitted-stores-count');
+            if (!tbody || !countBadge) return;
+
+            const selectedMonth = document.getElementById('compliance-month-filter')?.value || getCurrentMonthStrings().currentMonth;
+
+            const today = new Date();
+            const year = 2026;
+            const currentMonthIdx = today.getMonth();
+            const yesterdayDate = today.getDate() - 1;
+
+            let monthsToEvaluate = [];
+            if (selectedMonth === 'ALL') {
+                monthsToEvaluate = [8, 9, 10, 11];
+            } else {
+                const mIdx = parseInt(selectedMonth, 10) - 1;
+                monthsToEvaluate = [mIdx];
+            }
+
+            const expectedDates = [];
+            monthsToEvaluate.forEach(mIdx => {
+                if (mIdx > currentMonthIdx) return;
+
+                let lastDay = 0;
+                if (mIdx === currentMonthIdx) {
+                    lastDay = yesterdayDate;
+                } else {
+                    lastDay = new Date(year, mIdx + 1, 0).getDate();
+                }
+
+                for (let d = 1; d <= lastDay; d++) {
+                    const dd = String(d).padStart(2, '0');
+                    const mm = String(mIdx + 1).padStart(2, '0');
+                    expectedDates.push(`${dd}/${mm}/${year}`);
+                }
+            });
+
+            if (expectedDates.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="4" class="p-3 text-center opacity-80 text-xs">Belum ada tanggal wajib lapor untuk periode bulan ini</td></tr>';
+                countBadge.innerText = '0 Toko';
+                unsubmittedStoresList = [];
+                return;
+            }
+
+            const storeSubmittedDates = {};
+            MASTER_STORES.forEach(s => storeSubmittedDates[s] = new Set());
+
+            allData.forEach(item => {
+                const matchedStore = findMasterStore(extractStore(item));
+                if (matchedStore) {
+                    const txDateStr = extractDate(item);
+                    const parsedDate = parseCustomDate(txDateStr);
+                    if (parsedDate && parsedDate.getFullYear() === year) {
+                        const m = parsedDate.getMonth();
+                        if (monthsToEvaluate.includes(m)) {
+                            const dd = String(parsedDate.getDate()).padStart(2, '0');
+                            const mm = String(m + 1).padStart(2, '0');
+                            storeSubmittedDates[matchedStore].add(`${dd}/${mm}/${year}`);
                         }
-                    },
-                    scales: {
-                        x: { ticks: { color: textColor, font: { weight: 'bold' } } },
-                        y: { ticks: { color: textColor, font: { weight: 'bold' } } }
                     }
                 }
             });
 
-            if (chartInstances.avgPerDay) chartInstances.avgPerDay.destroy();
-            const ctxAvg = document.getElementById('chartAvgPerDay').getContext('2d');
-            
-            const avgData = chartTotalsData.map(v => parseFloat((v / completedDays).toFixed(1)));
+            unsubmittedStoresList = [];
+            MASTER_STORES.forEach(store => {
+                const submittedSet = storeSubmittedDates[store];
+                const missingDates = expectedDates.filter(d => !submittedSet.has(d));
 
-            chartInstances.avgPerDay = new Chart(ctxAvg, {
-                type: 'bar',
-                data: {
-                    labels: chartLabels,
-                    datasets: [{
-                        label: `Rata-rata Unit / Hari (${modeLabel})`,
-                        data: avgData,
-                        backgroundColor: chartColors,
-                        borderRadius: 6
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {
-                        legend: { display: false },
-                        datalabels: {
-                            anchor: 'center',
-                            align: 'center',
-                            color: '#ffffff',
-                            font: { weight: 'bold', size: 12 },
-                            formatter: v => v.toFixed(1)
-                        }
-                    },
-                    scales: {
-                        x: { ticks: { color: textColor, font: { weight: 'bold' } } },
-                        y: { ticks: { color: textColor, font: { weight: 'bold' } } }
-                    }
+                if (missingDates.length > 0) {
+                    unsubmittedStoresList.push({
+                        store,
+                        missingDates,
+                        missingCount: missingDates.length
+                    });
                 }
             });
+
+            unsubmittedStoresList.sort((a, b) => b.missingCount - a.missingCount);
+            countBadge.innerText = `${unsubmittedStoresList.length} Toko`;
+
+            if (unsubmittedStoresList.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="4" class="p-3 text-center text-emerald-700 font-bold text-xs">Seluruh 104 Store Disiplin Submit Lengkap! 🎉</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = unsubmittedStoresList.map((item, idx) => {
+                const datesJson = JSON.stringify(item.missingDates).replace(/"/g, '&quot;');
+                const safeStore = item.store.replace(/"/g, '&quot;');
+                return `<tr class="hover:bg-rose-500/10 transition">
+                    <td class="p-2 text-center font-mono opacity-80 font-bold">${idx + 1}</td>
+                    <td class="p-2 font-bold">${item.store}</td>
+                    <td class="p-2 text-center">
+                        <button type="button" onclick="showMissingDatesModal('${safeStore}', ${datesJson})" class="px-2 py-0.5 bg-rose-500/20 hover:bg-rose-500/30 text-rose-800 rounded text-[10px] font-bold border border-rose-500/40 transition flex items-center gap-1 mx-auto">
+                            <i data-lucide="calendar" class="w-3 h-3"></i> Lihat Tgl
+                        </button>
+                    </td>
+                    <td class="p-2 text-center font-extrabold text-rose-700">${item.missingCount}</td>
+                </tr>`;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        function copyUnsubmittedWaDraft() {
+            if (unsubmittedStoresList.length === 0) {
+                alert("Tidak ada toko yang terdeteksi belum submit pada periode ini!");
+                return;
+            }
+
+            const selectedMonth = document.getElementById('compliance-month-filter')?.value || getCurrentMonthStrings().currentMonth;
+            const monthNames = {
+                '01': 'Januari', '02': 'Februari', '03': 'Maret', '04': 'April',
+                '05': 'Mei', '06': 'Juni', '07': 'Juli', '08': 'Agustus',
+                '09': 'September', '10': 'Oktober', '11': 'November', '12': 'Desember',
+                'ALL': 'Semua Bulan (Sept - Nov 2026)'
+            };
+
+            let draft = `🚨 *REMINDER LAPORAN HARIAN LOB CHAMPION* 🚨\n`;
+            draft += `Periode: ${monthNames[selectedMonth] || selectedMonth} 2026\n\n`;
+            draft += `Berikut daftar toko yang belum melengkapi laporan transaksi harian:\n\n`;
+
+            unsubmittedStoresList.forEach((item, idx) => {
+                draft += `${idx + 1}. *${item.store}* (${item.missingCount} Hari)\n`;
+                draft += `   Tgl: ${item.missingDates.join(', ')}\n`;
+            });
+
+            draft += `\nMohon segera dilengkapi pengisian laporan hariannya ya. Terima kasih 🙏`;
+
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(draft).then(() => {
+                    alert("Draft WA daftar toko belum submit berhasil disalin ke Clipboard!");
+                }).catch(() => fallbackCopyText(draft));
+            } else {
+                fallbackCopyText(draft);
+            }
+        }
+
+        function fallbackCopyText(text) {
+            const textArea = document.createElement("textarea");
+            textArea.value = text;
+            document.body.appendChild(textArea);
+            textArea.select();
+            document.execCommand("copy");
+            document.body.removeChild(textArea);
+            alert("Draft WA daftar toko belum submit berhasil disalin ke Clipboard!");
+        }
+
+        async function exportComplianceLog(type) {
+            if (complianceLogExportData.length === 0) {
+                alert("Data log submit kosong untuk periode ini.");
+                return;
+            }
+
+            const selectedMonth = document.getElementById('compliance-month-filter')?.value || getCurrentMonthStrings().currentMonth;
+            const year = 2026;
+            let totalDays = 31;
+            if (selectedMonth !== 'ALL') {
+                const monthIdx = parseInt(selectedMonth, 10) - 1;
+                totalDays = new Date(year, monthIdx + 1, 0).getDate();
+            } else {
+                totalDays = 30;
+            }
+
+            const headers = ["No", "Toko", "Email", "LOB"];
+            for (let d = 1; d <= totalDays; d++) headers.push(String(d));
+            headers.push("Total Submit");
+
+            const fileName = `Log_Submit_Harian_${selectedMonth}`;
+
+            if (type === 'excel') {
+                await ensureXLSX();
+                const ws = XLSX.utils.aoa_to_sheet([headers, ...complianceLogExportData]);
+                const wb = XLSX.utils.book_new();
+                XLSX.utils.book_append_sheet(wb, ws, "Log Submit");
+                XLSX.writeFile(wb, `${fileName}.xlsx`);
+            } else if (type === 'csv') {
+                let csvContent = "data:text/csv;charset=utf-8," 
+                    + headers.join(",") + "\n" 
+                    + complianceLogExportData.map(r => r.map(c => `"${c}"`).join(",")).join("\n");
+                const encodedUri = encodeURI(csvContent);
+                const link = document.createElement("a");
+                link.setAttribute("href", encodedUri);
+                link.setAttribute("download", `${fileName}.csv`);
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            } else if (type === 'pdf') {
+                await ensureJsPDF();
+                const { jsPDF } = window.jspdf;
+                const doc = new jsPDF('landscape', 'pt', 'a3');
+                doc.text(`Log Submit Harian Champion - Periode ${selectedMonth}/2026`, 40, 30);
+                doc.autoTable({
+                    head: [headers],
+                    body: complianceLogExportData,
+                    startY: 45,
+                    styles: { fontSize: 7, cellPadding: 2 },
+                    headStyles: { fillColor: [2, 132, 199] }
+                });
+                doc.save(`${fileName}.pdf`);
+            }
         }
 
         function applyWoWFilters() {
@@ -4504,58 +4622,46 @@
             renderWoWStoreTable(rawCSVData);
         }
 
-        function renderWoWPerformance(allData) {
-            const storeInput = document.getElementById('filter-store');
-            const storeVal = storeInput ? storeInput.value.toLowerCase().trim() : 'all';
-            const lobVal = document.getElementById('filter-lob')?.value || 'ALL';
-            const shiftVal = document.getElementById('filter-shift')?.value || 'ALL';
-
-            const selectedMonthVal = document.getElementById('wow-month-filter')?.value || getCurrentMonthStrings().currentMonth;
-            const selectedMonthIdx = parseInt(selectedMonthVal, 10) - 1;
+        function getWeekRangesForMonth(selectedMonth) {
             const year = 2026;
+            const monthIdx = parseInt(selectedMonth, 10) - 1;
+            const totalDaysInMonth = new Date(year, monthIdx + 1, 0).getDate();
+            const today = new Date();
+            const isCurrentMonth = (today.getFullYear() === year && today.getMonth() === monthIdx);
 
-            const daysInMonth = new Date(year, selectedMonthIdx + 1, 0).getDate();
-            const now = new Date();
-            let effectiveMaxDay = daysInMonth;
-            if (year === now.getFullYear() && selectedMonthIdx === now.getMonth()) {
-                effectiveMaxDay = Math.max(1, now.getDate() - 1);
-            }
+            const targetEnd = isCurrentMonth ? today.getDate() : totalDaysInMonth;
+            const twEnd = Math.max(1, targetEnd);
+            const twStart = Math.max(1, twEnd - 6);
+            const lwEnd = twStart - 1;
+            const lwStart = Math.max(1, lwEnd - 6);
 
-            let twEndDay = effectiveMaxDay;
-            let twStartDay = Math.max(1, twEndDay - 6);
-            let lwEndDay = Math.max(0, twStartDay - 1);
-            let lwStartDay = Math.max(1, lwEndDay - 6);
+            return { year, monthIdx, twStart, twEnd, lwStart, lwEnd };
+        }
 
-            let twData = { mac: 0, iphone: 0, ipad: 0, watch: 0, airpods: 0 };
+        function renderWoWPerformance(allData) {
+            const selectedMonth = document.getElementById('wow-month-filter')?.value || getCurrentMonthStrings().currentMonth;
+            const { year, monthIdx, twStart, twEnd, lwStart, lwEnd } = getWeekRangesForMonth(selectedMonth);
+
             let lwData = { mac: 0, iphone: 0, ipad: 0, watch: 0, airpods: 0 };
+            let twData = { mac: 0, iphone: 0, ipad: 0, watch: 0, airpods: 0 };
 
-            const wowSourceData = allData.filter(item => {
-                const rowStore = extractStore(item).toLowerCase();
-                const rowLOB = extractLOB(item);
-                const rowShift = extractShift(item);
-                const matchStore = (storeVal === 'all' || storeVal === '' || rowStore.includes(storeVal) || storeVal.includes(rowStore));
-                const matchLOB = (lobVal === 'ALL' || rowLOB === lobVal);
-                const matchShift = (shiftVal === 'ALL' || rowShift === shiftVal);
-                return matchStore && matchLOB && matchShift;
-            });
-
-            getStoreQuantityRecords(wowSourceData).forEach(({ item, qty }) => {
+            getStoreQuantityRecords(allData).forEach(({ item, qty }) => {
                 const rowLOB = extractLOB(item);
                 const rowDateStr = extractDate(item);
 
                 if (rowDateStr) {
                     const parsedDate = parseCustomDate(rowDateStr);
-                    if (parsedDate && parsedDate.getFullYear() === year && parsedDate.getMonth() === selectedMonthIdx) {
-                        const dayNum = parsedDate.getDate();
+                    if (parsedDate && parsedDate.getFullYear() === year && parsedDate.getMonth() === monthIdx) {
+                        const d = parsedDate.getDate();
                         const lob = rowLOB.toLowerCase();
 
-                        if (dayNum >= twStartDay && dayNum <= twEndDay) {
+                        if (d >= twStart && d <= twEnd) {
                             if (lob.includes('mac')) twData.mac += qty;
                             else if (lob.includes('iphone')) twData.iphone += qty;
                             else if (lob.includes('ipad')) twData.ipad += qty;
                             else if (lob.includes('watch')) twData.watch += qty;
                             else if (lob.includes('airpods') || lob.includes('airpod')) twData.airpods += qty;
-                        } else if (lwEndDay >= 1 && dayNum >= lwStartDay && dayNum <= lwEndDay) {
+                        } else if (lwEnd >= 1 && d >= lwStart && d <= lwEnd) {
                             if (lob.includes('mac')) lwData.mac += qty;
                             else if (lob.includes('iphone')) lwData.iphone += qty;
                             else if (lob.includes('ipad')) lwData.ipad += qty;
@@ -4567,13 +4673,13 @@
             });
 
             const lobs = ['mac', 'ipad', 'watch', 'airpods'];
-            let totalTW = 0, totalLW = 0;
+            let totalLW = 0, totalTW = 0;
 
             lobs.forEach(lob => {
-                const twVal = twData[lob];
                 const lwVal = lwData[lob];
-                totalTW += twVal;
+                const twVal = twData[lob];
                 totalLW += lwVal;
+                totalTW += twVal;
 
                 let pctChange = 0;
                 if (lwVal > 0) {
@@ -4613,7 +4719,7 @@
                         labels: ['Mac', 'iPad', 'Watch', 'AirPods'],
                         datasets: [
                             {
-                                label: `Last Week (Tgl ${lwStartDay}-${lwEndDay})`,
+                                label: lwEnd >= 1 ? `Last Week (${lwStart}-${lwEnd})` : 'Last Week (N/A)',
                                 data: [lwData.mac, lwData.ipad, lwData.watch, lwData.airpods],
                                 backgroundColor: RAINBOW_PASTEL_COLORS,
                                 borderColor: RAINBOW_BAR_COLORS,
@@ -4621,7 +4727,7 @@
                                 borderRadius: 6
                             },
                             {
-                                label: `This Week (Tgl ${twStartDay}-${twEndDay})`,
+                                label: `This Week (${twStart}-${twEnd})`,
                                 data: [twData.mac, twData.ipad, twData.watch, twData.airpods],
                                 backgroundColor: RAINBOW_BAR_COLORS,
                                 borderRadius: 6
@@ -4654,21 +4760,8 @@
             const tbody = document.getElementById('wow-store-table-body');
             if (!tbody) return;
 
-            const selectedMonthVal = document.getElementById('wow-month-filter')?.value || getCurrentMonthStrings().currentMonth;
-            const selectedMonthIdx = parseInt(selectedMonthVal, 10) - 1;
-            const year = 2026;
-
-            const daysInMonth = new Date(year, selectedMonthIdx + 1, 0).getDate();
-            const now = new Date();
-            let effectiveMaxDay = daysInMonth;
-            if (year === now.getFullYear() && selectedMonthIdx === now.getMonth()) {
-                effectiveMaxDay = Math.max(1, now.getDate() - 1);
-            }
-
-            let twEndDay = effectiveMaxDay;
-            let twStartDay = Math.max(1, twEndDay - 6);
-            let lwEndDay = Math.max(0, twStartDay - 1);
-            let lwStartDay = Math.max(1, lwEndDay - 6);
+            const selectedMonth = document.getElementById('wow-month-filter')?.value || getCurrentMonthStrings().currentMonth;
+            const { year, monthIdx, twStart, twEnd, lwStart, lwEnd } = getWeekRangesForMonth(selectedMonth);
 
             const storeMap = {};
             MASTER_STORES.forEach(s => {
@@ -4685,13 +4778,13 @@
                 const matchedStore = findMasterStore(extractStore(item));
                 if (matchedStore) {
                     const parsedDate = parseCustomDate(extractDate(item));
-                    if (parsedDate && parsedDate.getFullYear() === year && parsedDate.getMonth() === selectedMonthIdx) {
-                        const dayNum = parsedDate.getDate();
+                    if (parsedDate && parsedDate.getFullYear() === year && parsedDate.getMonth() === monthIdx) {
+                        const d = parsedDate.getDate();
                         const lob = extractLOB(item).toLowerCase();
                         
                         let weekKey = null;
-                        if (dayNum >= twStartDay && dayNum <= twEndDay) weekKey = 'tw';
-                        else if (lwEndDay >= 1 && dayNum >= lwStartDay && dayNum <= lwEndDay) weekKey = 'lw';
+                        if (d >= twStart && d <= twEnd) weekKey = 'tw';
+                        else if (lwEnd >= 1 && d >= lwStart && d <= lwEnd) weekKey = 'lw';
 
                         if (weekKey) {
                             if (lob.includes('mac')) storeMap[matchedStore].mac[weekKey] += qty;
@@ -4736,182 +4829,15 @@
             if (badge) badge.innerText = `Total ${MASTER_STORES.length} Store`;
         }
 
-        function renderComplianceFilters() {
-            renderUnsubmittedStoresTable(rawCSVData);
-            renderComplianceLogTable(rawCSVData);
-            renderMonthlyLateChart(rawCSVData);
-        }
-
-        function renderUnsubmittedStoresTable(allData) {
-            const tbody = document.getElementById('unsubmitted-stores-body');
-            if (!tbody) return;
-
-            const selectedMonth = document.getElementById('compliance-month-filter')?.value || getCurrentMonthStrings().currentMonth;
-            const statusFilter = document.getElementById('compliance-status-filter')?.value || 'ALL';
-
-            const year = 2026;
-            const today = new Date();
-            const todayMonthStr = String(today.getMonth() + 1).padStart(2, '0');
-            const todayDateNum = today.getDate();
-
-            const monthNames = {
-                '01': 'Jan', '02': 'Feb', '03': 'Mar', '04': 'Apr',
-                '05': 'Mei', '06': 'Jun', '07': 'Jul', '08': 'Agu',
-                '09': 'Sep', '10': 'Okt', '11': 'Nov', '12': 'Des'
-            };
-
-            let targetMonths = [];
-            if (selectedMonth === 'ALL') {
-                targetMonths = ['09', '10', '11', '12'];
-            } else {
-                targetMonths = [selectedMonth];
-            }
-
-            const submittedByStore = {};
-            const lateByStore = {};
-            MASTER_STORES.forEach(s => {
-                submittedByStore[s] = new Set();
-                lateByStore[s] = new Set();
-            });
-
-            allData.forEach(item => {
-                const matchedStore = findMasterStore(extractStore(item));
-                const txDateStr = extractDate(item);
-                const tsStr = extractTimestamp(item);
-                const parsedTx = parseCustomDate(txDateStr);
-
-                if (matchedStore && parsedTx && parsedTx.getFullYear() === year) {
-                    const mStr = String(parsedTx.getMonth() + 1).padStart(2, '0');
-                    const dNum = parsedTx.getDate();
-                    const dateKey = `${mStr}-${String(dNum).padStart(2, '0')}`;
-                    submittedByStore[matchedStore].add(dateKey);
-
-                    if (tsStr) {
-                        const parsedTs = parseCustomDate(tsStr);
-                        if (parsedTs) {
-                            const cutoff = new Date(parsedTx.getFullYear(), parsedTx.getMonth(), parsedTx.getDate() + 1, 12, 0, 0);
-                            if (parsedTs > cutoff) {
-                                lateByStore[matchedStore].add(dateKey);
-                            }
-                        }
-                    }
-                }
-            });
-
-            unsubmittedStoresList = [];
-            let index = 1;
-            const rowsHtml = [];
-
-            MASTER_STORES.forEach(store => {
-                const missingDatesForStore = [];
-
-                targetMonths.forEach(mStr => {
-                    const monthIdx = parseInt(mStr, 10) - 1;
-                    const daysInMonth = new Date(year, monthIdx + 1, 0).getDate();
-                    let maxDayToCheck = daysInMonth;
-
-                    if (mStr === todayMonthStr && year === today.getFullYear()) {
-                        maxDayToCheck = todayDateNum - 1;
-                    }
-
-                    for (let d = 1; d <= maxDayToCheck; d++) {
-                        const dateKey = `${mStr}-${String(d).padStart(2, '0')}`;
-                        if (!submittedByStore[store].has(dateKey)) {
-                            missingDatesForStore.push(`${String(d).padStart(2, '0')} ${monthNames[mStr]}`);
-                        }
-                    }
-                });
-
-                const hasMissing = missingDatesForStore.length > 0;
-                const hasLate = lateByStore[store].size > 0;
-
-                if (statusFilter === 'unsubmitted' && !hasMissing) return;
-                if (statusFilter === 'late' && !hasLate) return;
-
-                if (hasMissing) {
-                    unsubmittedStoresList.push({
-                        store,
-                        missingCount: missingDatesForStore.length,
-                        missingDates: missingDatesForStore
-                    });
-
-                    rowsHtml.push(`<tr class="hover:bg-white/50 transition">
-                        <td class="p-2 text-center font-mono opacity-80 font-bold">${index++}</td>
-                        <td class="p-2 font-bold">${store}</td>
-                        <td class="p-2 text-center">
-                            <button onclick="openMissingDatesModal('${store.replace(/'/g, "\\'")}')" class="px-2.5 py-1 bg-rose-500/15 hover:bg-rose-500/25 text-rose-700 border border-rose-500/30 rounded text-[11px] font-bold transition">
-                                Lihat
-                            </button>
-                        </td>
-                        <td class="p-2 text-center font-mono font-bold text-rose-700">${missingDatesForStore.length} Hari</td>
-                    </tr>`);
-                }
-            });
-
-            const countBadge = document.getElementById('unsubmitted-stores-count');
-            if (countBadge) countBadge.innerText = `${unsubmittedStoresList.length} Toko`;
-
-            if (rowsHtml.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="4" class="p-4 text-center text-emerald-700 font-bold">Semua toko telah melakukan submit laporan secara disiplin! 🎉</td></tr>';
-            } else {
-                tbody.innerHTML = rowsHtml.join('');
-            }
-        }
-
-        function openMissingDatesModal(storeName) {
-            const found = unsubmittedStoresList.find(s => s.store === storeName);
-            const modal = document.getElementById('missing-dates-modal');
-            const title = document.getElementById('missing-modal-store-title');
-            const content = document.getElementById('missing-dates-modal-content');
-
-            if (!found || !modal || !title || !content) return;
-
-            title.innerText = found.store;
-            content.innerHTML = `
-                <p class="opacity-80 mb-2">Total tanggal belum melakukan submit: <b class="text-rose-700">${found.missingCount} Hari</b></p>
-                <div class="grid grid-cols-3 gap-2">
-                    ${found.missingDates.map(d => `<div class="p-2 rounded bg-rose-500/10 border border-rose-500/30 text-center font-mono font-bold text-rose-800">${d}</div>`).join('')}
-                </div>
-            `;
-            modal.classList.remove('hidden');
-        }
-
-        function closeMissingDatesModal() {
-            const modal = document.getElementById('missing-dates-modal');
-            if (modal) modal.classList.add('hidden');
-        }
-
-        function copyUnsubmittedWaDraft() {
-            if (unsubmittedStoresList.length === 0) {
-                alert("Tidak ada toko yang belum submit pada bulan ini!");
-                return;
-            }
-            const monthSelect = document.getElementById('compliance-month-filter');
-            const monthLabel = monthSelect ? monthSelect.options[monthSelect.selectedIndex].text : 'Aktif';
-
-            let text = `*REMINDER BELUM SUBMIT LAPORAN HARIAN LOB CHAMPION*\n`;
-            text += `*Periode Evaluasi:* ${monthLabel}\n\n`;
-            unsubmittedStoresList.forEach((item, i) => {
-                text += `${i + 1}. *${item.store}* (${item.missingCount} Hari: ${item.missingDates.join(', ')})\n`;
-            });
-            text += `\nMohon segera melengkapi laporan harian. Terima kasih 🙏`;
-
-            navigator.clipboard.writeText(text).then(() => {
-                alert("Draft WhatsApp Berhasil Disalin ke Clipboard!");
-            }).catch(err => {
-                console.error("Gagal menyalin text: ", err);
-                alert("Gagal menyalin teks.");
-            });
-        }
-
         function renderAllSalesLobTable() {
             const tbody = document.getElementById('all-sales-lob-body');
             if (!tbody) return;
 
             const searchInput = document.getElementById('sales-lob-search');
-            const lobFilter = document.getElementById('sales-lob-main-filter')?.value || 'ALL';
-            const monthFilter = document.getElementById('sales-lob-month-filter')?.value || 'ALL';
             const searchVal = searchInput ? searchInput.value.toLowerCase().trim() : '';
+            const selectedMonth = document.getElementById('sales-lob-month-filter')?.value || getCurrentMonthStrings().currentMonth;
+            const selectedLob = document.getElementById('sales-lob-main-filter')?.value || 'ALL';
+            const year = 2026;
 
             const directoryMap = {};
 
@@ -4919,61 +4845,129 @@
                 const txDateStr = extractDate(item);
                 const parsedDate = parseCustomDate(txDateStr);
 
-                if (monthFilter !== 'ALL') {
-                    if (!parsedDate || parsedDate.getFullYear() !== 2026) return;
-                    const rowMonthStr = String(parsedDate.getMonth() + 1).padStart(2, '0');
-                    if (rowMonthStr !== monthFilter) return;
-                }
+                if (parsedDate && parsedDate.getFullYear() === year) {
+                    const mStr = String(parsedDate.getMonth() + 1).padStart(2, '0');
+                    if (selectedMonth === 'ALL' || mStr === selectedMonth) {
+                        const store = extractStore(item);
+                        const email = extractEmail(item);
+                        const lob = extractLOB(item);
 
-                const store = extractStore(item);
-                const email = extractEmail(item);
-                const lob = extractLOB(item);
-
-                if (store && store !== '-' && email && email !== '-') {
-                    const key = `${store.toLowerCase()}___${email.toLowerCase()}`;
-                    if (!directoryMap[key]) {
-                        directoryMap[key] = {
-                            store: store,
-                            email: email,
-                            lobs: new Set()
-                        };
+                        if (store && store !== '-' && email && email !== '-') {
+                            const key = `${store.toLowerCase()}___${email.toLowerCase()}`;
+                            if (!directoryMap[key]) {
+                                directoryMap[key] = {
+                                    store: store,
+                                    email: email,
+                                    lobs: new Set()
+                                };
+                            }
+                            if (lob && lob !== '-' && !lob.toLowerCase().includes('iphone')) directoryMap[key].lobs.add(lob);
+                        }
                     }
-                    if (lob && lob !== '-' && !lob.toLowerCase().includes('iphone')) directoryMap[key].lobs.add(lob);
                 }
             });
 
-            let list = Object.values(directoryMap).map(entry => ({
-                store: entry.store,
-                email: entry.email,
-                lobString: Array.from(entry.lobs).sort().join(', ')
-            })).sort((a, b) => a.store.localeCompare(b.store));
+            allSalesLobList = Object.values(directoryMap)
+                .map(entry => ({
+                    store: entry.store,
+                    email: entry.email,
+                    lobs: Array.from(entry.lobs).join(', ') || '-'
+                }))
+                .filter(entry => entry.lobs !== '-')
+                .sort((a, b) => a.store.localeCompare(b.store));
+
+            let displayList = allSalesLobList;
 
             if (searchVal) {
-                list = list.filter(r => r.store.toLowerCase().includes(searchVal) || r.email.toLowerCase().includes(searchVal));
+                displayList = displayList.filter(e =>
+                    e.store.toLowerCase().includes(searchVal) ||
+                    e.email.toLowerCase().includes(searchVal)
+                );
             }
 
-            if (lobFilter !== 'ALL') {
-                list = list.filter(r => r.lobString.toLowerCase().includes(lobFilter));
+            if (selectedLob !== 'ALL') {
+                displayList = displayList.filter(e => e.lobs.toLowerCase().includes(selectedLob));
             }
 
-            allSalesLobList = list;
-
-            if (list.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="4" class="p-4 text-center opacity-80">Tidak ada data direktori Sales LOB sesuai kriteria filter.</td></tr>';
+            if (displayList.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="4" class="p-4 text-center opacity-80 text-xs">Tidak ada data Sales LOB yang sesuai kriteria</td></tr>';
                 return;
             }
 
-            tbody.innerHTML = list.map((row, idx) => `<tr class="hover:bg-white/50 transition">
+            tbody.innerHTML = displayList.map((entry, idx) => `<tr class="hover:bg-white/50 transition">
                 <td class="p-2.5 text-center font-mono opacity-80 font-bold">${idx + 1}</td>
-                <td class="p-2.5 font-bold">${row.store}</td>
-                <td class="p-2.5 font-mono opacity-90">${row.email}</td>
-                <td class="p-2.5 font-semibold text-indigo-900">${row.lobString || '-'}</td>
+                <td class="p-2.5 font-bold">${entry.store}</td>
+                <td class="p-2.5 font-mono opacity-90">${entry.email}</td>
+                <td class="p-2.5 font-semibold text-indigo-900">${entry.lobs}</td>
             </tr>`).join('');
         }
 
+        async function exportSalesLob(type) {
+            if (allSalesLobList.length === 0) {
+                alert("Tidak ada data untuk diexport.");
+                return;
+            }
+
+            const selectedMonth = document.getElementById('sales-lob-month-filter')?.value || getCurrentMonthStrings().currentMonth;
+            const fileName = `Direktori_Sales_LOB_${selectedMonth}`;
+            const headers = ["No", "Toko", "Email", "LOB Apa"];
+            const rows = allSalesLobList.map((e, i) => [i + 1, e.store, e.email, e.lobs]);
+
+            if (type === 'excel') {
+                await ensureXLSX();
+                const ws = XLSX.utils.aoa_to_sheet([headers, ...rows]);
+                const wb = XLSX.utils.book_new();
+                XLSX.utils.book_append_sheet(wb, ws, "Direktori Sales LOB");
+                XLSX.writeFile(wb, `${fileName}.xlsx`);
+            } else if (type === 'csv') {
+                let csvContent = "data:text/csv;charset=utf-8," 
+                    + headers.join(",") + "\n" 
+                    + rows.map(r => r.map(c => `"${c}"`).join(",")).join("\n");
+                const encodedUri = encodeURI(csvContent);
+                const link = document.createElement("a");
+                link.setAttribute("href", encodedUri);
+                link.setAttribute("download", `${fileName}.csv`);
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            } else if (type === 'pdf') {
+                await ensureJsPDF();
+                const { jsPDF } = window.jspdf;
+                const doc = new jsPDF('portrait', 'pt', 'a4');
+                doc.text(`Direktori All Sales LOB Champion (${selectedMonth}/2026)`, 40, 30);
+                doc.autoTable({
+                    head: [headers],
+                    body: rows,
+                    startY: 45,
+                    styles: { fontSize: 8, cellPadding: 3 },
+                    headStyles: { fillColor: [2, 132, 199] }
+                });
+                doc.save(`${fileName}.pdf`);
+            }
+        }
+
         let currentTrendLob = 'all';
-        let trendExportDataList = [];
-        let trendExportHeadersList = [];
+        let trendExportRows = [];
+
+        function getActiveTrendMonths() {
+            const selectedMonth = document.getElementById('trend-month-filter')?.value || getCurrentMonthStrings().currentMonth;
+            const allMonths = [
+                { val: '01', idx: 0, label: 'Jan' },
+                { val: '02', idx: 1, label: 'Feb' },
+                { val: '03', idx: 2, label: 'Mar' },
+                { val: '04', idx: 3, label: 'Apr' },
+                { val: '05', idx: 4, label: 'Mei' },
+                { val: '06', idx: 5, label: 'Jun' },
+                { val: '07', idx: 6, label: 'Jul' },
+                { val: '08', idx: 7, label: 'Agu' },
+                { val: '09', idx: 8, label: 'Sep' },
+                { val: '10', idx: 9, label: 'Okt' },
+                { val: '11', idx: 10, label: 'Nov' },
+                { val: '12', idx: 11, label: 'Des' }
+            ];
+            if (selectedMonth === 'ALL') return allMonths;
+            return allMonths.filter(m => m.val === selectedMonth);
+        }
 
         function switchTrendLob(lob) {
             currentTrendLob = lob;
@@ -4996,211 +4990,314 @@
             const tbody = document.getElementById('trend-table-body');
             if (!thead || !tbody) return;
 
-            const monthFilter = document.getElementById('trend-month-filter')?.value || 'ALL';
+            const activeMonths = getActiveTrendMonths();
+            const isSingleMonth = activeMonths.length === 1;
             const qtyMode = document.getElementById('trend-qty-mode')?.value || 'both';
-            const allMonths = [
-                { val: '01', name: 'Jan' },
-                { val: '02', name: 'Feb' },
-                { val: '03', name: 'Mar' },
-                { val: '04', name: 'Apr' },
-                { val: '05', name: 'Mei' },
-                { val: '06', name: 'Jun' },
-                { val: '07', name: 'Jul' },
-                { val: '08', name: 'Agu' },
-                { val: '09', name: 'Sep' },
-                { val: '10', name: 'Okt' },
-                { val: '11', name: 'Nov' },
-                { val: '12', name: 'Des' }
-            ];
 
-            const activeMonths = monthFilter === 'ALL'
-                ? allMonths
-                : allMonths.filter(m => m.val === monthFilter);
+            const headMonthCols = activeMonths.map(m => `<th class="p-2 text-center sticky-header-bg">${m.label}</th>`).join('');
+            const totalHeaderCol = isSingleMonth
+                ? `<th class="p-2 text-center sticky-header-bg">Total (${activeMonths[0].label})</th>`
+                : `<th class="p-2 text-center sticky-header-bg">Total</th>`;
 
-            const modeLabelMap = {
-                both: 'Total (P | S)',
-                personal: 'Total Pribadi',
-                store: 'Total Store'
-            };
-
-            const headHtml = `<tr>
-                <th class="p-2.5 text-center w-12 sticky-header-bg">No</th>
-                <th class="p-2.5 sticky-header-bg">Store</th>
-                <th class="p-2.5 sticky-header-bg">Nama</th>
-                <th class="p-2.5 sticky-header-bg">LOB</th>
-                ${activeMonths.map(m => `<th class="p-2.5 text-center sticky-header-bg">${m.name}</th>`).join('')}
-                <th class="p-2.5 text-center sticky-header-bg">${modeLabelMap[qtyMode] || 'Total'}</th>
+            thead.innerHTML = `<tr>
+                <th class="p-2 text-center w-10 sticky-header-bg">No</th>
+                <th class="p-2 sticky-header-bg">Store</th>
+                <th class="p-2 sticky-header-bg">Nama Sales</th>
+                <th class="p-2 sticky-header-bg">LOB</th>
+                ${headMonthCols}
+                ${totalHeaderCol}
             </tr>`;
-            thead.innerHTML = headHtml;
 
-            trendExportHeadersList = ['No', 'Store', 'Nama', 'LOB', ...activeMonths.map(m => m.name), modeLabelMap[qtyMode] || 'Total'];
-
-            const map = {};
-            const storeDateLobSeen = new Set();
+            const salesTrendMap = {};
+            const storeMonthMaxMap = {};
 
             rawCSVData.forEach(item => {
                 const store = extractStore(item);
                 const name = extractName(item);
-                const rawLob = extractLOB(item);
-                const lobLower = rawLob.toLowerCase();
+                const lob = extractLOB(item);
+                const personalQty = extractQuantity(item);
+                const parsedDate = parseCustomDate(extractDate(item));
 
-                if (lobLower.includes('iphone')) return;
+                if (!store || store === '-' || !name || name === '-') return;
+                if (lob.toLowerCase().includes('iphone')) return;
 
                 if (currentTrendLob !== 'all') {
-                    if (!lobLower.includes(currentTrendLob)) return;
+                    const lobLower = lob.toLowerCase();
+                    if (currentTrendLob === 'mac' && !lobLower.includes('mac')) return;
+                    if (currentTrendLob === 'ipad' && !lobLower.includes('ipad')) return;
+                    if (currentTrendLob === 'watch' && !lobLower.includes('watch')) return;
+                    if (currentTrendLob === 'airpods' && !(lobLower.includes('airpods') || lobLower.includes('airpod'))) return;
                 }
 
-                const txDateStr = extractDate(item);
-                const parsedDate = parseCustomDate(txDateStr);
-                const personalQty = extractQuantity(item);
-                let storeQty = 0;
+                const key = `${store.toLowerCase()}___${name.toLowerCase()}___${lob.toLowerCase()}`;
+                if (!salesTrendMap[key]) {
+                    salesTrendMap[key] = {
+                        store,
+                        name,
+                        lob,
+                        personalMonths: Array(12).fill(0)
+                    };
+                }
 
                 if (parsedDate && parsedDate.getFullYear() === 2026) {
-                    const isStoreQtyPeriod = parsedDate.getMonth() >= 10;
-                    const candidateStoreQty = isStoreQtyPeriod ? extractStoreQuantity(item) : personalQty;
-                    const dateKey = `${parsedDate.getFullYear()}-${String(parsedDate.getMonth() + 1).padStart(2, '0')}-${String(parsedDate.getDate()).padStart(2, '0')}`;
-                    const dedupKey = `${store.toLowerCase().trim()}___${dateKey}___${lobLower.trim()}`;
-
-                    if (!storeDateLobSeen.has(dedupKey)) {
-                        storeDateLobSeen.add(dedupKey);
-                        storeQty = candidateStoreQty;
-                    }
-                }
-
-                if (store && store !== '-' && name && name !== '-') {
-                    const key = `${store.toLowerCase()}___${name.toLowerCase()}___${lobLower}`;
-                    if (!map[key]) {
-                        map[key] = {
-                            store: store,
-                            name: name,
-                            lob: rawLob,
-                            monthsPersonal: {},
-                            monthsStore: {},
-                            totalPersonal: 0,
-                            totalStore: 0
-                        };
-                    }
-
-                    if (parsedDate && parsedDate.getFullYear() === 2026) {
-                        const mStr = String(parsedDate.getMonth() + 1).padStart(2, '0');
-                        if (monthFilter === 'ALL' || mStr === monthFilter) {
-                            map[key].monthsPersonal[mStr] = (map[key].monthsPersonal[mStr] || 0) + personalQty;
-                            map[key].monthsStore[mStr] = (map[key].monthsStore[mStr] || 0) + storeQty;
-                            map[key].totalPersonal += personalQty;
-                            map[key].totalStore += storeQty;
-                        }
+                    const m = parsedDate.getMonth();
+                    if (m >= 0 && m < 12) {
+                        salesTrendMap[key].personalMonths[m] += personalQty;
                     }
                 }
             });
 
-            const list = Object.values(map).sort((a, b) => {
-                if (qtyMode === 'store') return b.totalStore - a.totalStore;
-                if (qtyMode === 'personal') return b.totalPersonal - a.totalPersonal;
-                return (b.totalStore - a.totalStore) || (b.totalPersonal - a.totalPersonal);
-            });
-            trendExportDataList = [];
+            getStoreQuantityRecords(rawCSVData).forEach(({ item, qty }) => {
+                const store = extractStore(item);
+                const lob = extractLOB(item);
+                const parsedDate = parseCustomDate(extractDate(item));
 
-            if (list.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="${5 + activeMonths.length}" class="p-4 text-center opacity-80">Tidak ada data trend bulanan untuk kriteria filter ini.</td></tr>`;
+                if (!store || store === '-') return;
+                if (lob.toLowerCase().includes('iphone')) return;
+
+                const sKey = `${store.toLowerCase()}___${lob.toLowerCase()}`;
+                if (!storeMonthMaxMap[sKey]) {
+                    storeMonthMaxMap[sKey] = Array(12).fill(0);
+                }
+
+                if (parsedDate && parsedDate.getFullYear() === 2026) {
+                    const m = parsedDate.getMonth();
+                    if (m >= 0 && m < 12) {
+                        storeMonthMaxMap[sKey][m] += qty;
+                    }
+                }
+            });
+
+            const rows = Object.values(salesTrendMap).map(row => {
+                const sKey = `${row.store.toLowerCase()}___${row.lob.toLowerCase()}`;
+                const storeMonths = storeMonthMaxMap[sKey] || Array(12).fill(0);
+                return {
+                    ...row,
+                    storeMonths
+                };
+            }).sort((a, b) => a.store.localeCompare(b.store));
+
+            trendExportRows = [];
+            const colSpanTotal = 5 + activeMonths.length;
+
+            if (rows.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="${colSpanTotal}" class="p-4 text-center opacity-80 text-xs">Tidak ada data untuk filter LOB ini</td></tr>`;
                 return;
             }
 
-            tbody.innerHTML = list.map((row, idx) => {
-                const exportRow = [idx + 1, row.store, row.name, row.lob];
-                const monthCells = activeMonths.map(m => {
-                    const pVal = row.monthsPersonal[m.val] || 0;
-                    const sVal = row.monthsStore[m.val] || 0;
+            const formatQtyCell = (pVal, sVal, isTotalCol = false) => {
+                if (qtyMode === 'personal') {
+                    return `<span class="font-mono font-bold text-indigo-900">${pVal}</span>`;
+                }
+                if (qtyMode === 'store') {
+                    return `<span class="font-mono font-bold text-emerald-700">${sVal}</span>`;
+                }
+                if (pVal === 0 && sVal === 0) {
+                    return `<span class="opacity-45 font-mono">0</span>`;
+                }
+                const badgeBg = isTotalCol ? 'bg-indigo-600/15 border-indigo-400/50' : 'bg-white/75 border-purple-200/80';
+                return `
+                    <div class="inline-flex flex-col items-center px-1.5 py-0.5 rounded border ${badgeBg} leading-tight">
+                        <span class="font-mono text-[10px] font-extrabold text-indigo-950" title="Qty Pribadi">P: ${pVal}</span>
+                        <span class="font-mono text-[9.5px] font-bold text-emerald-700" title="Qty Store">S: ${sVal}</span>
+                    </div>
+                `;
+            };
 
-                    if (qtyMode === 'personal') {
-                        exportRow.push(pVal);
-                        return `<td class="p-2.5 text-center font-mono ${pVal > 0 ? 'font-bold text-indigo-950' : 'opacity-50'}">${pVal}</td>`;
-                    }
-                    if (qtyMode === 'store') {
-                        exportRow.push(sVal);
-                        return `<td class="p-2.5 text-center font-mono ${sVal > 0 ? 'font-bold text-emerald-700' : 'opacity-50'}">${sVal}</td>`;
-                    }
-                    exportRow.push(`${pVal} | ${sVal}`);
-                    const hasVal = pVal > 0 || sVal > 0;
-                    return `<td class="p-2.5 text-center font-mono text-[11px] ${hasVal ? 'font-bold' : 'opacity-45'}"><span class="text-indigo-950">${pVal}</span><span class="opacity-40 mx-0.5">|</span><span class="text-emerald-700">${sVal}</span></td>`;
+            const formatExportCell = (pVal, sVal) => {
+                if (qtyMode === 'personal') return pVal;
+                if (qtyMode === 'store') return sVal;
+                return `P:${pVal} | S:${sVal}`;
+            };
+
+            const html = rows.map((row, idx) => {
+                const totalPersonal = activeMonths.reduce((a, m) => a + row.personalMonths[m.idx], 0);
+                const totalStore = activeMonths.reduce((a, m) => a + row.storeMonths[m.idx], 0);
+
+                const exportMonthVals = activeMonths.map(m => formatExportCell(row.personalMonths[m.idx], row.storeMonths[m.idx]));
+                trendExportRows.push([
+                    idx + 1,
+                    row.store,
+                    row.name,
+                    row.lob,
+                    ...exportMonthVals,
+                    formatExportCell(totalPersonal, totalStore)
+                ]);
+
+                const monthTds = activeMonths.map(m => {
+                    const pVal = row.personalMonths[m.idx];
+                    const sVal = row.storeMonths[m.idx];
+                    return `<td class="p-2 text-center">${formatQtyCell(pVal, sVal, false)}</td>`;
                 }).join('');
 
-                let totalCellHtml = '';
-                if (qtyMode === 'personal') {
-                    exportRow.push(row.totalPersonal);
-                    totalCellHtml = `<td class="p-2.5 text-center font-mono font-bold text-indigo-950">${row.totalPersonal}</td>`;
-                } else if (qtyMode === 'store') {
-                    exportRow.push(row.totalStore);
-                    totalCellHtml = `<td class="p-2.5 text-center font-mono font-bold text-emerald-700">${row.totalStore}</td>`;
-                } else {
-                    exportRow.push(`${row.totalPersonal} | ${row.totalStore}`);
-                    totalCellHtml = `<td class="p-2.5 text-center font-mono font-bold"><span class="text-indigo-950">${row.totalPersonal}</span><span class="opacity-40 mx-0.5">|</span><span class="text-emerald-700">${row.totalStore}</span></td>`;
-                }
-
-                trendExportDataList.push(exportRow);
-
                 return `<tr class="hover:bg-white/50 transition">
-                    <td class="p-2.5 text-center font-mono opacity-80 font-bold">${idx + 1}</td>
-                    <td class="p-2.5 font-bold">${row.store}</td>
-                    <td class="p-2.5">${row.name}</td>
-                    <td class="p-2.5 font-semibold text-indigo-900">${row.lob}</td>
-                    ${monthCells}
-                    ${totalCellHtml}
+                    <td class="p-2 text-center font-mono opacity-80 font-bold">${idx + 1}</td>
+                    <td class="p-2 font-bold">${row.store}</td>
+                    <td class="p-2 font-semibold">${row.name}</td>
+                    <td class="p-2 font-semibold text-indigo-900">${row.lob}</td>
+                    ${monthTds}
+                    <td class="p-2 text-center bg-white/55">${formatQtyCell(totalPersonal, totalStore, true)}</td>
                 </tr>`;
             }).join('');
+
+            tbody.innerHTML = html;
         }
 
-        function exportComplianceLog(format) {
-            if (!complianceLogExportData || complianceLogExportData.length === 0) { alert("Data kosong!"); return; }
-            const selectedMonth = document.getElementById('compliance-month-filter')?.value || getCurrentMonthStrings().currentMonth;
-            const year = 2026;
-            let totalDays = selectedMonth !== 'ALL' ? new Date(year, parseInt(selectedMonth, 10), 0).getDate() : 30;
-            const dayHeaders = Array.from({ length: totalDays }, (_, i) => String(i + 1));
-            const headers = ['No', 'Toko (Store)', 'Email Champion', 'LOB', ...dayHeaders, 'Total Submit'];
-            executeExport(format, headers, complianceLogExportData, `Log_Submit_Champion_${selectedMonth}`);
-        }
+        async function exportTrendData(type) {
+            if (trendExportRows.length === 0) {
+                alert("Data trend kosong untuk diexport.");
+                return;
+            }
 
-        function exportSalesLob(format) {
-            if (allSalesLobList.length === 0) { alert("Data kosong!"); return; }
-            const headers = ['No', 'Toko', 'Email', 'LOB Apa'];
-            const data = allSalesLobList.map((s, i) => [i + 1, s.store, s.email, s.lobString || '-']);
-            executeExport(format, headers, data, 'Direktori_All_Sales_LOB');
-        }
+            const activeMonths = getActiveTrendMonths();
+            const isSingleMonth = activeMonths.length === 1;
+            const monthHeaders = activeMonths.map(m => m.label);
+            const totalColHeader = isSingleMonth ? `Total (${activeMonths[0].label})` : "Total";
 
-        function exportTrendData(format) {
-            if (!trendExportDataList || trendExportDataList.length === 0) { alert("Data trend kosong!"); return; }
-            executeExport(format, trendExportHeadersList, trendExportDataList, `Trend_Bulanan_${currentTrendLob.toUpperCase()}`);
-        }
+            const headers = ["No", "Store", "Nama Sales", "LOB", ...monthHeaders, totalColHeader];
+            const selectedMonthVal = document.getElementById('trend-month-filter')?.value || getCurrentMonthStrings().currentMonth;
+            const qtyMode = document.getElementById('trend-qty-mode')?.value || 'both';
+            const fileName = `Trend_Bulanan_${currentTrendLob.toUpperCase()}_${selectedMonthVal}_${qtyMode.toUpperCase()}`;
 
-        async function executeExport(format, headers, data, filename) {
-            if (format === 'excel') {
+            if (type === 'excel') {
                 await ensureXLSX();
-                const ws = XLSX.utils.aoa_to_sheet([headers, ...data]);
+                const ws = XLSX.utils.aoa_to_sheet([headers, ...trendExportRows]);
                 const wb = XLSX.utils.book_new();
-                XLSX.utils.book_append_sheet(wb, ws, "Report");
-                XLSX.writeFile(wb, `${filename}.xlsx`);
-            } else if (format === 'csv') {
-                const csv = [headers, ...data].map(row => row.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
-                const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+                XLSX.utils.book_append_sheet(wb, ws, "Trend Bulanan");
+                XLSX.writeFile(wb, `${fileName}.xlsx`);
+            } else if (type === 'csv') {
+                let csvContent = "data:text/csv;charset=utf-8," 
+                    + headers.join(",") + "\n" 
+                    + trendExportRows.map(r => r.map(c => `"${c}"`).join(",")).join("\n");
+                const encodedUri = encodeURI(csvContent);
                 const link = document.createElement("a");
-                link.href = URL.createObjectURL(blob);
-                link.download = `${filename}.csv`;
+                link.setAttribute("href", encodedUri);
+                link.setAttribute("download", `${fileName}.csv`);
+                document.body.appendChild(link);
                 link.click();
-            } else if (format === 'pdf') {
+                document.body.removeChild(link);
+            } else if (type === 'pdf') {
                 await ensureJsPDF();
                 const { jsPDF } = window.jspdf;
-                const doc = new jsPDF('landscape');
-                doc.text(filename.replace(/_/g, ' '), 14, 15);
-                doc.autoTable({ head: [headers], body: data, startY: 20, theme: 'grid', styles: { fontSize: 7 } });
-                doc.save(`${filename}.pdf`);
+                const doc = new jsPDF('landscape', 'pt', 'a4');
+                doc.text(`Trend Performa Bulanan LOB (${currentTrendLob.toUpperCase()} - ${selectedMonthVal === 'ALL' ? 'Semua Bulan' : monthHeaders[0]} 2026)`, 40, 30);
+                doc.autoTable({
+                    head: [headers],
+                    body: trendExportRows,
+                    startY: 45,
+                    styles: { fontSize: 7, cellPadding: 2 },
+                    headStyles: { fillColor: [2, 132, 199] }
+                });
+                doc.save(`${fileName}.pdf`);
             }
         }
 
-        window.addEventListener('DOMContentLoaded', () => {
+        function renderCharts(data) {
+            const isDark = document.body.classList.contains('dark-mode');
+            const textColor = isDark ? '#f8fafc' : '#0c4a6e';
+            const gridColor = isDark ? 'rgba(255, 255, 255, 0.1)' : 'rgba(12, 74, 110, 0.12)';
+
+            const mode = getOverviewQtyMode();
+            const modeLabel = mode === 'personal' ? 'Qty Pribadi' : 'Qty Store';
+            const { storeTotals, personalTotals, completedDays } = getOverviewTotalsByLob(data);
+            const activeTotals = mode === 'personal' ? personalTotals : storeTotals;
+
+            const activeLobs = getActiveOverviewLobList();
+            const lobLabels = activeLobs.map(l => l.key);
+            const lobColors = activeLobs.map(l => l.chartColor);
+            const totalsArr = activeLobs.map(l => activeTotals[l.key]);
+
+            const chartLobTitle = document.getElementById('chart-lob-title');
+            const chartLobBadge = document.getElementById('chart-lob-badge');
+            const chartAvgTitle = document.getElementById('chart-avg-title');
+            const chartAvgBadge = document.getElementById('chart-avg-badge');
+            if (chartLobTitle) chartLobTitle.innerText = `Total Penjualan per Kategori LOB (${mode === 'personal' ? 'Pribadi' : 'Store'})`;
+            if (chartLobBadge) chartLobBadge.innerText = modeLabel;
+            if (chartAvgTitle) chartAvgTitle.innerText = `Average / Hari / LOB (${mode === 'personal' ? 'Pribadi' : 'Store'})`;
+            if (chartAvgBadge) chartAvgBadge.innerText = modeLabel;
+
+            if (chartInstances.lob) chartInstances.lob.destroy();
+            const ctxLOB = document.getElementById('chartLOB')?.getContext('2d');
+            if (ctxLOB) {
+                chartInstances.lob = new Chart(ctxLOB, {
+                    type: 'bar',
+                    data: {
+                        labels: lobLabels,
+                        datasets: [{
+                            label: `Unit Terjual (${modeLabel})`,
+                            data: totalsArr,
+                            backgroundColor: lobColors,
+                            borderRadius: 6
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: false },
+                            datalabels: {
+                                anchor: 'center',
+                                align: 'center',
+                                color: '#ffffff',
+                                font: { weight: 'bold', size: 11 },
+                                formatter: Math.round
+                            }
+                        },
+                        scales: {
+                            x: { ticks: { color: textColor, font: { weight: 'bold' } }, grid: { color: gridColor } },
+                            y: { ticks: { color: textColor, font: { weight: 'bold' } }, grid: { color: gridColor } }
+                        }
+                    }
+                });
+            }
+
+            const avgTotals = activeLobs.map(l => parseFloat((activeTotals[l.key] / completedDays).toFixed(1)));
+
+            if (chartInstances.avgPerDay) chartInstances.avgPerDay.destroy();
+            const ctxAvg = document.getElementById('chartAvgPerDay')?.getContext('2d');
+            if (ctxAvg) {
+                chartInstances.avgPerDay = new Chart(ctxAvg, {
+                    type: 'bar',
+                    data: {
+                        labels: lobLabels,
+                        datasets: [{
+                            label: `Average / Hari (${modeLabel})`,
+                            data: avgTotals,
+                            backgroundColor: lobColors,
+                            borderRadius: 6
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: false },
+                            datalabels: {
+                                anchor: 'center',
+                                align: 'center',
+                                color: '#ffffff',
+                                font: { weight: 'bold', size: 11 },
+                                formatter: (val) => val.toFixed(1)
+                            }
+                        },
+                        scales: {
+                            x: { ticks: { color: textColor, font: { weight: 'bold' } }, grid: { color: gridColor } },
+                            y: { ticks: { color: textColor, font: { weight: 'bold' } }, grid: { color: gridColor } }
+                        }
+                    }
+                });
+            }
+        }
+
+        window.addEventListener('resize', detectDeviceAndApplyMode);
+
+        window.onload = () => {
             startSplashLoop();
+            setSplashTarget(25, 'Menyiapkan filter bulan aktif...');
             setDefaultCurrentMonthFilters();
             detectDeviceAndApplyMode();
             refreshData();
-        });
+        };
     </script>
 </body>
 </html>
