@@ -1902,7 +1902,7 @@
         lucide.createIcons();
 
         const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbwv318f55COOSf80lx0SVvT8kFYGIhsdc8AS7OdSbLNAXglHf3WxaQA3K5sArGHeq2H/exec';
-        const MASTER_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbwv318f55COOSf80lx0SVvT8kFYGIhsdc8AS7OdSbLNAXglHf3WxaQA3K5sArGHeq2H/exec';
+        const MASTER_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbwv318f55COOSf80lx0SVvT8kFYGIhsdc8AS7OdSbLNAXglHf3WxaQA3K5sArGHeq2H/execc';
 
         const LOB_COLORS = {
             mac: '#f59e0b',
@@ -2597,15 +2597,26 @@
 
         function extractName(item) {
             if (!item) return '-';
-            const keys = Object.keys(item);
-            for (let k of keys) {
-                const cleanKey = k.trim().toLowerCase();
-                if ((cleanKey.includes('nama') || cleanKey.includes('champion') || cleanKey.includes('sa')) && !cleanKey.includes('toko') && !cleanKey.includes('store') && !cleanKey.includes('email')) {
-                    const val = item[k];
-                    if (val && String(val).trim() !== '') return String(val).trim();
+            const explicitKeys = [
+                'Nama Champion/ SA', 'Nama Champion / SA', 'Nama Champion',
+                'Nama SA', 'nama_champion', 'namaChampion', 'nama', 'name', 'champion'
+            ];
+            for (const key of explicitKeys) {
+                const value = item[key];
+                if (value !== undefined && value !== null && String(value).trim() !== '') {
+                    return String(value).replace(/[\u200B-\u200D\uFEFF]/g, '').trim();
                 }
             }
-            return item['Nama Champion/ SA'] || item['Nama Champion'] || item['Nama Champion / SA'] || item['Nama SA'] || item.nama_champion || item.nama || item.name || item.Nama || '-';
+            for (const k of Object.keys(item)) {
+                const cleanKey = k.trim().toLowerCase().replace(/\s+/g, ' ');
+                if ((cleanKey.includes('nama') || cleanKey.includes('champion')) &&
+                    !cleanKey.includes('toko') && !cleanKey.includes('store') &&
+                    !cleanKey.includes('email') && !cleanKey.includes('lob')) {
+                    const val = item[k];
+                    if (val !== undefined && val !== null && String(val).trim() !== '') return String(val).trim();
+                }
+            }
+            return '-';
         }
 
         function extractEmail(item) {
@@ -2753,15 +2764,23 @@
 
         function extractDate(item) {
             if (!item) return '';
-            const keys = Object.keys(item);
-            for (let k of keys) {
-                const cleanKey = k.trim().toLowerCase();
-                if (cleanKey === 'tanggal_transaksi' || cleanKey.includes('tanggal transaksi') || cleanKey.includes('tanggal') || cleanKey === 'transactiondate' || cleanKey === 'date' || cleanKey === 'trxdate') {
-                    const val = item[k];
-                    if (val !== undefined && val !== null && String(val).trim() !== '') return val;
+            const explicitKeys = [
+                'Tanggal Transaksi', 'tanggal_transaksi', 'tanggalTransaksi',
+                'Transaction Date', 'transaction_date', 'transactionDate',
+                'Tanggal', 'tanggal', 'date', 'Date', 'trxdate'
+            ];
+            for (const key of explicitKeys) {
+                const value = item[key];
+                if (value !== undefined && value !== null && String(value).trim() !== '') return value;
+            }
+            for (const k of Object.keys(item)) {
+                const cleanKey = k.trim().toLowerCase().replace(/\s+/g, ' ');
+                if (cleanKey.includes('tanggal transaksi') || cleanKey === 'tanggal' || cleanKey === 'transaction date') {
+                    const value = item[k];
+                    if (value !== undefined && value !== null && String(value).trim() !== '') return value;
                 }
             }
-            return item['Tanggal Transaksi'] || item['tanggal_transaksi'] || item['Transaction Date'] || item.transaction_date || item.Tanggal || item.date || '';
+            return '';
         }
 
         function extractTimestamp(item) {
@@ -3292,6 +3311,17 @@
            - Monitoring Shift: Bertugas, OFF, Tanpa Info Shift (Poin 5)
            - Evaluasi 3 Pilar: Performance, Productivity, Compliance
            ========================================================= */
+        // Normalisasi identitas agar perbedaan spasi/karakter tersembunyi dari Sheets
+        // tidak membuat histori submit yang valid terlewat.
+        function normalizeIdentityValue(value) {
+            return String(value ?? '')
+                .normalize('NFKC')
+                .replace(/[\u200B-\u200D\uFEFF]/g, '')
+                .replace(/\s+/g, ' ')
+                .trim()
+                .toLowerCase();
+        }
+
         function evaluateChampionMonthlyProfile(matchedProfile, selectedMonth) {
             const year = new Date().getFullYear();
             const monthIdx = parseInt(selectedMonth, 10) - 1;
@@ -3309,8 +3339,8 @@
                 evalEndDay = Math.max(0, todayDateNum - 1);
             }
 
-            const emailClean = String(matchedProfile.email || '').trim().toLowerCase();
-            const nameClean = String(matchedProfile.nama || '').trim().toLowerCase();
+            const emailClean = normalizeIdentityValue(matchedProfile.email);
+            const nameClean = normalizeIdentityValue(matchedProfile.nama);
             const rawStore = String(matchedProfile.store || '').trim();
             const masterStoreMatch = findMasterStore(rawStore);
             const storeClean = (masterStoreMatch || rawStore).toLowerCase();
@@ -3342,9 +3372,10 @@
                 const mStr = String(parsed.getMonth() + 1).padStart(2, '0');
                 if (mStr !== selectedMonth) return;
 
-                const rEmail = extractEmail(row);
-                const rName = extractName(row).toLowerCase();
-                const matchPerson = (emailClean && rEmail === emailClean) || (nameClean && rName === nameClean);
+                const rEmail = normalizeIdentityValue(extractEmail(row));
+                const rName = normalizeIdentityValue(extractName(row));
+                const matchPerson = (emailClean && rEmail && rEmail === emailClean) ||
+                    (nameClean && rName && rName === nameClean);
 
                 if (matchPerson) {
                     champMonthRows.push(row);
@@ -4377,9 +4408,9 @@
                 nama: nama, nama_champion: nama, namaChampion: nama, nama_sa: nama,
                 'Nama Champion/ SA': nama, 'Nama Champion / SA': nama,
                 'Nama Champion': nama, 'Nama SA': nama, 'Nama': nama,
-                name: nama, champion: nama,
-                email: email, 'Email': email,
-                store: store, 'Store': store,
+                name: nama, champion: nama, submitName: nama, submit_name: nama, championName: nama, champion_name: nama,
+                email: email, 'Email': email, emailChampion: email, email_champion: email, salesCoachEmail: email,
+                store: store, 'Store': store, storeChampion: store, store_champion: store, storeName: store,
                 lob: lob, 'LOB Champion': lob, 'Champion LOB': lob,
                 qty: qty, 'Qty': qty, 'Total Qty': qty,
                 total_qty_store: storeQty, totalQtyStore: storeQty,
