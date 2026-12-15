@@ -475,9 +475,11 @@
                 <section class="rounded-xl p-3 bg-white/90 border border-sky-300/80 space-y-2">
                     <h4 class="font-extrabold text-indigo-950 uppercase tracking-wide">Kriteria Demo & Istilah Baku</h4>
                     <ul class="space-y-2 text-slate-800">
-                        <li><b class="text-violet-800">Definisi Demo:</b> Pelanggan diajak ke <b>meja demo</b> khusus untuk sesi demo produk.</li>
-                        <li><b class="text-sky-800">Qty Pribadi:</b> Jumlah sesi demo yang dilakukan secara mandiri oleh LOB Champion pada hari kejadian.</li>
-                        <li><b class="text-emerald-800">Qty Store:</b> Total keseluruhan sesi demo yang tercatat di toko untuk LOB tersebut pada hari kejadian.</li>
+                        <li><b class="text-violet-800">Definisi Demo:</b> Pelanggan diajak ke <b>meja demo khusus</b> untuk mengikuti sesi demonstrasi produk. Sesi demo digunakan untuk mengukur aktivitas demo, <b>bukan sebagai satuan Qty terjual</b>.</li>
+                        <li><b class="text-sky-800">Qty Pribadi (individu):</b> Jumlah <b>unit produk yang terjual</b> oleh LOB Champion yang namanya tercantum pada laporan, sesuai tanggal transaksi dan LOB yang dilaporkan.</li>
+                        <li><b class="text-emerald-800">Qty Store (kolektif):</b> Total <b>unit produk yang terjual</b> untuk LOB yang sama di toko yang sama pada tanggal tersebut, tanpa melihat siapa yang melakukan penjualan. Termasuk penjualan oleh LOB Champion, pengganti, maupun anggota tim toko lainnya.</li>
+                        <li><b class="text-indigo-800">Hubungan keduanya:</b> Qty Pribadi merupakan bagian dari Qty Store, <b>bukan angka tambahan</b>. Jangan menjumlahkan Qty Pribadi sekali lagi ke Qty Store.</li>
+                        <li><b class="text-amber-800">Bedakan Qty dan Demo:</b> Qty dicatat dalam <b>unit produk terjual</b>, sedangkan Demo dicatat dalam <b>jumlah sesi demo</b>. Keduanya adalah indikator berbeda dan tidak boleh saling dipertukarkan.</li>
                     </ul>
                 </section>
 
@@ -494,11 +496,11 @@
                 <section class="rounded-xl p-3 bg-white/90 border border-sky-300/80 space-y-3">
                     <h4 class="font-extrabold text-emerald-800 uppercase tracking-wide">Ketentuan Pelaporan Harian</h4>
                     <ol class="list-decimal pl-5 space-y-2.5 text-slate-800">
-                        <li><b>Menunggu Store Closing:</b> Seluruh proses <em>submit</em> dilakukan setelah toko selesai <em>closing</em> agar angka <b>Qty Store</b> dan <b>Qty Pribadi</b> mengacu pada rekap akhir harian yang final.</li>
-                        <li><b>Tanggal Kejadian:</b> Pastikan tanggal yang dipilih sesuai dengan hari kejadian demo. Jika melakukan pengisian susulan atau terlambat (misalnya melaporkan aktivitas kemarin), pilih <b>tanggal kejadian sebenarnya</b>, bukan tanggal pengisian form. Kesalahan tanggal akan memengaruhi laporan.</li>
+                        <li><b>Menunggu Store Closing:</b> Seluruh proses <em>submit</em> dilakukan setelah toko selesai <em>closing</em> agar angka <b>Qty Store</b> dan <b>Qty Pribadi</b> mengacu pada rekap akhir penjualan harian yang final.</li>
+                        <li><b>Tanggal Kejadian:</b> Pastikan tanggal yang dipilih sesuai dengan <b>tanggal transaksi/kejadian yang dilaporkan</b>. Jika melakukan pengisian susulan atau terlambat (misalnya melaporkan transaksi kemarin), pilih <b>tanggal transaksi sebenarnya</b>, bukan tanggal pengisian form. Kesalahan tanggal akan memengaruhi laporan.</li>
                         <li><b>Berlaku untuk Nama yang Ditunjuk:</b> Pelaporan wajib diisi khusus bagi personil yang telah ditunjuk resmi sebagai LOB Champion (termasuk Supervisor atau Store Trainer yang merangkap).</li>
-                        <li><b>Saat MASUK Kerja:</b> Setelah <em>closing</em> toko, LOB Champion menginput <b>Qty Pribadi</b> (sesi demo mandiri) <b>dan</b> <b>Qty Store</b> (total sesi demo LOB di toko).</li>
-                        <li><b>Saat OFF / Libur:</b> Pelaporan demo tetap wajib di-<em>submit</em> setelah <em>closing</em> toko berdasarkan total sesi demo aktual di toko (termasuk bila dilakukan oleh pengganti atau tim di toko). Saat LOB Champion OFF, <b>Qty Pribadi diisi <code>0</code></b>, sementara <b>Qty Store</b> tetap diisi sesuai hasil aktual toko.</li>
+                        <li><b>Saat MASUK Kerja:</b> Setelah <em>closing</em> toko, isi <b>Qty Pribadi</b> berdasarkan jumlah unit yang terjual oleh Champion sendiri, lalu isi <b>Qty Store</b> berdasarkan total unit terjual untuk LOB tersebut di toko oleh seluruh tim. Angka Qty Pribadi sudah termasuk di dalam Qty Store.</li>
+                        <li><b>Saat OFF / Libur:</b> Laporan untuk setiap LOB yang dipegang tetap diisi setelah <em>closing</em> toko. Untuk data penjualan, isi <b>Qty Pribadi = 0</b> karena Champion tidak bertugas, sedangkan <b>Qty Store</b> tetap diisi dengan total aktual unit terjual untuk LOB tersebut oleh pengganti atau anggota tim lainnya. Jika tidak ada unit terjual, Qty Store diisi <code>0</code>. <b>Untuk data aktivitas demo, pelaporan tetap mengikuti aktivitas aktual toko:</b> <b>Demo Pribadi = 0 sesi</b> karena Champion tidak melakukan demo, sedangkan <b>Demo Store</b> tetap diisi dengan jumlah seluruh sesi demo yang benar-benar dilakukan oleh pengganti atau anggota tim toko untuk LOB tersebut. Jika tidak ada sesi demo, Demo Store diisi <code>0</code>. <b>Jadi, saat OFF bukan berarti Demo Store dikosongkan atau otomatis 0.</b></li>
                         <li><b>Pegang 2 LOB atau Lebih & Nilai 0:</b> Setiap LOB yang dipegang wajib diinput semuanya meskipun hasilnya nihil (<code>0</code>). Jika memegang <b>2 LOB atau lebih</b>, wajib melakukan <em>submit</em> terpisah untuk masing-masing LOB.</li>
                     </ol>
                 </section>
