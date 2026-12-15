@@ -666,7 +666,7 @@
                     <div>
                         <label class="block opacity-90 mb-1 text-[10px] font-bold">Filter Month</label>
                         <select id="filter-month" onchange="applyFilters()" class="w-full bg-white/90 border border-purple-300/45 rounded-lg px-2 py-1.5 focus:outline-none focus:ring-1 focus:ring-sky-500 font-semibold">
-                            <option value="ALL">Semua Bulan</option>
+                            <option value="ALL" selected>Semua Bulan (Jan–Des)</option>
                             <option value="01">Januari</option>
                             <option value="02">Februari</option>
                             <option value="03">Maret</option>
@@ -1754,6 +1754,25 @@
                     </div>
                 </div>
 
+                <div class="glass-panel p-4 border border-rose-300/70 space-y-3">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div>
+                            <h3 class="font-extrabold text-sm text-rose-800 flex items-center gap-2"><i data-lucide="alert-triangle" class="w-4 h-4"></i> Warning Data Directory LOB</h3>
+                            <p class="text-[11px] opacity-75">Deteksi otomatis typo / format tidak valid dari Master Karyawan dan transaksi. Perbaiki nilai sumber di Google Sheets/server.</p>
+                        </div>
+                        <span id="sales-lob-warning-count" class="px-2.5 py-1 rounded-full bg-rose-100 text-rose-800 border border-rose-300 text-[11px] font-extrabold">0 temuan</span>
+                    </div>
+                    <div class="overflow-x-auto max-h-[300px] rounded-lg border border-rose-200/80">
+                        <table class="w-full min-w-[760px] text-[11px] text-left border-collapse">
+                            <thead class="sticky top-0 z-10 bg-rose-50 text-rose-900 uppercase font-bold">
+                                <tr><th class="p-2">No</th><th class="p-2">Sumber</th><th class="p-2">Toko</th><th class="p-2">Nama / Email</th><th class="p-2">Kolom Bermasalah</th><th class="p-2">Nilai Saat Ini</th><th class="p-2">Saran Perbaikan</th></tr>
+                            </thead>
+                            <tbody id="sales-lob-warning-body" class="divide-y divide-rose-100"></tbody>
+                        </table>
+                    </div>
+                    <p class="text-[10px] opacity-65">Tabel ini bersifat pemeriksaan (read-only), tidak mengubah Google Sheets secara otomatis.</p>
+                </div>
+
                 <div class="glass-panel p-4">
                     <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 mb-4">
                         <div>
@@ -1804,7 +1823,7 @@
                         </div>
                         <div class="flex items-center gap-3 flex-wrap">
                             <div class="flex items-center gap-2">
-                                <label class="text-xs font-bold opacity-90">Filter Bulan:</label>
+                                <label class="text-xs font-bold opacity-90">Periode Bulan:</label>
                                 <select id="trend-month-filter" onchange="renderTrendBulananTable()" class="bg-white/90 border border-sky-300/60 rounded-lg px-2.5 py-1.5 text-xs font-semibold focus:outline-none focus:ring-1 focus:ring-sky-500">
                                     <option value="ALL">Semua Bulan</option>
                                     <option value="01">Januari</option>
@@ -2142,8 +2161,7 @@
                 'mom-month-1',
                 'wow-month-filter',
                 'compliance-month-filter',
-                'sales-lob-month-filter',
-                'trend-month-filter'
+                'sales-lob-month-filter'
             ];
 
             currentMonthIds.forEach(id => {
@@ -2157,6 +2175,9 @@
                     if (lastMonthOpt) el.value = lastMonthOpt.value;
                 }
             });
+
+            const trendMonthEl = document.getElementById('trend-month-filter');
+            if (trendMonthEl && Array.from(trendMonthEl.options).some(opt => opt.value === 'ALL')) trendMonthEl.value = 'ALL';
 
             const mom2El = document.getElementById('mom-month-2');
             if (mom2El) {
@@ -2721,6 +2742,10 @@
                     historicalRecords.push({ item, qty });
                     return;
                 }
+
+                // Baris dengan kolom Qty Store tetapi tanggal kosong/tidak valid
+                // tidak boleh menghentikan seluruh proses render MoM/WoW.
+                if (!parsedDate) return;
 
                 const store = extractStore(item).toLowerCase().trim();
                 const lob = extractLOB(item).toLowerCase().trim();
@@ -5239,19 +5264,37 @@
             }).join('');
         }
 
-        function getWoWRanges() {
+        function getWoWRanges(data = rawCSVData) {
             const selectedMonthStr = document.getElementById('wow-month-filter')?.value || getCurrentMonthStrings().currentMonth;
-            const year = new Date().getFullYear();
+            const now = new Date();
+            const year = now.getFullYear();
             const monthIdx = parseInt(selectedMonthStr, 10) - 1;
-            const totalDaysInMonth = new Date(year, monthIdx + 1, 0).getDate();
+            const monthStart = new Date(year, monthIdx, 1, 0, 0, 0, 0);
+            const monthEnd = new Date(year, monthIdx + 1, 0, 23, 59, 59, 999);
+            const todayEnd = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59, 999);
+            const effectiveEnd = monthIdx === now.getMonth() ? todayEnd : monthEnd;
 
-            const startTW = new Date(year, monthIdx, Math.max(1, totalDaysInMonth - 6), 0, 0, 0, 0);
-            const endTW = new Date(year, monthIdx, totalDaysInMonth, 23, 59, 59, 999);
+            // Anchor pada tanggal transaksi terakhir yang benar-benar tersedia di bulan terpilih.
+            // Ini mencegah TW bergeser ke tanggal masa depan pada bulan yang belum selesai.
+            let anchor = null;
+            getStoreQuantityRecords(Array.isArray(data) ? data : []).forEach(({ item }) => {
+                const d = parseCustomDate(extractDate(item));
+                if (!d || d < monthStart || d > effectiveEnd) return;
+                if (!anchor || d > anchor) anchor = d;
+            });
+            if (!anchor) anchor = effectiveEnd;
 
-            const startLW = new Date(year, monthIdx, Math.max(1, totalDaysInMonth - 13), 0, 0, 0, 0);
-            const endLW = new Date(year, monthIdx, Math.max(1, totalDaysInMonth - 7), 23, 59, 59, 999);
+            const anchorEnd = new Date(anchor.getFullYear(), anchor.getMonth(), anchor.getDate(), 23, 59, 59, 999);
+            const startTW = new Date(anchorEnd);
+            startTW.setDate(startTW.getDate() - 6);
+            startTW.setHours(0, 0, 0, 0);
+            const endTW = anchorEnd;
+            const endLW = new Date(startTW.getTime() - 1);
+            const startLW = new Date(endLW);
+            startLW.setDate(startLW.getDate() - 6);
+            startLW.setHours(0, 0, 0, 0);
 
-            return { startTW, endTW, startLW, endLW };
+            return { startTW, endTW, startLW, endLW, anchor };
         }
 
         function applyWoWFilters() {
@@ -5260,7 +5303,7 @@
         }
 
         function renderWoWPerformance(data) {
-            const { startTW, endTW, startLW, endLW } = getWoWRanges();
+            const { startTW, endTW, startLW, endLW } = getWoWRanges(data);
 
             const twTotals = { Mac: 0, iPhone: 0, iPad: 0, Watch: 0, AirPods: 0 };
             const lwTotals = { Mac: 0, iPhone: 0, iPad: 0, Watch: 0, AirPods: 0 };
@@ -5341,7 +5384,7 @@
                         labels: labels,
                         datasets: [
                             {
-                                label: 'Last Week (LW)',
+                                label: `Last Week (LW: ${startLW.toLocaleDateString('id-ID')}–${endLW.toLocaleDateString('id-ID')})`,
                                 data: dataLW,
                                 backgroundColor: RAINBOW_PASTEL_COLORS,
                                 borderColor: RAINBOW_BAR_COLORS,
@@ -5349,7 +5392,7 @@
                                 borderRadius: 6
                             },
                             {
-                                label: 'This Week (TW)',
+                                label: `This Week (TW: ${startTW.toLocaleDateString('id-ID')}–${endTW.toLocaleDateString('id-ID')})`,
                                 data: dataTW,
                                 backgroundColor: RAINBOW_BAR_COLORS,
                                 borderRadius: 6
@@ -5385,7 +5428,7 @@
             const tbody = document.getElementById('wow-store-table-body');
             if (!tbody) return;
 
-            const { startTW, endTW, startLW, endLW } = getWoWRanges();
+            const { startTW, endTW, startLW, endLW } = getWoWRanges(data);
             const storeStats = {};
             MASTER_STORES.forEach(s => {
                 storeStats[s] = {
@@ -6115,7 +6158,65 @@
             document.body.removeChild(tempTextarea);
         }
 
+        function normalizeDirectoryText(value) {
+            return String(value == null ? '' : value).trim().toLowerCase().replace(/[\s._-]+/g, '');
+        }
+
+        function getDirectoryLobSuggestion(value) {
+            const raw = String(value || '').trim();
+            const n = normalizeDirectoryText(raw);
+            if (!n) return 'Isi LOB yang benar';
+            if (n.includes('mac')) return 'Mac';
+            if (n.includes('ipad')) return 'iPad';
+            if (n.includes('watch')) return 'Watch';
+            if (n.includes('airpod')) return 'AirPods';
+            return 'Gunakan salah satu: Mac / iPad / Watch / AirPods';
+        }
+
+        function collectSalesLobWarnings() {
+            const warnings = [];
+            const validLob = value => /mac|ipad|watch|airpods?/i.test(String(value || ''));
+            const add = (source, store, person, field, value, suggestion) => warnings.push({ source, store: store || '-', person: person || '-', field, value: String(value == null ? '' : value) || '(kosong)', suggestion });
+
+            (Array.isArray(window.masterKaryawanData) ? window.masterKaryawanData : []).forEach(mk => {
+                const storeRaw = String(mk.store || '').trim();
+                const storeMatch = storeRaw ? findMasterStore(storeRaw) : '';
+                const name = String(mk.nama || '').trim();
+                const email = String(mk.email || '').trim();
+                const lob = String(mk.lob || mk.LOB || mk['Champion LOB'] || '').trim();
+                if (storeRaw && !storeMatch) add('Master Karyawan', storeRaw, name, 'Store', storeRaw, 'Samakan dengan kode/nama Store di Master');
+                if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) add('Master Karyawan', storeMatch || storeRaw, name, 'Email', email, 'Perbaiki format email (nama@domain.com)');
+                if (lob && lob !== '-' && !validLob(lob) && !/iphone/i.test(lob)) add('Master Karyawan', storeMatch || storeRaw, name, 'Champion LOB', lob, getDirectoryLobSuggestion(lob));
+            });
+
+            (Array.isArray(rawCSVData) ? rawCSVData : []).forEach(item => {
+                const storeRaw = String(extractStore(item) || '').trim();
+                const storeMatch = storeRaw ? findMasterStore(storeRaw) : '';
+                const name = String(extractName(item) || '').trim();
+                const email = String(extractEmail(item) || '').trim();
+                const lob = String(extractLOB(item) || '').trim();
+                if (storeRaw && !storeMatch) add('Submit / Transaksi', storeRaw, name, 'Store', storeRaw, 'Gunakan Store yang terdaftar di Master Karyawan');
+                if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) add('Submit / Transaksi', storeMatch || storeRaw, name, 'Email', email, 'Perbaiki format email (nama@domain.com)');
+                if (lob && lob !== '-' && !validLob(lob) && !/iphone/i.test(lob)) add('Submit / Transaksi', storeMatch || storeRaw, name, 'Champion LOB', lob, getDirectoryLobSuggestion(lob));
+            });
+            return warnings;
+        }
+
+        function renderSalesLobWarnings() {
+            const body = document.getElementById('sales-lob-warning-body');
+            const count = document.getElementById('sales-lob-warning-count');
+            if (!body) return;
+            const warnings = collectSalesLobWarnings();
+            if (count) count.textContent = `${warnings.length} temuan`;
+            if (!warnings.length) {
+                body.innerHTML = '<tr><td colspan="7" class="p-4 text-center text-emerald-700 font-semibold">Tidak ditemukan format data yang mencurigakan.</td></tr>';
+                return;
+            }
+            body.innerHTML = warnings.map((w, i) => `<tr class="hover:bg-rose-50/70"><td class="p-2 text-center">${i+1}</td><td class="p-2 font-semibold">${w.source}</td><td class="p-2">${w.store}</td><td class="p-2">${w.person}</td><td class="p-2 font-bold text-rose-700">${w.field}</td><td class="p-2 font-mono text-rose-800">${w.value}</td><td class="p-2 font-semibold text-emerald-800">${w.suggestion}</td></tr>`).join('');
+        }
+
         function renderAllSalesLobTable() {
+            renderSalesLobWarnings();
             const tbody = document.getElementById('all-sales-lob-body');
             if (!tbody) return;
 
