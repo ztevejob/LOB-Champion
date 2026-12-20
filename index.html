@@ -186,6 +186,44 @@
             transition: all 0.3s ease;
         }
 
+        .server-status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            flex: 0 0 auto;
+            white-space: nowrap;
+            padding: 4px 7px;
+            border: 1px solid rgba(57, 255, 20, .55);
+            border-radius: 999px;
+            background: rgba(5, 46, 22, .92);
+            color: #b7ff9b;
+            box-shadow: 0 0 7px rgba(57,255,20,.16), inset 0 0 5px rgba(57,255,20,.08);
+            font-size: 9px;
+            line-height: 1;
+            letter-spacing: .015em;
+        }
+        .server-status-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #39ff14;
+            box-shadow: 0 0 6px #39ff14;
+            animation: serverPulse 1.8s ease-in-out infinite;
+        }
+        .server-status-main { font-weight: 900; color: #39ff14; }
+        .server-status-detail { font-weight: 600; color: #dcfce7; }
+        .server-status-separator { opacity: .65; }
+        .server-status-clock { font: 700 9px/1 ui-monospace, SFMono-Regular, Menlo, monospace; color: #fff; }
+        @keyframes serverPulse { 50% { opacity: .45; transform: scale(.82); } }
+        @media (max-width: 480px) {
+            .server-status-badge { gap: 4px; padding: 4px 6px; font-size: 8px; }
+            .server-status-detail { display: none; }
+        }
+        @media (max-width: 360px) {
+            .server-status-badge { padding: 4px 5px; }
+            .server-status-separator { display: none; }
+        }
+
         .glass-panel {
             background: var(--sidebar-bg);
             backdrop-filter: blur(16px);
@@ -596,6 +634,13 @@
                 <div>
                     <h1 class="font-bold text-base leading-tight select-none cursor-pointer" onclick="toggleDisciplineAdminMode()" title="Dashboard">LOB Champion</h1>
                     <p class="text-xs text-indigo-700 font-semibold">Dashboard Analytics</p>
+                </div>
+                <div id="server-status-badge" class="server-status-badge" role="status" aria-live="polite" title="Status koneksi aplikasi">
+                    <span class="server-status-dot"></span>
+                    <span class="server-status-main">ONLINE</span>
+                    <span class="server-status-detail">Server aktif</span>
+                    <span class="server-status-separator">•</span>
+                    <time id="server-status-clock" class="server-status-clock">--:--:--</time>
                 </div>
             </div>
             <div class="flex items-center gap-2 lg:hidden">
@@ -1922,8 +1967,8 @@
         Chart.register(ChartDataLabels);
         lucide.createIcons();
 
-        const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbwv318f55COOSf80lx0SVvT8kFYGIhsdc8AS7OdSbLNAXglHf3WxaQA3K5sArGHeq2H/exec';
-        const MASTER_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbwv318f55COOSf80lx0SVvT8kFYGIhsdc8AS7OdSbLNAXglHf3WxaQA3K5sArGHeq2H/exec';
+        const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbwFqoI2eyVNRvwmP7DkKmQzYXQVuocA9vVQDqK1oBj7TtrZXwnlLa_vK5BFnvbl8rxG/exec';
+        const MASTER_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbwFqoI2eyVNRvwmP7DkKmQzYXQVuocA9vVQDqK1oBj7TtrZXwnlLa_vK5BFnvbl8rxG/exec';
 
         const LOB_COLORS = {
             mac: '#f59e0b',
@@ -2005,6 +2050,15 @@
         const TX_CACHE_KEY = 'lobChampionTxCache_v1';
         const loadedExternalScripts = {};
 
+        function updateServerStatusClock() {
+            const clock = document.getElementById('server-status-clock');
+            if (!clock) return;
+            clock.textContent = new Intl.DateTimeFormat('id-ID', {
+                timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit',
+                second: '2-digit', hour12: false
+            }).format(new Date()).replace(/\./g, ':');
+        }
+
         /* =========================================================
            CUSTOM NOTICE MODAL (PENGGANTI alert())
            ========================================================= */
@@ -2046,6 +2100,9 @@
         /* =========================================================
            SPLASH SCREEN CONTROLLER
            ========================================================= */
+        updateServerStatusClock();
+        setInterval(updateServerStatusClock, 1000);
+
         let splashCurrentPct = 0;
         let splashTargetPct = 28;
         let splashStatusMsg = 'Menghubungkan ke server...';
@@ -2191,21 +2248,34 @@
         }
 
         function getActiveOverviewLobList() {
-            return [
+            const all = [
                 { key: 'Mac', lower: 'mac', color: 'text-amber-600', chartColor: LOB_COLORS.mac },
                 { key: 'iPad', lower: 'ipad', color: 'text-emerald-600', chartColor: LOB_COLORS.ipad },
                 { key: 'Watch', lower: 'watch', color: 'text-blue-600', chartColor: LOB_COLORS.watch },
                 { key: 'AirPods', lower: 'airpods', color: 'text-cyan-700', chartColor: LOB_COLORS.airpods }
             ];
+            const selected = document.getElementById('filter-lob')?.value || 'ALL';
+            if (selected === 'ALL') return all;
+            const normalized = String(selected).toLowerCase().replace(/[^a-z]/g, '');
+            const match = all.find(item => item.lower === normalized ||
+                (normalized === 'applewatch' && item.key === 'Watch'));
+            return match ? [match] : all;
         }
 
         function syncOverviewLobVisibility() {
-            const gridIds = ['kpi-unit-lob-grid', 'kpi-avg-lob-grid', 'kpi-personal-lob-grid'];
-            gridIds.forEach(gridId => {
-                const grid = document.getElementById(gridId);
+            const selected = document.getElementById('filter-lob')?.value || 'ALL';
+            const normalized = String(selected).toLowerCase().replace(/[^a-z]/g, '');
+            document.querySelectorAll('[data-overview-lob]').forEach(tile => {
+                const key = String(tile.getAttribute('data-overview-lob') || '').toLowerCase().replace(/[^a-z]/g, '');
+                const visible = selected === 'ALL' || key === normalized ||
+                    (normalized === 'applewatch' && key === 'watch');
+                tile.classList.toggle('hidden', !visible);
+            });
+            ['kpi-unit-lob-grid', 'kpi-avg-lob-grid', 'kpi-personal-lob-grid'].forEach(id => {
+                const grid = document.getElementById(id);
                 if (!grid) return;
-                grid.classList.remove('sm:grid-cols-5');
-                grid.classList.add('sm:grid-cols-4');
+                grid.classList.toggle('sm:grid-cols-1', selected !== 'ALL');
+                grid.classList.toggle('sm:grid-cols-4', selected === 'ALL');
             });
         }
 
@@ -4375,6 +4445,43 @@
             handleTransactionSubmit();
         }
 
+        function sendSubmitWithJsonp(data) {
+            return new Promise((resolve, reject) => {
+                const callbackName = '__lobChampionSubmitCallback';
+                const script = document.createElement('script');
+                let settled = false;
+                const cleanup = () => {
+                    if (script.parentNode) script.parentNode.removeChild(script);
+                    try { delete window[callbackName]; } catch (_) { window[callbackName] = undefined; }
+                    clearTimeout(timeoutId);
+                };
+                const finish = (fn, value) => {
+                    if (settled) return;
+                    settled = true;
+                    cleanup();
+                    fn(value);
+                };
+                const timeoutId = setTimeout(() => finish(reject, new Error('Waktu tunggu respons server habis.')), 30000);
+
+                window[callbackName] = (response) => finish(resolve, response);
+                script.onerror = () => finish(reject, new Error('Tidak dapat menghubungi endpoint Apps Script.'));
+
+                const params = new URLSearchParams({
+                    action: 'submitJsonp',
+                    callback: callbackName,
+                    payload: JSON.stringify(data),
+                    t: String(Date.now())
+                });
+                const requestUrl = `${GAS_WEB_APP_URL}?${params.toString()}`;
+                if (requestUrl.length > 7000) {
+                    finish(reject, new Error('Data submit terlalu panjang untuk dikirim.'));
+                    return;
+                }
+                script.src = requestUrl;
+                document.head.appendChild(script);
+            });
+        }
+
         async function handleTransactionSubmit() {
             const btn = document.getElementById('btn-submit-action');
             const originalHTML = btn.innerHTML;
@@ -4452,36 +4559,48 @@
             };
 
             try {
+                // JSONP memungkinkan browser membaca respons Apps Script secara langsung.
+                // Payload dibuat ringkas agar aman dikirim melalui query string.
+                const serverResult = await sendSubmitWithJsonp({
+                    email: email,
+                    name: nama,
+                    store: store,
+                    date: dateVal,
+                    lob: lob,
+                    qty: qty,
+                    storeQty: storeQty,
+                    position: pos,
+                    shift: shiftVal,
+                    demoTarget: demoTarget,
+                    timestamp: timestamp
+                });
+
+                if (!serverResult || serverResult.status !== 'success') {
+                    throw new Error(serverResult?.message || 'Server tidak mengonfirmasi penyimpanan data.');
+                }
+
                 const localRow = {
                     ...payload,
-                    'Nama Champion/ SA': nama,
-                    'Tanggal Transaksi': dateVal,
+                    'Nama Champion/ SA': serverResult.name || nama,
+                    'Email Sales Coach': email,
+                    'Tanggal Transaksi': serverResult.date || dateVal,
                     'Store': store,
-                    'LOB Champion': lob,
-                    'Qty': qty,
-                    'Total Qty Store': storeQty,
+                    'Champion LOB': serverResult.lob || lob,
+                    'Total Qty': serverResult.qty ?? qty,
+                    'Total Qty Store': serverResult.storeQty ?? storeQty,
                     'Shift': shiftVal,
                     'Timestamp': timestamp,
-                    _pendingSync: true
+                    _serverConfirmed: true
                 };
                 rawCSVData = [localRow, ...(Array.isArray(rawCSVData) ? rawCSVData : [])];
                 try { localStorage.setItem(TX_CACHE_KEY, JSON.stringify(rawCSVData)); }
                 catch (cacheError) { console.warn('Cache transaksi lokal gagal disimpan:', cacheError); }
                 applyTxDataset(rawCSVData);
 
-                // Respons no-cors bersifat opaque: hanya memastikan request dikirim,
-                // bukan bukti bahwa Apps Script telah menulis baris ke Google Sheet.
-                await fetch(GAS_WEB_APP_URL, {
-                    method: 'POST',
-                    mode: 'no-cors',
-                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                    body: JSON.stringify(payload)
-                });
-
                 showAppNotice(
-                    `Permintaan laporan telah dikirim. Data ditampilkan sementara di dashboard sambil menunggu sinkronisasi server.\\nNama Champion: ${nama}\\nTanggal Transaksi: ${dateVal}\\nLOB: ${lob} | Qty Pribadi: ${qty} | Qty Store: ${storeQty}\\nJika data belum masuk ke Google Sheet setelah refresh, periksa fungsi doPost pada Apps Script.`,
-                    "Permintaan Submit Dikirim",
-                    "warning"
+                    `Data terkonfirmasi tersimpan di Google Sheets (baris ${serverResult.row || '-'}).\n\nNama Champion: ${serverResult.name || nama}\nTanggal Transaksi: ${serverResult.date || dateVal}\nLOB: ${serverResult.lob || lob}\nQty Pribadi: ${serverResult.qty ?? qty} | Qty Store: ${serverResult.storeQty ?? storeQty}`,
+                    "Submit Berhasil",
+                    "success"
                 );
                 document.getElementById('submit-qty').value = 0;
                 document.getElementById('submit-store-qty').value = 0;
@@ -4489,7 +4608,14 @@
 
                 setTimeout(() => {
                     syncData().catch(err => console.error('Sync setelah submit gagal:', err));
-                }, 1800);
+                }, 1200);
+            } catch (submitError) {
+                console.error('Submit ke Google Sheets gagal:', submitError);
+                showAppNotice(
+                    `Google Sheets belum mengonfirmasi penyimpanan.\n\n${submitError.message || 'Terjadi kesalahan komunikasi dengan server.'}\n\nSilakan coba submit kembali setelah memeriksa koneksi internet.`,
+                    "Submit Gagal",
+                    "error"
+                );
             } finally {
                 btn.disabled = false;
                 btn.innerHTML = originalHTML;
