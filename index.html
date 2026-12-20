@@ -2100,12 +2100,46 @@
             if (detailEl) detailEl.textContent = detailText;
         }
 
-        function pingGasServer(timeoutMs = 8000) {
-            return new Promise((resolve) => {
-                if (typeof GAS_WEB_APP_URL === 'undefined' || !GAS_WEB_APP_URL) {
-                    resolve(false);
-                    return;
+        async function pingGasServer(timeoutMs = 8000) {
+            if (!navigator.onLine) {
+                return false;
+            }
+            if (typeof GAS_WEB_APP_URL === 'undefined' || !GAS_WEB_APP_URL) {
+                return false;
+            }
+            const sep = GAS_WEB_APP_URL.includes('?') ? '&' : '?';
+            const pingUrl = `${GAS_WEB_APP_URL}${sep}action=ping&_=${Date.now()}`;
+
+            // 1. Coba via fetch JSON terlebih dahulu (paling stabil dengan Google Apps Script Web App)
+            try {
+                const controller = new AbortController();
+                const timer = setTimeout(() => controller.abort(), timeoutMs);
+                const res = await fetch(pingUrl, { cache: 'no-store', signal: controller.signal });
+                clearTimeout(timer);
+                if (res.ok) {
+                    const text = await res.text();
+                    try {
+                        const json = JSON.parse(text);
+                        if (json && (json.status === 'ok' || json.ok === true || json.message === 'pong' || json.success === true || Array.isArray(json.data) || Array.isArray(json))) {
+                            return true;
+                        }
+                    } catch (_) {
+                        // Jika GAS membalas teks/JSONP yang mengandung ok/pong
+                        if (/"?(status|message)"?\s*[:=]\s*["']?(ok|pong|success)["']?/i.test(text) || text.trim().toLowerCase() === 'pong') {
+                            return true;
+                        }
+                    }
+                    // Selama HTTP 200 & bukan halaman error Exception GAS, server tetap dianggap aktif
+                    if (!/Exception:|TypeError:|ReferenceError:|SyntaxError:/i.test(text)) {
+                        return true;
+                    }
                 }
+            } catch (_) {
+                // Lanjut ke fallback JSONP di bawah jika fetch terkena CORS/abort
+            }
+
+            // 2. Fallback via JSONP
+            return new Promise((resolve) => {
                 const cbName = '__gasHeaderPing_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
                 const script = document.createElement('script');
                 let done = false;
@@ -2127,7 +2161,7 @@
                     done = true;
                     clearTimeout(timer);
                     cleanup();
-                    resolve(Boolean(res && (res.status === 'ok' || res.ok === true || res.message === 'pong')));
+                    resolve(Boolean(res && (res.status === 'ok' || res.ok === true || res.message === 'pong' || res.success === true)));
                 };
 
                 script.onerror = () => {
@@ -2138,7 +2172,6 @@
                     resolve(false);
                 };
 
-                const sep = GAS_WEB_APP_URL.includes('?') ? '&' : '?';
                 script.src = `${GAS_WEB_APP_URL}${sep}action=ping&callback=${cbName}&_=${Date.now()}`;
                 document.head.appendChild(script);
             });
@@ -2202,6 +2235,22 @@
            ========================================================= */
         updateServerStatusClock();
         setInterval(updateServerStatusClock, 1000);
+
+        // Deteksi instan saat jaringan diputus/disambung kembali
+        window.addEventListener('offline', () => {
+            setHeaderServerIndicator('offline', 'OFFLINE', 'Tidak ada jaringan');
+        });
+        window.addEventListener('online', () => {
+            checkHeaderServerStatus();
+        });
+
+        // Cek awal saat halaman dimuat & cek berkala tiap 30 detik
+        if (!navigator.onLine) {
+            setHeaderServerIndicator('offline', 'OFFLINE', 'Tidak ada jaringan');
+        } else {
+            checkHeaderServerStatus();
+        }
+        setInterval(checkHeaderServerStatus, 30000);
 
         let splashCurrentPct = 0;
         let splashTargetPct = 28;
