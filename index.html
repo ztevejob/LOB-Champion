@@ -215,6 +215,33 @@
         .server-status-separator { opacity: .65; }
         .server-status-clock { font: 700 9px/1 ui-monospace, SFMono-Regular, Menlo, monospace; color: #fff; }
         @keyframes serverPulse { 50% { opacity: .45; transform: scale(.82); } }
+        .server-status-badge.is-checking {
+            border-color: rgba(251, 191, 36, .75);
+            background: rgba(69, 26, 3, .92);
+            color: #fde68a;
+            box-shadow: 0 0 7px rgba(251, 191, 36, .22), inset 0 0 5px rgba(251, 191, 36, .08);
+        }
+        .server-status-badge.is-checking .server-status-dot {
+            background: #fbbf24;
+            box-shadow: 0 0 6px #fbbf24;
+        }
+        .server-status-badge.is-checking .server-status-main {
+            color: #fbbf24;
+        }
+        .server-status-badge.is-offline {
+            border-color: rgba(248, 113, 113, .8);
+            background: rgba(69, 10, 10, .94);
+            color: #fecaca;
+            box-shadow: 0 0 7px rgba(248, 113, 113, .28), inset 0 0 5px rgba(248, 113, 113, .08);
+        }
+        .server-status-badge.is-offline .server-status-dot {
+            background: #f87171;
+            box-shadow: 0 0 6px #f87171;
+            animation: none;
+        }
+        .server-status-badge.is-offline .server-status-main {
+            color: #f87171;
+        }
         @media (max-width: 480px) {
             .server-status-badge { gap: 4px; padding: 4px 6px; font-size: 8px; }
             .server-status-detail { display: none; }
@@ -1967,8 +1994,8 @@
         Chart.register(ChartDataLabels);
         lucide.createIcons();
 
-        const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbwFqoI2eyVNRvwmP7DkKmQzYXQVuocA9vVQDqK1oBj7TtrZXwnlLa_vK5BFnvbl8rxG/exec';
-        const MASTER_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbwFqoI2eyVNRvwmP7DkKmQzYXQVuocA9vVQDqK1oBj7TtrZXwnlLa_vK5BFnvbl8rxG/exec';
+        const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbyqr36UBJhCbmTo1-1IAjtzzBPYpyYhKJEuiJgKUHIfSc0WhhUS3CQlIYCJ3qtT7BD9/exec';
+        const MASTER_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbyqr36UBJhCbmTo1-1IAjtzzBPYpyYhKJEuiJgKUHIfSc0WhhUS3CQlIYCJ3qtT7BD9/exec';
 
         const LOB_COLORS = {
             mac: '#f59e0b',
@@ -2057,6 +2084,79 @@
                 timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit',
                 second: '2-digit', hour12: false
             }).format(new Date()).replace(/\./g, ':');
+        }
+
+        function setHeaderServerIndicator(state, mainText, detailText) {
+            const badge = document.getElementById('server-status-badge');
+            if (!badge) return;
+
+            badge.classList.remove('is-checking', 'is-offline');
+            if (state === 'checking') badge.classList.add('is-checking');
+            if (state === 'offline') badge.classList.add('is-offline');
+
+            const mainEl = badge.querySelector('.server-status-main');
+            const detailEl = badge.querySelector('.server-status-detail');
+            if (mainEl) mainEl.textContent = mainText;
+            if (detailEl) detailEl.textContent = detailText;
+        }
+
+        function pingGasServer(timeoutMs = 8000) {
+            return new Promise((resolve) => {
+                if (typeof GAS_WEB_APP_URL === 'undefined' || !GAS_WEB_APP_URL) {
+                    resolve(false);
+                    return;
+                }
+                const cbName = '__gasHeaderPing_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
+                const script = document.createElement('script');
+                let done = false;
+
+                const cleanup = () => {
+                    if (script.parentNode) script.parentNode.removeChild(script);
+                    try { delete window[cbName]; } catch (_) { window[cbName] = undefined; }
+                };
+
+                const timer = setTimeout(() => {
+                    if (done) return;
+                    done = true;
+                    cleanup();
+                    resolve(false);
+                }, timeoutMs);
+
+                window[cbName] = (res) => {
+                    if (done) return;
+                    done = true;
+                    clearTimeout(timer);
+                    cleanup();
+                    resolve(Boolean(res && (res.status === 'ok' || res.ok === true || res.message === 'pong')));
+                };
+
+                script.onerror = () => {
+                    if (done) return;
+                    done = true;
+                    clearTimeout(timer);
+                    cleanup();
+                    resolve(false);
+                };
+
+                const sep = GAS_WEB_APP_URL.includes('?') ? '&' : '?';
+                script.src = `${GAS_WEB_APP_URL}${sep}action=ping&callback=${cbName}&_=${Date.now()}`;
+                document.head.appendChild(script);
+            });
+        }
+
+        let isGasPingRunning = false;
+        async function checkHeaderServerStatus() {
+            if (isGasPingRunning) return;
+            isGasPingRunning = true;
+
+            setHeaderServerIndicator('checking', 'CEK...', 'Cek GAS');
+            const ok = await pingGasServer(8000);
+            if (ok) {
+                setHeaderServerIndicator('online', 'ONLINE', 'Server aktif');
+            } else {
+                setHeaderServerIndicator('offline', 'OFFLINE', 'GAS gagal');
+            }
+            isGasPingRunning = false;
         }
 
         /* =========================================================
@@ -6912,6 +7012,15 @@
             startSplashLoop();
             setDefaultCurrentMonthFilters();
             detectDeviceAndApplyMode();
+            updateServerStatusClock();
+            setInterval(updateServerStatusClock, 1000);
+            const serverBadge = document.getElementById('server-status-badge');
+            if (serverBadge) {
+                serverBadge.style.cursor = 'pointer';
+                serverBadge.addEventListener('click', checkHeaderServerStatus);
+            }
+            checkHeaderServerStatus();
+            setInterval(checkHeaderServerStatus, 20000);
             refreshData();
         });
     </script>
