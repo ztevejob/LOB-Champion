@@ -1915,6 +1915,12 @@
                                 </select>
                             </div>
                             <div class="flex items-center gap-2">
+                                <label class="text-xs font-bold opacity-90">Filter Toko:</label>
+                                <select id="trend-store-filter" onchange="renderTrendBulananTable()" class="bg-white/90 border border-sky-300/60 rounded-lg px-2.5 py-1.5 text-xs font-semibold focus:outline-none focus:ring-1 focus:ring-sky-500 min-w-[145px]">
+                                    <option value="ALL">Semua Toko</option>
+                                </select>
+                            </div>
+                            <div class="flex items-center gap-2">
                                 <label class="text-xs font-bold opacity-90">Mode Qty:</label>
                                 <select id="trend-qty-mode" onchange="renderTrendBulananTable()" class="bg-white/90 border border-sky-300/60 rounded-lg px-2.5 py-1.5 text-xs font-semibold focus:outline-none focus:ring-1 focus:ring-sky-500">
                                     <option value="both" selected>Pribadi &amp; Store</option>
@@ -1932,6 +1938,9 @@
                                     <button onclick="exportTrendData('pdf')" class="w-full text-left px-3 py-1.5 text-xs text-indigo-950 hover:bg-sky-100">PDF</button>
                                 </div>
                             </div>
+                            <button id="admin-export-pptx-btn" type="button" onclick="exportManagementPPTX()" class="hidden px-3 py-1.5 rounded-lg bg-gradient-to-r from-emerald-600 to-teal-600 text-white text-xs font-extrabold shadow hover:brightness-105 items-center gap-1.5">
+                                <i data-lucide="presentation" class="w-3.5 h-3.5"></i> Export PPTX Management
+                            </button>
                         </div>
                     </div>
 
@@ -3049,6 +3058,8 @@
                 window.disciplineAdminMode = false;
                 const waBtn = document.getElementById('discipline-wa-copy-btn');
                 if (waBtn) waBtn.classList.add('hidden');
+                const pptBtn = document.getElementById('admin-export-pptx-btn');
+                if (pptBtn) pptBtn.classList.add('hidden');
                 showAppNotice('Mode admin dinonaktifkan.', 'Mode Admin', 'info');
                 return;
             }
@@ -3061,7 +3072,9 @@
             window.disciplineAdminMode = true;
             const waBtn = document.getElementById('discipline-wa-copy-btn');
             if (waBtn && currentSec === 'compliance') waBtn.classList.remove('hidden');
-            showAppNotice('Mode admin aktif. Fitur Copy WA tersedia di menu Kedisiplinan.', 'Mode Admin', 'success');
+            const pptBtn = document.getElementById('admin-export-pptx-btn');
+            if (pptBtn) pptBtn.classList.remove('hidden');
+            showAppNotice('Mode admin aktif. Export PPTX 16:9 untuk kebutuhan management tersedia di menu Trend Bulanan.', 'Mode Admin', 'success');
         }
 
         function showSection(sectionId) {
@@ -3108,6 +3121,8 @@
             document.getElementById('page-title').innerText = titles[sectionId] || 'Dashboard';
             const waCopyBtn = document.getElementById('discipline-wa-copy-btn');
             if (waCopyBtn) waCopyBtn.classList.toggle('hidden', !(window.disciplineAdminMode && sectionId === 'compliance'));
+            const pptBtn = document.getElementById('admin-export-pptx-btn');
+            if (pptBtn) pptBtn.classList.toggle('hidden', !window.disciplineAdminMode);
             renderActiveSectionOnly();
             lucide.createIcons();
         }
@@ -5415,15 +5430,17 @@
                             {
                                 label: `${m2Label} (Pembanding)`,
                                 data: dataLM,
-                                backgroundColor: RAINBOW_PASTEL_COLORS,
-                                borderColor: RAINBOW_BAR_COLORS,
+                                backgroundColor: 'rgba(37, 99, 235, 0.78)',
+                                borderColor: '#1d4ed8',
                                 borderWidth: 1.5,
                                 borderRadius: 6
                             },
                             {
                                 label: `${m1Label} (Utama)`,
                                 data: dataCM,
-                                backgroundColor: RAINBOW_BAR_COLORS,
+                                backgroundColor: 'rgba(16, 185, 129, 0.86)',
+                                borderColor: '#047857',
+                                borderWidth: 1.5,
                                 borderRadius: 6
                             }
                         ]
@@ -5440,7 +5457,7 @@
                                 anchor: 'end',
                                 align: 'top',
                                 offset: 4,
-                                font: { weight: 'bold', size: 10 },
+                                font: { weight: 'bold', size: 11 },
                                 formatter: (val) => val > 0 ? val : ''
                             }
                         },
@@ -5663,15 +5680,17 @@
                             {
                                 label: `Last Week (LW: ${startLW.toLocaleDateString('id-ID')}–${endLW.toLocaleDateString('id-ID')})`,
                                 data: dataLW,
-                                backgroundColor: RAINBOW_PASTEL_COLORS,
-                                borderColor: RAINBOW_BAR_COLORS,
+                                backgroundColor: 'rgba(37, 99, 235, 0.78)',
+                                borderColor: '#1d4ed8',
                                 borderWidth: 1.5,
                                 borderRadius: 6
                             },
                             {
                                 label: `This Week (TW: ${startTW.toLocaleDateString('id-ID')}–${endTW.toLocaleDateString('id-ID')})`,
                                 data: dataTW,
-                                backgroundColor: RAINBOW_BAR_COLORS,
+                                backgroundColor: 'rgba(16, 185, 129, 0.86)',
+                                borderColor: '#047857',
+                                borderWidth: 1.5,
                                 borderRadius: 6
                             }
                         ]
@@ -6869,13 +6888,26 @@
             if (!thead || !tbody) return;
 
             const monthFilter = document.getElementById('trend-month-filter') ? document.getElementById('trend-month-filter').value : getCurrentMonthStrings().currentMonth;
+            const storeFilterEl = document.getElementById('trend-store-filter');
+            const selectedStore = storeFilterEl ? storeFilterEl.value : 'ALL';
             const qtyMode = getTrendQtyMode();
+            const storeFilter = document.getElementById('trend-store-filter')?.value || 'ALL';
             const months = [
                 { id: '01', name: 'Jan' }, { id: '02', name: 'Feb' }, { id: '03', name: 'Mar' },
                 { id: '04', name: 'Apr' }, { id: '05', name: 'Mei' }, { id: '06', name: 'Jun' },
                 { id: '07', name: 'Jul' }, { id: '08', name: 'Agu' }, { id: '09', name: 'Sep' },
                 { id: '10', name: 'Okt' }, { id: '11', name: 'Nov' }, { id: '12', name: 'Des' }
             ];
+
+            const storeOptions = [...new Set(rawCSVData.map(item => {
+                const rawStore = extractStore(item);
+                return findMasterStore(rawStore) || rawStore;
+            }).filter(Boolean).filter(v => v !== '-'))].sort((a, b) => a.localeCompare(b, 'id'));
+            if (storeFilterEl) {
+                const currentValue = selectedStore;
+                storeFilterEl.innerHTML = '<option value="ALL">Semua Toko</option>' + storeOptions.map(v => `<option value="${String(v).replace(/"/g, '&quot;')}">${v}</option>`).join('');
+                storeFilterEl.value = storeOptions.includes(currentValue) ? currentValue : 'ALL';
+            }
 
             const visibleMonths = monthFilter === 'ALL'
                 ? months
@@ -6909,6 +6941,7 @@
             rawCSVData.forEach(item => {
                 const rawStore = extractStore(item);
                 const store = findMasterStore(rawStore) || rawStore;
+                if (selectedStore !== 'ALL' && store !== selectedStore) return;
                 const name = extractName(item);
                 const rawLob = extractLOB(item);
                 const parsedDate = parseCustomDate(extractDate(item));
@@ -7019,6 +7052,7 @@
 
             const monthFilter = document.getElementById('trend-month-filter') ? document.getElementById('trend-month-filter').value : getCurrentMonthStrings().currentMonth;
             const qtyMode = getTrendQtyMode();
+            const storeFilter = document.getElementById('trend-store-filter')?.value || 'ALL';
             const months = [
                 { id: '01', name: 'Jan' }, { id: '02', name: 'Feb' }, { id: '03', name: 'Mar' },
                 { id: '04', name: 'Apr' }, { id: '05', name: 'Mei' }, { id: '06', name: 'Jun' },
@@ -7039,21 +7073,317 @@
                 const ws = XLSX.utils.aoa_to_sheet([headers, ...trendExportRows]);
                 const wb = XLSX.utils.book_new();
                 XLSX.utils.book_append_sheet(wb, ws, `Trend_${activeTrendLob.toUpperCase()}`);
-                XLSX.writeFile(wb, `Trend_Bulanan_LOB_${activeTrendLob.toUpperCase()}.xlsx`);
+                XLSX.writeFile(wb, `Trend_Bulanan_LOB_${activeTrendLob.toUpperCase()}_${storeFilter === 'ALL' ? 'SEMUA_TOKO' : storeFilter.replace(/[^a-z0-9_-]/gi,'_')}.xlsx`);
             } else if (type === 'csv') {
                 const ws = XLSX.utils.aoa_to_sheet([headers, ...trendExportRows]);
                 const csvOutput = XLSX.utils.sheet_to_csv(ws);
                 const blob = new Blob([csvOutput], { type: 'text/csv;charset=utf-8;' });
                 const link = document.createElement("a");
                 link.href = URL.createObjectURL(blob);
-                link.download = `Trend_Bulanan_LOB_${activeTrendLob.toUpperCase()}.csv`;
+                link.download = `Trend_Bulanan_LOB_${activeTrendLob.toUpperCase()}_${storeFilter === 'ALL' ? 'SEMUA_TOKO' : storeFilter.replace(/[^a-z0-9_-]/gi,'_')}.csv`;
                 link.click();
             } else if (type === 'pdf') {
                 const { jsPDF } = window.jspdf;
                 const doc = new jsPDF('landscape');
                 doc.text(`Trend Performa Bulanan - Kategori: ${activeTrendLob.toUpperCase()}${qtySuffix}`, 14, 15);
                 doc.autoTable({ head: [headers], body: trendExportRows, startY: 20, styles: { fontSize: 6.5 } });
-                doc.save(`Trend_Bulanan_LOB_${activeTrendLob.toUpperCase()}.pdf`);
+                doc.save(`Trend_Bulanan_LOB_${activeTrendLob.toUpperCase()}_${storeFilter === 'ALL' ? 'SEMUA_TOKO' : storeFilter.replace(/[^a-z0-9_-]/gi,'_')}.pdf`);
+            }
+        }
+
+
+        async function exportManagementPPTX() {
+            if (!window.disciplineAdminMode) {
+                showAppNotice('Export PPTX hanya tersedia dalam Mode Admin.', 'Akses Ditolak', 'error');
+                return;
+            }
+            if (!rawCSVData || rawCSVData.length === 0) {
+                showAppNotice('Belum ada data transaksi untuk disajikan.', 'Data Kosong', 'info');
+                return;
+            }
+            try {
+                if (!(window.PptxGenJS || window.pptxgen)) {
+                    await new Promise((resolve, reject) => {
+                        const script = document.createElement('script');
+                        script.src = 'https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js';
+                        script.onload = resolve;
+                        script.onerror = () => reject(new Error('Library PPTX gagal dimuat.'));
+                        document.head.appendChild(script);
+                    });
+                }
+                const PptxConstructor = window.PptxGenJS || window.pptxgen;
+                const pptx = new PptxConstructor();
+                pptx.layout = 'LAYOUT_WIDE'; // 13.333 x 7.5 inch (16:9)
+                pptx.author = 'EMS Retail Capability & Coaching Portal';
+                pptx.subject = 'Management Performance Review - LOB Champion';
+                pptx.title = 'LOB Champion | Management Performance Review';
+                pptx.company = 'EMS';
+                pptx.lang = 'id-ID';
+                pptx.theme = {
+                    headFontFace: 'Aptos Display',
+                    bodyFontFace: 'Aptos',
+                    lang: 'id-ID'
+                };
+                const C = { navy: '172554', blue: '2563EB', green: '059669', cyan: '0891B2', purple: '7C3AED', ink: '1E293B', muted: '64748B', pale: 'EFF6FF', line: 'CBD5E1', white: 'FFFFFF', red: 'DC2626' };
+                const monthNames = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+                const m1 = document.getElementById('mom-month-1')?.value || '01';
+                const m2 = document.getElementById('mom-month-2')?.value || '12';
+                const mom = { Mac:[0,0], iPad:[0,0], Watch:[0,0], AirPods:[0,0] };
+                const storeFilter = document.getElementById('trend-store-filter')?.value || 'ALL';
+                const trendRows = [];
+                const totals = { Mac:0, iPad:0, Watch:0, AirPods:0 };
+                const getLobKey = item => {
+                    const v = extractLOB(item).toLowerCase();
+                    if (v.includes('mac')) return 'Mac';
+                    if (v.includes('ipad')) return 'iPad';
+                    if (v.includes('watch')) return 'Watch';
+                    if (v.includes('airpod')) return 'AirPods';
+                    return null;
+                };
+                getStoreQuantityRecords(rawCSVData).forEach(({item, qty}) => {
+                    const d = parseCustomDate(extractDate(item));
+                    const lob = getLobKey(item);
+                    if (!d || !lob) return;
+                    const st = findMasterStore(extractStore(item)) || extractStore(item);
+                    if (storeFilter !== 'ALL' && st !== storeFilter) return;
+                    const mm = String(d.getMonth()+1).padStart(2,'0');
+                    if (mm === m2) mom[lob][0] += qty;
+                    if (mm === m1) mom[lob][1] += qty;
+                    if (mm === String(new Date().getMonth()+1).padStart(2,'0')) totals[lob] += qty;
+                });
+                const addTitle = (slide, title, subtitle='') => {
+                    slide.background = { color: C.white };
+                    slide.addShape(pptx.ShapeType.rect, { x:0, y:0, w:13.333, h:0.16, line:{color:C.blue,transparency:100}, fill:{color:C.blue} });
+                    slide.addText(title, {x:0.55,y:0.38,w:12.2,h:0.45,fontFace:'Aptos Display',fontSize:23,bold:true,color:C.navy,margin:0});
+                    if (subtitle) slide.addText(subtitle, {x:0.57,y:0.92,w:12,h:0.28,fontSize:9,color:C.muted,margin:0});
+                    slide.addText('EMS • MANAGEMENT REVIEW', {x:10.5,y:7.12,w:2.25,h:0.16,fontSize:7,color:C.muted,align:'right',margin:0});
+                };
+                const addFooter = (slide, n) => slide.addText(String(n).padStart(2,'0'), {x:0.55,y:7.08,w:0.4,h:0.2,fontSize:8,color:C.muted,margin:0});
+                const chartData = (title, labels, series) => ({
+                    title, labels,
+                    series: series.map((x,i)=>({name:x.name,labels,data:x.data,color:[C.blue,C.green,C.purple,C.cyan][i%4]}))
+                });
+                const addBarChart = (slide, cfg, x=0.65, y=1.65, w=12, h=4.85) => {
+                    slide.addChart(pptx.ChartType.bar, cfg.series.map(s=>({name:s.name,labels:cfg.labels,values:s.data})), {
+                        x,y,w,h,catAxisLabelFontFace:'Aptos',catAxisLabelFontSize:12,valAxisLabelFontSize:10,
+                        showLegend:true,legendPos:'b',legendFontSize:10,showTitle:false,
+                        showValue:true,showCatName:false,showValAxisTitle:false,showCatAxisTitle:false,
+                        chartColors:cfg.series.map(s=>s.color),showBorder:false,
+                        valGridLine:{color:'E2E8F0',width:1},showValAxis:true,
+                        showCatName:false,showValue:true,dataLabelPosition:'outEnd',
+                        dataLabelColor:C.ink,dataLabelFormatCode:'#,##0',
+                        showLegendKey:false,showSerName:false,
+                        showMarker:false,catAxisLabelColor:C.ink,valAxisLabelColor:C.muted,
+                        showCatName:false,showValAxis:true,showCatAxisLabel:true,
+                        layout:{x:0.08,y:0.08,w:0.86,h:0.78}
+                    });
+                };
+
+                // 1. Cover
+                let slide = pptx.addSlide();
+                slide.background = { color: C.navy };
+                slide.addShape(pptx.ShapeType.rect,{x:0,y:0,w:13.333,h:7.5,line:{color:C.navy,transparency:100},fill:{color:C.navy}});
+                slide.addShape(pptx.ShapeType.rect,{x:0.7,y:1.05,w:0.12,h:4.9,line:{color:C.green,transparency:100},fill:{color:C.green}});
+                slide.addText('LOB CHAMPION',{x:1.15,y:1.45,w:10.8,h:0.7,fontSize:34,bold:true,color:C.white,margin:0});
+                slide.addText('Management Performance Review',{x:1.18,y:2.28,w:10.5,h:0.5,fontSize:22,color:'BFDBFE',margin:0});
+                slide.addText(`Perbandingan ${monthNames[Number(m2)-1]} vs ${monthNames[Number(m1)-1]} • WoW • Trend Bulanan`,{x:1.18,y:3.15,w:10.8,h:0.38,fontSize:13,color:'E2E8F0',margin:0});
+                slide.addText(`Cakupan toko: ${storeFilter === 'ALL' ? 'Semua Toko' : storeFilter}`,{x:1.18,y:3.72,w:10.5,h:0.3,fontSize:12,color:'A7F3D0',margin:0});
+                slide.addText('EMS Retail Capability & Coaching Portal',{x:1.18,y:6.65,w:10,h:0.25,fontSize:10,color:'CBD5E1',margin:0});
+
+                // 2-4. FULL OVERVIEW: live KPI, summary tables, charts, and Top 10 tables
+                const readTable = (tableId) => {
+                    const table = document.getElementById(tableId);
+                    if (!table) return [];
+                    return Array.from(table.querySelectorAll('tr')).map(tr =>
+                        Array.from(tr.querySelectorAll('th,td')).map(cell => (cell.innerText || cell.textContent || '').replace(/\s+/g,' ').trim())
+                    ).filter(row => row.some(Boolean));
+                };
+                const addOverviewTable = (slide, rows, x, y, w, h, fontSize=8) => {
+                    if (!rows.length) {
+                        slide.addText('Data tabel belum tersedia pada filter aktif.', {x,y,w,h,fontSize:10,color:C.muted,margin:0.08});
+                        return;
+                    }
+                    const cols = Math.max(...rows.map(r=>r.length));
+                    const normalized = rows.map(r=>Array.from({length:cols},(_,i)=>r[i] ?? ''));
+                    slide.addTable(normalized, {x,y,w,h,border:{type:'solid',color:C.line,pt:0.5},
+                        fontFace:'Aptos',fontSize,color:C.ink,margin:0.05,breakLine:false,
+                        autoFit:false,rowH:0.28, valign:'mid',
+                        fill:'FFFFFF',
+                        bold:false,
+                        ...(normalized.length ? {rowH: Math.min(0.34, h/Math.max(1,normalized.length))} : {})
+                    });
+                };
+                const overviewPeriod = document.getElementById('filter-month')?.selectedOptions?.[0]?.textContent || 'Periode terpilih';
+                const overviewStore = document.getElementById('filter-store')?.value?.trim() || 'Semua Store';
+                const overviewLob = document.getElementById('filter-lob')?.selectedOptions?.[0]?.textContent || 'Semua LOB';
+                const kpiIds = [
+                    ['Total Unit Store / LOB','kpi-total-mac','kpi-total-ipad','kpi-total-watch','kpi-total-airpods'],
+                    ['Average / Hari / LOB','kpi-avg-mac','kpi-avg-ipad','kpi-avg-watch','kpi-avg-airpods'],
+                    ['Total Qty Pribadi / LOB','kpi-personal-mac','kpi-personal-ipad','kpi-personal-watch','kpi-personal-airpods']
+                ];
+                const lobNames = ['Mac','iPad','Watch','AirPods'];
+                slide = pptx.addSlide(); addTitle(slide,'Overview | KPI & Ringkasan Kinerja',`Periode: ${overviewPeriod} • Store: ${overviewStore} • Filter LOB: ${overviewLob}`);
+                let ky = 1.45;
+                kpiIds.forEach((group, gi) => {
+                    slide.addText(group[0],{x:0.65,y:ky,w:12,h:0.25,fontSize:12,bold:true,color:C.navy,margin:0});
+                    lobNames.forEach((lob,i)=>{
+                        const x=0.65+i*3.15; const el=document.getElementById(group[i+1]);
+                        const val=el ? el.innerText.trim() : '—';
+                        slide.addShape(pptx.ShapeType.roundRect,{x,y:ky+0.35,w:2.85,h:0.72,rectRadius:0.08,line:{color:C.line,width:0.7},fill:{color:C.pale}});
+                        slide.addText(lob,{x:x+0.12,y:ky+0.43,w:2.55,h:0.16,fontSize:8,bold:true,color:C.muted,margin:0});
+                        slide.addText(val || '0',{x:x+0.12,y:ky+0.65,w:2.55,h:0.27,fontSize:16,bold:true,color:[C.blue,C.green,C.purple,C.cyan][i],margin:0});
+                    });
+                    ky += 1.55;
+                });
+                slide.addText(`Mode Overview: ${document.getElementById('overview-qty-mode')?.selectedOptions?.[0]?.textContent || 'Qty Store'}  |  Data mengikuti filter dashboard yang sedang aktif.`,{x:0.7,y:6.25,w:11.8,h:0.35,fontSize:9,color:C.muted,margin:0.02,fit:'shrink'});
+                addFooter(slide,2);
+
+                slide = pptx.addSlide(); addTitle(slide,'Overview | Summary Qty & Kontribusi Pribadi','Perbandingan Qty Store, Qty Pribadi, average harian, share LOB, dan kontribusi pribadi');
+                addOverviewTable(slide,readTable('overviewSummaryTable'),0.55,1.45,12.2,4.95,8);
+                addFooter(slide,3);
+
+                slide = pptx.addSlide(); addTitle(slide,'Overview | Target Demo & Konversi Penjualan','Target demo harian per store, demo tercapai, pencapaian target, Qty Pribadi, dan rasio konversi');
+                addOverviewTable(slide,readTable('demoSummaryTable'),0.55,1.55,12.2,4.7,8);
+                const basisText=document.getElementById('demo-target-basis-badge')?.innerText || '';
+                slide.addText(basisText,{x:0.65,y:6.35,w:5,h:0.2,fontSize:9,bold:true,color:C.blue,margin:0});
+                addFooter(slide,4);
+
+                slide = pptx.addSlide(); addTitle(slide,'Overview | Grafik Penjualan & Average per LOB','Visualisasi mengikuti mode Qty Store / Qty Pribadi pada Overview');
+                [['chartLOB',0.65,1.5],['chartAvgPerDay',6.85,1.5]].forEach(([id,x,y])=>{
+                    const canvas=document.getElementById(id);
+                    const title=id==='chartLOB'?(document.getElementById('chart-lob-title')?.innerText||'Total Penjualan per Kategori LOB'):(document.getElementById('chart-avg-title')?.innerText||'Average / Hari / LOB');
+                    slide.addText(title,{x,y:y-0.32,w:5.8,h:0.22,fontSize:10,bold:true,color:C.navy,margin:0});
+                    if(canvas && canvas.width && canvas.height) slide.addImage({data:canvas.toDataURL('image/png',1),x,y,w:5.8,h:4.45});
+                    else slide.addText('Grafik belum tersedia.',{x,y,w:5.8,h:1,fontSize:10,color:C.muted,margin:0.1});
+                });
+                addFooter(slide,5);
+
+                slide = pptx.addSlide(); addTitle(slide,'Overview | Top 10 Champion & Store Performance','Peringkat berdasarkan data dan filter Overview yang sedang aktif');
+                slide.addText('Top 10 Champion Sales • Qty Pribadi',{x:0.55,y:1.35,w:6.1,h:0.25,fontSize:11,bold:true,color:C.navy,margin:0});
+                const championRows=readTable('top10-sales-body');
+                addOverviewTable(slide,championRows.length ? [['Rank','Nama','Store','Sales LOB','Qty Pribadi'],...championRows] : [],0.55,1.68,6.1,4.95,7);
+                slide.addText('Top 10 Store Performance • Qty Store',{x:6.85,y:1.35,w:5.9,h:0.25,fontSize:11,bold:true,color:C.navy,margin:0});
+                const storeTableRows=readTable('top10-stores-body');
+                addOverviewTable(slide,storeTableRows.length ? [['Rank','Nama Store','Mac','iPad','Watch','AirPods','Total Store'],...storeTableRows] : [],6.85,1.68,5.95,4.95,7);
+                addFooter(slide,6);
+
+                // 7. Discipline & reporting compliance (live values from Kedisiplinan section)
+                slide = pptx.addSlide(); addTitle(slide,'Kedisiplinan Pelaporan Champion','Monitoring pasangan Store + LOB • periode mengikuti filter Kedisiplinan');
+                const disciplineCards = [
+                    ['Penugasan LOB','store-lob-calendar-total',C.blue],
+                    ['Sudah Lapor','store-lob-calendar-done',C.green],
+                    ['Belum Lengkap','store-lob-calendar-missing',C.red]
+                ];
+                disciplineCards.forEach((item,i)=>{
+                    const x=0.7+i*4.15; const value=document.getElementById(item[1])?.innerText?.trim() || '0';
+                    slide.addShape(pptx.ShapeType.roundRect,{x,y:1.45,w:3.75,h:1.12,rectRadius:0.1,line:{color:C.line,width:0.8},fill:{color:C.pale}});
+                    slide.addText(item[0],{x:x+0.18,y:1.66,w:3.35,h:0.2,fontSize:10,bold:true,color:C.muted,margin:0});
+                    slide.addText(value,{x:x+0.18,y:1.98,w:3.35,h:0.38,fontSize:23,bold:true,color:item[2],margin:0});
+                });
+                const disciplineNote=document.getElementById('store-lob-calendar-note')?.innerText || 'Pemeriksaan berdasarkan pasangan Store + LOB + tanggal.';
+                slide.addText(disciplineNote,{x:0.75,y:2.78,w:11.9,h:0.35,fontSize:9,color:C.muted,margin:0,fit:'shrink'});
+                slide.addText('Daftar Store / Champion yang Belum Submit',{x:0.7,y:3.25,w:6.0,h:0.25,fontSize:11,bold:true,color:C.navy,margin:0});
+                const pendingRows=readTable('unsubmitted-stores-body');
+                addOverviewTable(slide,pendingRows.length ? [['No','Nama Store','Staff Pemegang LOB','Tanggal','Total'],...pendingRows] : [['Status','Tidak ada baris BELUM SUBMIT pada tampilan/filter aktif.']],0.7,3.58,7.1,2.85,7);
+                const lateCanvas=document.getElementById('chartMonthlyLate');
+                slide.addText('Tren Keterlambatan Bulanan',{x:8.05,y:3.25,w:4.4,h:0.25,fontSize:11,bold:true,color:C.navy,margin:0});
+                if(lateCanvas && lateCanvas.width && lateCanvas.height) slide.addImage({data:lateCanvas.toDataURL('image/png',1),x:8.05,y:3.55,w:4.55,h:2.8});
+                else slide.addText('Grafik keterlambatan belum tersedia.',{x:8.05,y:3.7,w:4.4,h:0.5,fontSize:9,color:C.muted,margin:0.1});
+                addFooter(slide,7);
+
+                // 8. Operational gaps and management implications (qualitative; not presented as measured counts)
+                slide = pptx.addSlide(); addTitle(slide,'Operational Gap & Root-Cause Assessment','Area risiko operasional yang perlu ditindaklanjuti untuk menjaga konsistensi performa dan kualitas data');
+                const gapRows = [
+                    ['Champion Mobility Gap','Perpindahan staff Champion yang tidak menentu','Perubahan pemegang LOB membuat ownership, coaching, dan kesinambungan pemantauan toko berisiko terputus.','Tetapkan PIC pengganti dan catat tanggal efektif perpindahan.'],
+                    ['Reporting Discipline Gap','Champion tidak konsisten mengisi data','Riwayat laporan menjadi tidak lengkap sehingga evaluasi performa dan tren harian kurang representatif.','Pantau kepatuhan harian; lakukan reminder dan eskalasi berdasarkan daftar belum submit.'],
+                    ['Data Quality & Capability Gap','Minim pemahaman pengisian yang berakibat data tidak sesuai','Kesalahan definisi Qty, Demo, LOB, atau tanggal dapat menghasilkan analisis yang menyesatkan.','Refresh training, panduan definisi, dan validasi sebelum submit.'],
+                    ['Mid-Month Replacement Gap','Perubahan Champion mendadak di tengah bulan','Data sebelum dan sesudah pergantian berpotensi terbaca sebagai satu performa individu, padahal PIC berbeda.','Simpan histori penugasan dan pisahkan evaluasi berdasarkan masa penugasan.']
+                ];
+                const gapTable=[['GAP','KONDISI','RISIKO / DAMPAK','ARAH TINDAKAN'],...gapRows];
+                slide.addTable(gapTable,{x:0.55,y:1.45,w:12.25,h:4.55,border:{type:'solid',color:C.line,pt:0.6},fontFace:'Aptos',fontSize:8,color:C.ink,margin:0.08,breakLine:false,autoFit:false,rowH:0.88,valign:'mid',
+                    colW:[1.85,2.65,3.9,3.85],bold:false,fill:{color:'FFFFFF'}
+                });
+                slide.addText('Catatan: empat gap di atas merupakan isu operasional yang perlu divalidasi melalui histori penugasan, data submit, dan coaching. Tidak ditampilkan sebagai angka temuan terukur sebelum tersedia bukti pendukung.',{x:0.7,y:6.2,w:11.9,h:0.5,fontSize:9,color:C.muted,italic:true,margin:0.03,fit:'shrink'});
+                addFooter(slide,8);
+
+                // 9. Executive summary
+                slide = pptx.addSlide(); addTitle(slide,'Executive Summary','Ringkasan unit terjual per LOB • periode bulan berjalan pada data yang tersedia');
+                const total = Object.values(totals).reduce((a,b)=>a+b,0);
+                const cards = Object.entries(totals);
+                cards.forEach(([lob,val],i)=>{
+                    const x=0.65+i*3.15;
+                    slide.addShape(pptx.ShapeType.roundRect,{x,y:1.65,w:2.85,h:1.35,rectRadius:0.12,line:{color:C.line,width:1},fill:{color:C.pale}});
+                    slide.addText(lob,{x:x+0.18,y:1.88,w:2.45,h:0.25,fontSize:12,bold:true,color:C.muted,margin:0});
+                    slide.addText(val.toLocaleString('id-ID'),{x:x+0.18,y:2.25,w:2.45,h:0.48,fontSize:25,bold:true,color:[C.blue,C.green,C.purple,C.cyan][i],margin:0});
+                    slide.addText('UNIT STORE',{x:x+0.18,y:2.78,w:2.4,h:0.15,fontSize:8,bold:true,color:C.muted,margin:0});
+                });
+                slide.addText('Total unit seluruh LOB',{x:0.75,y:3.55,w:4.0,h:0.3,fontSize:13,bold:true,color:C.navy,margin:0});
+                slide.addText(total.toLocaleString('id-ID'),{x:0.75,y:3.95,w:4.0,h:0.75,fontSize:34,bold:true,color:C.green,margin:0});
+                slide.addText('Catatan: angka mengikuti data transaksi yang berhasil tersinkron ke dashboard. Perbandingan bulanan mengikuti pilihan bulan pada menu MoM.',{x:0.75,y:5.05,w:11.8,h:0.65,fontSize:11,color:C.muted,breakLine:false,margin:0.05,fit:'shrink'});
+
+                // 3. MoM
+                slide = pptx.addSlide(); addTitle(slide,'Komparasi Global: Bulan Pilihan 1 vs Bulan Pilihan 2','Unit Store per LOB • nilai mengikuti pilihan pada menu MoM');
+                addBarChart(slide,chartData('MoM',['Mac','iPad','Watch','AirPods'],[
+                    {name:monthNames[Number(m2)-1],data:['Mac','iPad','Watch','AirPods'].map(k=>mom[k][0]),color:C.blue},
+                    {name:monthNames[Number(m1)-1],data:['Mac','iPad','Watch','AirPods'].map(k=>mom[k][1]),color:C.green}
+                ])); addFooter(slide,9);
+
+                // 4. WoW based on current app's selected range
+                const wowRanges = getWoWRanges(rawCSVData);
+                const wow = { LW:{Mac:0,iPad:0,Watch:0,AirPods:0}, TW:{Mac:0,iPad:0,Watch:0,AirPods:0} };
+                getStoreQuantityRecords(rawCSVData).forEach(({item,qty})=>{
+                    const d=parseCustomDate(extractDate(item)); const lob=getLobKey(item);
+                    if(!d||!lob) return;
+                    const st=findMasterStore(extractStore(item))||extractStore(item);
+                    if(storeFilter!=='ALL'&&st!==storeFilter) return;
+                    if(d>=wowRanges.startTW&&d<=wowRanges.endTW) wow.TW[lob]+=qty;
+                    else if(d>=wowRanges.startLW&&d<=wowRanges.endLW) wow.LW[lob]+=qty;
+                });
+                slide = pptx.addSlide(); addTitle(slide,'Komparasi Global WoW (Per LOB)','This Week vs Last Week • rentang minggu sesuai perhitungan dashboard');
+                addBarChart(slide,chartData('WoW',['Mac','iPad','Watch','AirPods'],[
+                    {name:'Last Week',data:['Mac','iPad','Watch','AirPods'].map(k=>wow.LW[k]),color:C.blue},
+                    {name:'This Week',data:['Mac','iPad','Watch','AirPods'].map(k=>wow.TW[k]),color:C.green}
+                ])); addFooter(slide,10);
+
+                // 5. Monthly trend overview, store filter applied
+                const trendByMonth = {};
+                getStoreQuantityRecords(rawCSVData).forEach(({item,qty})=>{
+                    const d=parseCustomDate(extractDate(item)); const lob=getLobKey(item);
+                    if(!d||!lob) return;
+                    const st=findMasterStore(extractStore(item))||extractStore(item);
+                    if(storeFilter!=='ALL'&&st!==storeFilter) return;
+                    const key=String(d.getMonth()+1).padStart(2,'0');
+                    trendByMonth[key] ||= {Mac:0,iPad:0,Watch:0,AirPods:0};
+                    trendByMonth[key][lob]+=qty;
+                });
+                const trendMonths=monthNames.map((name,i)=>({name,data:['Mac','iPad','Watch','AirPods'].map(k=>trendByMonth[String(i+1).padStart(2,'0')]?.[k]||0)}));
+                slide = pptx.addSlide(); addTitle(slide,'Trend Performa Bulanan per LOB',`Unit Store per bulan • ${storeFilter==='ALL'?'Semua Toko':storeFilter}`);
+                addBarChart(slide,chartData('Trend',trendMonths.map(x=>x.name),['Mac','iPad','Watch','AirPods'].map((lob,i)=>({name:lob,data:trendMonths.map(m=>m.data[i]),color:[C.blue,C.green,C.purple,C.cyan][i]}))),0.55,1.55,12.2,5.0);
+                addFooter(slide,11);
+
+                // 6. Notes and definitions
+                slide = pptx.addSlide(); addTitle(slide,'Catatan Pembacaan Data','Panduan singkat untuk diskusi management');
+                const notes = [
+                    ['Basis data','Data transaksi yang sudah tersinkron pada dashboard.'],
+                    ['MoM','Membandingkan total unit Store pada dua bulan yang dipilih.'],
+                    ['WoW','Membandingkan total unit Store pada rentang This Week dan Last Week dari kalkulasi dashboard.'],
+                    ['Trend','Menampilkan distribusi unit Store per bulan untuk empat LOB utama.'],
+                    ['Filter toko',storeFilter==='ALL'?'Tidak dibatasi; mencakup seluruh toko.':`Hanya toko ${storeFilter}.`],
+                    ['Interpretasi','Perubahan unit menunjukkan selisih volume, bukan otomatis perubahan conversion rate atau produktivitas per Champion.']
+                ];
+                notes.forEach((r,i)=>{
+                    const y=1.5+i*0.78;
+                    slide.addShape(pptx.ShapeType.roundRect,{x:0.7,y,w:11.9,h:0.58,rectRadius:0.06,line:{color:C.line,width:0.6},fill:{color:i%2? 'F8FAFC':'EFF6FF'}});
+                    slide.addText(r[0],{x:0.92,y:y+0.13,w:1.7,h:0.22,fontSize:10,bold:true,color:C.blue,margin:0});
+                    slide.addText(r[1],{x:2.65,y:y+0.12,w:9.6,h:0.3,fontSize:10,color:C.ink,margin:0,fit:'shrink'});
+                });
+                addFooter(slide,12);
+
+                await pptx.writeFile({ fileName: `LOB_Champion_Management_Review_${new Date().toISOString().slice(0,10)}.pptx` });
+                showAppNotice('Presentasi management format 16:9 berhasil dibuat, termasuk seluruh panel utama Overview.', 'Export PPTX', 'success');
+            } catch (err) {
+                console.error(err);
+                showAppNotice(`Export PPTX gagal: ${err.message || err}`, 'Export PPTX', 'error');
             }
         }
 
